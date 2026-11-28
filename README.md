@@ -30,7 +30,7 @@ Changing controls never overwrites an existing evaluation. Each new evaluation g
 
 ## What the results mean
 
-- Monthly and quarterly data only. No covariates, frequency aggregation, automatic imputation, or user-selected transformations in this release. Interior missing values/gaps in the chosen window are rejected; leading/trailing missing source rows are retained in the raw snapshot and excluded from usable history.
+- Monthly and quarterly data only. No covariates, frequency aggregation, or user-selected transformations in this release. Interior missing values/gaps in the chosen window must be handled deliberately: the app marks them on the plot, offers LOCF, linear interpolation, or structural (Kalman) imputation, and applies one only when you choose it. The method, imputed dates, and imputed values are recorded in the saved experiment manifest and `imputation.csv`. Leading/trailing missing source rows are retained in the raw snapshot and excluded from usable history.
 - FRED queries freeze the retrieval day's vintage. This is **latest-vintage evaluation**, not a historically available ALFRED backtest; revisions can change conclusions about past predictability.
 - The horizon is measured in observation periods after the last included observation. Reference dates are period labels, not release dates. An unpublished current period may be a nowcast; subsequent periods are forecasts.
 - All point errors use forecast means. Quantile forecasts provide 80%/95% prediction intervals and a separate median. Prophet intervals are simulated with a fixed seed and 1,000 uncertainty samples. Laplace's state is replayed over training only; its multi-step distribution is issued after the final training observation.
@@ -45,8 +45,9 @@ By default, experiments live in ignored `storage/run-.../` directories. Override
 ```text
 storage/run-.../
   experiment.rds             # canonical experiment, snapshot, all fits, session info
-  manifest.json              # configuration, dates, source, hash, failures
+  manifest.json              # configuration, dates, source, hash, failures, imputation record
   snapshot.csv               # raw observations, including missing source values
+  imputation.csv             # imputed dates/values/method, when imputation was applied
   holdout_predictions.csv
   scores.csv
   forecasts/

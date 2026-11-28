@@ -9,9 +9,26 @@ lab_theme <- function() {
     plot.margin = ggplot2::margin(16, 20, 8, 8))
 }
 
-history_plot <- function(snapshot, history = snapshot$data, holdout = NULL) {
+history_plot <- function(snapshot, history = snapshot$data, holdout = NULL,
+    gaps = NULL, imputed = NULL) {
   p <- ggplot2::ggplot(history, ggplot2::aes(date, value)) +
     ggplot2::geom_line(colour = "#233b62", linewidth = 0.7) + lab_theme()
+  if (!is.null(gaps) && nrow(gaps)) {
+    # Missing dates have no y of their own; place markers where a straight line
+    # between the neighbours would sit, so the gap reads as a hole in the series.
+    idx <- match(gaps$date, history$date)
+    observed <- which(is.finite(history$value))
+    marker_y <- stats::approx(observed, history$value[observed], xout = idx, rule = 2L)$y
+    p <- p + ggplot2::geom_point(data = data.frame(date = gaps$date, value = marker_y),
+      ggplot2::aes(date, value, colour = "Missing"), size = 2.4)
+  }
+  if (!is.null(imputed) && nrow(imputed)) {
+    p <- p + ggplot2::geom_point(data = imputed,
+      ggplot2::aes(date, value, colour = "Imputed"), size = 2.4)
+  }
+  if ((!is.null(gaps) && nrow(gaps)) || (!is.null(imputed) && nrow(imputed))) {
+    p <- p + ggplot2::scale_colour_manual(values = c(Missing = "#c0392b", Imputed = "#d97b29"))
+  }
   if (!is.null(holdout) && nrow(history) > holdout) {
     cutoff <- history$date[nrow(history) - holdout + 1L]
     p <- p + ggplot2::annotate("rect", xmin = cutoff, xmax = max(history$date), ymin = -Inf,

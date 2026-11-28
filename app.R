@@ -58,6 +58,7 @@ ui <- bslib::page_navbar(
     shiny::dateRangeInput("history", "History available to this experiment", start = "1950-01-01",
       end = "1960-12-01", format = "yyyy-mm-dd", separator = "to"),
     shiny::div(class = "field-help", "The last holdout observations are reserved for evaluation; the rest train each model."),
+    shiny::uiOutput("imputation_ui"),
     shiny::fluidRow(shiny::column(6, shiny::numericInput("holdout", "Holdout periods", 12, min = 1, max = 60, step = 1)),
       shiny::column(6, shiny::numericInput("horizon", "Future periods", 12, min = 1, max = 60, step = 1))),
     shiny::uiOutput("split_preview"),
@@ -87,7 +88,7 @@ ui <- bslib::page_navbar(
           shiny::span(class = "pill", "No holdout updates"), shiny::span(class = "pill", "Saved fits"))),
       bslib::card(bslib::card_header("Know what the experiment answers"),
         shiny::p("FRED runs use the latest available vintage. Revised historical data do not reproduce the information available in the past."),
-        shiny::p(class = "muted", "This first release supports monthly and quarterly univariate series, without imputation or covariates."))),
+        shiny::p(class = "muted", "This first release supports monthly and quarterly univariate series. Missing values are handled only by an imputation method you choose and apply explicitly; every imputation is recorded with the experiment."))),
     bslib::accordion(bslib::accordion_panel("Inspect the observations", DT::DTOutput("observations")), open = FALSE)),
 
   bslib::nav_panel("Compare models", value = "compare",
@@ -143,6 +144,7 @@ server <- function(input, output, session) {
   run <- shiny::reactiveVal(NULL)
   final <- shiny::reactiveVal(NULL)
   revision <- shiny::reactiveVal(0L)
+  imputation_applied <- shiny::reactiveVal(NULL)
   root <- project_root; storage <- experiment_dir()
 
   load_task <- shiny::ExtendedTask$new(function(payload) background_job("fetch", payload, root, storage)) |>
@@ -155,6 +157,7 @@ server <- function(input, output, session) {
 
   apply_snapshot <- function(x) {
     snapshot(x)
+    imputation_applied(NULL)
     last <- max(x$data$date)
     start <- max(min(x$data$date), seq(last, by = "-10 years", length.out = 2L)[2L])
     shiny::updateDateRangeInput(session, "history", start = start, end = last,
@@ -180,14 +183,73 @@ server <- function(input, output, session) {
     shiny::showNotification("Series loaded. Choose your window and evaluate.", type = "message")
   })
 
+  # Missing values in the currently selected window only. Gaps outside the
+  # window are not the analyst's problem to solve for this experiment.
+  window_gaps <- shiny::reactive({
+    shiny::req(snapshot(), input$history)
+    tryCatch(find_gaps(snapshot()$data, input$history[[1]], input$history[[2]]),
+      error = function(e) data.frame(date = as.Date(character())))
+  })
+  shiny::observeEvent(input$history, imputation_applied(NULL), ignoreInit = TRUE)
+
+  output$imputation_ui <- shiny::renderUI({
+    gaps <- window_gaps()
+    if (!nrow(gaps)) return(NULL)
+    applied <- imputation_applied()
+    methods <- imputation_methods()
+    tooltip_text <- paste(vapply(names(methods), function(id)
+      paste0(methods[[id]]$label, ": ", methods[[id]]$description), character(1)),
+      collapse = "\n\n")
+    shiny::div(
+      if (is.null(applied)) shiny::div(class = "validation-note",
+        shiny::strong(paste(nrow(gaps), "observation(s) are missing in this window.")),
+        shiny::br(), "Choose how to handle them before evaluating. The red markers on the plot show where."),
+      shiny::div(class = "imputation-controls",
+        shiny::selectInput("imputation_method",
+          label = shiny::tagList("Imputation method",
+            bslib::tooltip(shiny::icon("circle-question"), tooltip_text, placement = "right")),
+          choices = c("Choose a method…" = "",
+            stats::setNames(names(methods), vapply(methods, `[[`, character(1), "label"))),
+          selected = if (!is.null(applied)) applied$method else ""),
+        shiny::actionButton("apply_imputation", "Apply imputation", class = "btn-outline-primary")),
+      if (!is.null(applied)) shiny::div(class = "imputation-log",
+        shiny::strong(paste("Applied:", applied$method_label)),
+        shiny::tags$pre(paste(imputation_log_lines(applied), collapse = "\n")))
+    )
+  })
+
+  shiny::observeEvent(input$apply_imputation, {
+    shiny::req(snapshot(), input$imputation_method)
+    gaps <- window_gaps()
+    if (!nrow(gaps)) return(NULL)
+    result <- tryCatch({
+      window <- select_history_base(snapshot(), input$history[[1]], input$history[[2]])
+      impute_missing(window, input$imputation_method)
+    }, error = function(e) {
+      shiny::showNotification(conditionMessage(e), type = "error", duration = NULL); NULL
+    })
+    if (!is.null(result)) {
+      imputation_applied(result$log)
+      shiny::showNotification(paste("Imputed", result$log$n, "value(s) with",
+        result$log$method_label), type = "message")
+    }
+  })
+
   current_spec <- shiny::reactive({
     shiny::req(snapshot(), input$history)
+    imp <- imputation_applied()
+    imputation <- if (!is.null(imp) && nrow(window_gaps())) list(method = imp$method, log = imp) else NULL
     new_run_spec(snapshot(), input$history[[1]], input$history[[2]], input$holdout,
-      input$horizon, input$methods, input$seasonal)
+      input$horizon, input$methods, input$seasonal, imputation = imputation)
   })
   shiny::observeEvent(input$run_models, {
     if (busy()) return(shiny::showNotification("Wait for the current job to finish.", type = "message"))
     if (is.null(snapshot())) return(shiny::showNotification("Load a series first.", type = "error"))
+    if (nrow(window_gaps()) && is.null(imputation_applied())) {
+      return(shiny::showNotification(paste("This window has", nrow(window_gaps()),
+        "missing observation(s). Choose an imputation method and apply it before evaluating."),
+        type = "error", duration = NULL))
+    }
     spec <- tryCatch(current_spec(), error = function(e) {
       shiny::showNotification(conditionMessage(e), type = "error", duration = NULL); NULL
     })
@@ -264,10 +326,20 @@ server <- function(input, output, session) {
   })
   output$history_plot <- plotly::renderPlotly({
     shiny::req(snapshot())
-    d <- tryCatch(select_history(snapshot(), input$history[[1]], input$history[[2]]), error = function(e) NULL)
+    d <- tryCatch(select_history_base(snapshot(), input$history[[1]], input$history[[2]]), error = function(e) NULL)
     shiny::validate(shiny::need(!is.null(d), "Choose a complete historical window."))
-    plotly::ggplotly(history_plot(snapshot(), d, input$holdout), tooltip = c("x", "y")) |>
-      plotly::config(displayModeBar = FALSE)
+    applied <- imputation_applied()
+    gaps <- window_gaps()
+    # Before imputation: mark the holes. After: mark the repairs instead.
+    if (!is.null(applied) && nrow(gaps)) {
+      imp_values <- data.frame(date = applied$dates, value = applied$values)
+      d$value[match(applied$dates, d$date)] <- applied$values
+      plotly::ggplotly(history_plot(snapshot(), d, input$holdout, imputed = imp_values), tooltip = c("x", "y")) |>
+        plotly::config(displayModeBar = FALSE)
+    } else {
+      plotly::ggplotly(history_plot(snapshot(), d, input$holdout, gaps = gaps), tooltip = c("x", "y")) |>
+        plotly::config(displayModeBar = FALSE)
+    }
   })
   output$observations <- DT::renderDT({
     shiny::req(snapshot())
@@ -318,6 +390,9 @@ server <- function(input, output, session) {
       shiny::div(class = "detail-row", shiny::strong("Fit seconds"), fmt(fit$fit_seconds, 3)),
       shiny::div(class = "detail-row", shiny::strong("Package version"), fit$versions$package),
       shiny::div(class = "detail-row", shiny::strong("Seed"), fit$seed),
+      if (!is.null(run()$spec$imputation)) shiny::div(class = "detail-row",
+        shiny::strong("Imputation"), run()$spec$imputation$log$method_label,
+        paste0(" (", run()$spec$imputation$log$n, " value(s))")),
       if (fit$id == "arima") shiny::tags$pre(paste(capture.output(print(fit$engine)), collapse = "\n")),
       if (length(fit$warnings)) shiny::tags$ul(lapply(fit$warnings, shiny::tags$li)) else shiny::p(class = "muted", "No fit warnings."))
   })
@@ -327,7 +402,10 @@ server <- function(input, output, session) {
     x <- run()
     shiny::div(class = "run-context", shiny::strong(paste(x$spec$snapshot$metadata$id, "·", x$spec$snapshot$metadata$title)),
       shiny::p(paste("Refit uses", nrow(x$spec$history), "observations from", min(x$spec$history$date), "through", max(x$spec$history$date),
-        "and forecasts", x$spec$horizon, "periods. These settings come from the saved evaluation.")))
+        "and forecasts", x$spec$horizon, "periods. These settings come from the saved evaluation.")),
+      if (!is.null(x$spec$imputation)) shiny::p(class = "muted",
+        paste("Missing values were imputed with", x$spec$imputation$log$method_label,
+          paste0("(", x$spec$imputation$log$n, " value(s))."))))
   })
   output$forecast_metrics <- shiny::renderUI({
     shiny::req(run(), final()); f <- final()
@@ -368,6 +446,7 @@ server <- function(input, output, session) {
       shiny::updateNumericInput(session, "horizon", value = x$spec$horizon)
       shiny::updateCheckboxGroupInput(session, "methods", selected = intersect(x$spec$models, c("arima", "prophet", "laplace")))
       shiny::updateCheckboxInput(session, "seasonal", value = x$spec$seasonal)
+      imputation_applied(if (!is.null(x$spec$imputation)) x$spec$imputation$log else NULL)
       shiny::updateRadioButtons(session, "source", selected = if (x$spec$snapshot$metadata$id == "AIRPASSENGERS") "demo" else "fred")
       if (x$spec$snapshot$metadata$id != "AIRPASSENGERS") shiny::updateSelectizeInput(session, "series", selected = x$spec$snapshot$metadata$id)
       set_run(x)
