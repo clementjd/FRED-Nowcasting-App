@@ -1,0 +1,11 @@
+.Renviron
+.Rhistory
+.RData
+.Rproj.user/
+.library/
+storage/
+renv/library/
+renv/staging/
+.DS_Store
+*.log
+tests/artifacts/

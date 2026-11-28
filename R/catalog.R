@@ -1,0 +1,37 @@
+series_catalog <- function() {
+  data.frame(
+    id = c("UNRATE", "PAYEMS", "CPIAUCSL", "PCEPI", "INDPRO", "RSAFS",
+      "HOUST", "FEDFUNDS", "UMCSENT", "M2SL", "GDPC1", "GDP"),
+    title = c("Unemployment rate", "Total nonfarm payrolls", "Consumer price index",
+      "PCE price index", "Industrial production", "Retail and food services sales",
+      "Housing starts", "Effective federal funds rate", "Consumer sentiment",
+      "M2 money stock", "Real gross domestic product", "Gross domestic product"),
+    frequency = c(rep("Monthly", 10), "Quarterly", "Quarterly"),
+    category = c("Labor", "Labor", "Prices", "Prices", "Activity", "Consumption",
+      "Housing", "Interest rates", "Sentiment", "Money", "Output", "Output"),
+    stringsAsFactors = FALSE
+  )
+}
+
+model_labels <- c(naive = "Naive / random walk", snaive = "Seasonal naive",
+  drift = "Random walk with drift", arima = "Auto-ARIMA", prophet = "Prophet",
+  laplace = "Laplace")
+
+model_colors <- c(naive = "#718096", snaive = "#a4764c", drift = "#8a8eaf",
+  arima = "#326de6", prophet = "#8957d8", laplace = "#008f83")
+
+periods_per_year <- function(frequency) {
+  switch(frequency, Monthly = 12L, Quarterly = 4L,
+    stop("Only monthly and quarterly series are supported.", call. = FALSE))
+}
+
+period_labels <- function(dates, frequency) {
+  if (frequency == "Quarterly") {
+    paste0(format(dates, "%Y"), " Q", (as.integer(format(dates, "%m")) - 1L) %/% 3L + 1L)
+  } else format(dates, "%b %Y")
+}
+
+future_dates <- function(last_date, h, frequency) {
+  seq(as.Date(last_date), by = if (frequency == "Monthly") "month" else "3 months",
+    length.out = h + 1L)[-1L]
+}

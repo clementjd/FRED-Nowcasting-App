@@ -1,0 +1,80 @@
+experiment_dir <- function() {
+  normalizePath(Sys.getenv("NOWCAST_STORAGE_DIR", unset = file.path(getwd(), "storage")),
+    mustWork = FALSE)
+}
+
+new_experiment_id <- function() {
+  paste0("run-", format(Sys.time(), "%Y%m%dT%H%M%S", tz = "UTC"), "-",
+    substr(digest::digest(paste(Sys.getpid(), tempfile(), Sys.time()), algo = "sha256"), 1L, 12L))
+}
+
+safe_artifact_path <- function(root, id) {
+  if (length(id) != 1L || is.na(id) || !grepl("^[A-Za-z0-9-]+$", id)) stop("Invalid experiment identifier.", call. = FALSE)
+  file.path(root, id)
+}
+
+atomic_rds <- function(value, path) {
+  dir.create(dirname(path), recursive = TRUE, showWarnings = FALSE)
+  tmp <- tempfile(".writing-", tmpdir = dirname(path))
+  on.exit(unlink(tmp), add = TRUE)
+  saveRDS(value, tmp, version = 3L)
+  if (!file.rename(tmp, path)) stop("Could not save the experiment artifact.", call. = FALSE)
+  invisible(path)
+}
+
+save_experiment <- function(run, root = experiment_dir()) {
+  path <- safe_artifact_path(root, run$id)
+  if (dir.exists(path)) stop("Experiment already exists.", call. = FALSE)
+  dir.create(root, recursive = TRUE, showWarnings = FALSE)
+  stage <- tempfile(".writing-", tmpdir = root)
+  dir.create(stage)
+  on.exit(unlink(stage, recursive = TRUE), add = TRUE)
+  atomic_rds(run, file.path(stage, "experiment.rds"))
+  # The RDS bundle is canonical; CSVs make the outputs easy to inspect elsewhere.
+  utils::write.csv(run$predictions, file.path(stage, "holdout_predictions.csv"), row.names = FALSE)
+  utils::write.csv(run$scores, file.path(stage, "scores.csv"), row.names = FALSE)
+  utils::write.csv(run$spec$snapshot$raw, file.path(stage, "snapshot.csv"), row.names = FALSE)
+  metadata <- list(schema_version = 1L, id = run$id, created_at = run$created_at,
+    series = run$spec$snapshot$metadata, snapshot_hash = run$spec$snapshot$hash,
+    training_start = as.character(min(run$training$date)), training_end = as.character(max(run$training$date)),
+    holdout_start = as.character(min(run$holdout$date)), holdout_end = as.character(max(run$holdout$date)),
+    horizon = run$spec$horizon, models = names(run$fits), failures = run$failures,
+    protocol = run$spec$protocol, seasonal = run$spec$seasonal, seed = run$spec$seed)
+  jsonlite::write_json(metadata, file.path(stage, "manifest.json"), auto_unbox = TRUE, pretty = TRUE, null = "null")
+  if (!file.rename(stage, path)) stop("Could not commit the experiment bundle.", call. = FALSE)
+  invisible(path)
+}
+
+save_final_forecast <- function(run_id, final, root = experiment_dir()) {
+  path <- safe_artifact_path(root, run_id)
+  if (!file.exists(file.path(path, "experiment.rds"))) stop("Saved evaluation could not be found.", call. = FALSE)
+  file <- file.path(path, "forecasts", paste0(final$id, ".rds"))
+  atomic_rds(final, file)
+  utils::write.csv(final$predictions, sub("\\.rds$", ".csv", file), row.names = FALSE)
+  invisible(file)
+}
+
+load_experiment <- function(id, root = experiment_dir()) {
+  path <- safe_artifact_path(root, id)
+  # Read only our own local artifacts. This is not an upload/import interface.
+  run <- readRDS(file.path(path, "experiment.rds"))
+  files <- sort(list.files(file.path(path, "forecasts"), pattern = "\\.rds$", full.names = TRUE))
+  for (f in files) {
+    final <- readRDS(f)
+    run$final_forecasts[[final$id]] <- final
+  }
+  run
+}
+
+list_experiments <- function(root = experiment_dir()) {
+  dirs <- list.dirs(root, recursive = FALSE, full.names = TRUE)
+  runs <- lapply(dirs, function(path) tryCatch({
+    manifest <- jsonlite::read_json(file.path(path, "manifest.json"), simplifyVector = TRUE)
+    data.frame(id = manifest$id, series = manifest$series$id, title = manifest$series$title,
+      created_at = manifest$created_at, source = manifest$series$source, stringsAsFactors = FALSE)
+  }, error = function(e) NULL))
+  out <- do.call(rbind, runs)
+  if (is.null(out)) return(data.frame(id = character(), series = character(), title = character(),
+    created_at = character(), source = character()))
+  out[order(out$created_at, decreasing = TRUE), , drop = FALSE]
+}

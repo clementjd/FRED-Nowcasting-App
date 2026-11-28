@@ -1,0 +1,66 @@
+testthat::test_that("missing FRED credentials fail without exposing request details", {
+  old <- Sys.getenv("FRED_API_KEY", unset = NA_character_)
+  on.exit(if (is.na(old)) Sys.unsetenv("FRED_API_KEY") else Sys.setenv(FRED_API_KEY = old))
+  Sys.unsetenv("FRED_API_KEY")
+  testthat::expect_false(fred_key_available())
+  testthat::expect_error(fetch_fred("UNRATE"), "Set FRED_API_KEY")
+  testthat::expect_error(fetch_fred("https://example.com"), "curated catalog")
+})
+
+testthat::test_that("windows reject interior gaps rather than silently imputing", {
+  x <- demo_snapshot()
+  x$data$value[50] <- NA_real_
+  testthat::expect_error(select_history(x, min(x$data$date), max(x$data$date)), "missing values")
+  testthat::expect_equal(nrow(select_history(x, x$data$date[60], max(x$data$date))), 85L)
+  x <- demo_snapshot(); x$data <- x$data[-50, ]
+  testthat::expect_error(select_history(x, min(x$data$date), max(x$data$date)), "missing periods")
+})
+
+testthat::test_that("quarterly dates advance by reference quarter", {
+  testthat::expect_equal(future_dates(as.Date("2025-10-01"), 4L, "Quarterly"),
+    as.Date(c("2026-01-01", "2026-04-01", "2026-07-01", "2026-10-01")))
+  testthat::expect_equal(period_labels(as.Date("2026-10-01"), "Quarterly"), "2026 Q4")
+})
+
+testthat::test_that("invalid experiment settings are rejected", {
+  x <- demo_snapshot(); start <- min(x$data$date); end <- max(x$data$date)
+  testthat::expect_error(new_run_spec(x, start, end, holdout = 1.5), "integer")
+  testthat::expect_error(new_run_spec(x, start, end, horizon = 0), "integer")
+  testthat::expect_error(new_run_spec(x, end - 30, end), "training observations")
+  testthat::expect_error(new_run_spec(x, start, end, models = "unknown"), "Unknown")
+})
+
+testthat::test_that("FRED ingestion freezes one vintage and retains raw missing source rows", {
+  original <- fred_request
+  on.exit(assign("fred_request", original, envir = .GlobalEnv), add = TRUE)
+  captured <- list()
+  assign("fred_request", function(endpoint, params = list()) {
+    captured[[endpoint]] <<- params
+    if (endpoint == "series") return(list(seriess = data.frame(frequency = "Monthly",
+      title = "Test series", units = "Index", seasonal_adjustment = "Not Seasonally Adjusted",
+      last_updated = "2026-01-01")))
+    list(count = 4L, observations = data.frame(date = c("2025-01-01", "2025-02-01", "2025-03-01", "2025-04-01"),
+      value = c(".", "10", "11", ".")))
+  }, envir = .GlobalEnv)
+  x <- fetch_fred("UNRATE")
+  testthat::expect_equal(nrow(x$raw), 4L)
+  testthat::expect_equal(nrow(x$data), 2L)
+  testthat::expect_equal(x$metadata$trimmed_missing, 2L)
+  testthat::expect_identical(captured[["series/observations"]]$realtime_start,
+    captured[["series/observations"]]$realtime_end)
+  testthat::expect_equal(nchar(x$hash), 64L)
+  testthat::expect_false(any(grepl("api_key", names(x$metadata))))
+})
+
+testthat::test_that("transport failures cannot disclose a FRED credential in an error", {
+  old <- Sys.getenv("FRED_API_KEY", unset = NA_character_)
+  on.exit(if (is.na(old)) Sys.unsetenv("FRED_API_KEY") else Sys.setenv(FRED_API_KEY = old))
+  Sys.setenv(FRED_API_KEY = "dummy-test-secret")
+  testthat::local_mocked_bindings(req_perform = function(req) {
+    stop("Request failed: https://api.stlouisfed.org/fred/series?api_key=dummy-test-secret")
+  }, .package = "httr2")
+  message <- tryCatch(fred_request("series", list(series_id = "UNRATE")),
+    error = function(e) conditionMessage(e))
+  testthat::expect_match(message, "could not be reached")
+  testthat::expect_false(grepl("dummy-test-secret|api_key|https://", message))
+})
