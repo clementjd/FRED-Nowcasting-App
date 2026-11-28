@@ -34,12 +34,21 @@ save_experiment <- function(run, root = experiment_dir()) {
   utils::write.csv(run$predictions, file.path(stage, "holdout_predictions.csv"), row.names = FALSE)
   utils::write.csv(run$scores, file.path(stage, "scores.csv"), row.names = FALSE)
   utils::write.csv(run$spec$snapshot$raw, file.path(stage, "snapshot.csv"), row.names = FALSE)
+  imputation <- run$spec$imputation
+  if (!is.null(imputation) && !is.null(imputation$log)) {
+    utils::write.csv(data.frame(date = imputation$log$dates, value = imputation$log$values,
+      method = imputation$method), file.path(stage, "imputation.csv"), row.names = FALSE)
+  }
   metadata <- list(schema_version = 1L, id = run$id, created_at = run$created_at,
     series = run$spec$snapshot$metadata, snapshot_hash = run$spec$snapshot$hash,
     training_start = as.character(min(run$training$date)), training_end = as.character(max(run$training$date)),
     holdout_start = as.character(min(run$holdout$date)), holdout_end = as.character(max(run$holdout$date)),
     horizon = run$spec$horizon, models = names(run$fits), failures = run$failures,
-    protocol = run$spec$protocol, seasonal = run$spec$seasonal, seed = run$spec$seed)
+    protocol = run$spec$protocol, seasonal = run$spec$seasonal, seed = run$spec$seed,
+    imputation = if (!is.null(imputation)) list(method = imputation$method,
+      method_label = imputation$log$method_label, n = imputation$log$n,
+      dates = as.character(imputation$log$dates), values = imputation$log$values,
+      applied_at = imputation$log$applied_at, description = imputation$log$description) else NULL)
   jsonlite::write_json(metadata, file.path(stage, "manifest.json"), auto_unbox = TRUE, pretty = TRUE, null = "null")
   if (!file.rename(stage, path)) stop("Could not commit the experiment bundle.", call. = FALSE)
   invisible(path)

@@ -1,5 +1,6 @@
 new_run_spec <- function(snapshot, start, end, holdout = 12L, horizon = 12L,
-    models = c("arima", "prophet", "laplace"), seasonal = TRUE, seed = 2026L) {
+    models = c("arima", "prophet", "laplace"), seasonal = TRUE, seed = 2026L,
+    imputation = NULL) {
   integer_input <- function(x, name, upper) {
     if (length(x) != 1L || !is.numeric(x) || is.na(x) || !is.finite(x) ||
       x != floor(x) || x < 1 || x > upper) stop(name, " must be an integer between 1 and ", upper, ".", call. = FALSE)
@@ -8,7 +9,16 @@ new_run_spec <- function(snapshot, start, end, holdout = 12L, horizon = 12L,
   holdout <- integer_input(holdout, "Holdout length", 60L)
   horizon <- integer_input(horizon, "Forecast horizon", 60L)
   if (any(!models %in% names(model_labels))) stop("Unknown forecasting method.", call. = FALSE)
-  data <- select_history(snapshot, start, end)
+  if (!is.null(imputation)) {
+    if (!is.list(imputation) || !imputation$method %in% names(imputation_methods())) {
+      stop("Unknown imputation method.", call. = FALSE)
+    }
+    # Imputation replaces the hard failure on interior gaps in select_history().
+    data <- select_history_base(snapshot, start, end)
+    data <- impute_missing(data, imputation$method)$data
+  } else {
+    data <- select_history(snapshot, start, end)
+  }
   m <- periods_per_year(snapshot$metadata$frequency)
   if (nrow(data) - holdout < max(12L, 3L * m)) stop("Keep at least ", max(12L, 3L * m),
     " training observations before the holdout. Widen the history or shorten the holdout.", call. = FALSE)
@@ -16,6 +26,7 @@ new_run_spec <- function(snapshot, start, end, holdout = 12L, horizon = 12L,
     holdout = holdout, horizon = horizon, models = unique(c("naive", "snaive", "drift", models)),
     seasonal = isTRUE(seasonal), seed = as.integer(seed),
     requested_start = as.Date(start), requested_end = as.Date(end),
+    imputation = imputation,
     protocol = "Single fixed origin; no updates during holdout; latest-vintage data")
 }
 

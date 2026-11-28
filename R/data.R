@@ -69,7 +69,8 @@ make_snapshot <- function(raw, metadata) {
     hash = digest::digest(list(raw, metadata[c("id", "as_of", "source")]), algo = "sha256"))
 }
 
-select_history <- function(snapshot, start, end) {
+# Window selection without the missing-value check, so imputation can repair gaps.
+select_history_base <- function(snapshot, start, end) {
   data <- snapshot$data
   start <- as.Date(start); end <- as.Date(end)
   if (length(start) != 1L || length(end) != 1L || is.na(start) || is.na(end) || start > end) {
@@ -77,10 +78,15 @@ select_history <- function(snapshot, start, end) {
   }
   data <- data[data$date >= start & data$date <= end, , drop = FALSE]
   if (!nrow(data)) stop("The selected window contains no observations.", call. = FALSE)
-  if (any(!is.finite(data$value))) stop("The selected history contains missing values. Choose a complete window; this MVP does not impute data.", call. = FALSE)
   step <- if (snapshot$metadata$frequency == "Monthly") "month" else "3 months"
   expected <- seq(min(data$date), max(data$date), by = step)
   if (!identical(as.numeric(expected), as.numeric(data$date))) stop("The selected history has missing periods or an irregular calendar.", call. = FALSE)
   rownames(data) <- NULL
+  data
+}
+
+select_history <- function(snapshot, start, end) {
+  data <- select_history_base(snapshot, start, end)
+  if (any(!is.finite(data$value))) stop("The selected history contains missing values. Apply an imputation method in the app before evaluating.", call. = FALSE)
   data
 }
