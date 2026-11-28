@@ -201,7 +201,7 @@ server <- function(input, output, session) {
       paste0(methods[[id]]$label, ": ", methods[[id]]$description), character(1)),
       collapse = "\n\n")
     shiny::div(
-      shiny::div(class = "validation-note",
+      if (is.null(applied)) shiny::div(class = "validation-note",
         shiny::strong(paste(nrow(gaps), "observation(s) are missing in this window.")),
         shiny::br(), "Choose how to handle them before evaluating. The red markers on the plot show where."),
       shiny::div(class = "imputation-controls",
