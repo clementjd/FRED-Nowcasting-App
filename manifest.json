@@ -3648,7 +3648,7 @@
   },
   "files": {
     "app.R": {
-      "checksum": "532c223122e48a3bf7357bad5d1e796f"
+      "checksum": "02d7dbb2dc7b8b07d1a79c44bf35733a"
     },
     "R/bootstrap.R": {
       "checksum": "055aaaec65c3747cd348023de2313972"
@@ -3678,7 +3678,7 @@
       "checksum": "829e7279f67d48cca0afd76409e61388"
     },
     "www/app.css": {
-      "checksum": "89dd3e0d933c9dc296e97ab2eaec750d"
+      "checksum": "be86ab75b7cdfd53a3c3b8412340a1b6"
     }
   },
   "users": null
