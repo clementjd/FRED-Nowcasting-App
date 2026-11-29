@@ -10,7 +10,8 @@ background_job <- function(action, payload, root, storage) {
     source("R/bootstrap.R")
     tryCatch({
       value <- switch(action,
-        fetch = if (payload$source == "demo") demo_snapshot() else fetch_fred(payload$id),
+        fetch = if (payload$source == "demo") demo_snapshot() else fetch_fred(payload$id,
+          payload$observation_start, payload$observation_end, payload$vintage_date),
         evaluate = evaluate_experiment(payload, storage),
         refit = refit_experiment(payload$run, payload$model, storage),
         stop("Unknown background job."))
@@ -49,7 +50,14 @@ ui <- bslib::page_navbar(
     shiny::conditionalPanel("input.source == 'fred'",
       shiny::selectizeInput("series", "Find an economic series", choices = choices, selected = "UNRATE",
         options = list(placeholder = "Search title, ID, or category…")),
-      shiny::uiOutput("key_status")),
+      shiny::uiOutput("key_status"),
+      shiny::dateRangeInput("fetch_range", "Observation dates to request", start = "1900-01-01",
+        end = Sys.Date(), format = "yyyy-mm-dd", separator = "to"),
+      shiny::radioButtons("vintage_mode", "Data vintage", choices = c("Latest available" = "latest",
+        "As of a date" = "specific"), selected = "latest"),
+      shiny::conditionalPanel("input.vintage_mode == 'specific'",
+        shiny::dateInput("vintage_date", "Vintage date", value = Sys.Date(), format = "yyyy-mm-dd")),
+      shiny::div(class = "field-help", "Observation dates select periods to download. Vintage selects the version of those observations. Load again after changing these settings.")),
     shiny::conditionalPanel("input.source == 'demo'",
       shiny::div(class = "source-note", shiny::strong("AirPassengers · 1949–1960"),
         shiny::br(), "Built-in R dataset. No API key needed. This is not FRED data.")),
@@ -87,7 +95,7 @@ ui <- bslib::page_navbar(
         shiny::div(class = "pill-row", shiny::span(class = "pill", "Same information"),
           shiny::span(class = "pill", "No holdout updates"), shiny::span(class = "pill", "Saved fits"))),
       bslib::card(bslib::card_header("Know what the experiment answers"),
-        shiny::p("FRED runs use the latest available vintage. Revised historical data do not reproduce the information available in the past."),
+        shiny::p("FRED runs use one selected vintage. A single vintage does not reproduce the information available at each historical forecast origin."),
         shiny::p(class = "muted", "This first release supports monthly and quarterly univariate series. Missing values are handled only by an imputation method you choose and apply explicitly; every imputation is recorded with the experiment."))),
     bslib::accordion(bslib::accordion_panel("Inspect the observations", DT::DTOutput("observations")), open = FALSE)),
 
@@ -174,7 +182,18 @@ server <- function(input, output, session) {
 
   shiny::observeEvent(input$load_data, {
     if (busy()) return(shiny::showNotification("Wait for the current job to finish.", type = "message"))
-    load_task$invoke(list(source = input$source, id = input$series))
+    payload <- list(source = input$source, id = input$series)
+    if (identical(input$source, "fred")) {
+      if (length(input$fetch_range) != 2L || anyNA(input$fetch_range) ||
+          input$fetch_range[[1]] > input$fetch_range[[2]] ||
+          (identical(input$vintage_mode, "specific") && (is.null(input$vintage_date) || is.na(input$vintage_date)))) {
+        return(shiny::showNotification("Choose valid observation dates and a valid vintage date.", type = "error"))
+      }
+      payload$observation_start <- input$fetch_range[[1]]
+      payload$observation_end <- input$fetch_range[[2]]
+      payload$vintage_date <- if (identical(input$vintage_mode, "specific")) input$vintage_date else NULL
+    }
+    load_task$invoke(payload)
   })
   shiny::observeEvent(load_task$result(), {
     result <- load_task$result()
@@ -316,7 +335,8 @@ server <- function(input, output, session) {
     if (is.null(x)) return(empty_state("Start with an economic series", "Search the catalog and load data from FRED, or select the offline demo."))
     shiny::div(class = "data-banner", shiny::div(shiny::span(class = "source-badge", x$metadata$id),
       shiny::strong(x$metadata$title), shiny::p(paste(x$metadata$source, "·", x$metadata$seasonal_adjustment))),
-      shiny::span(class = "vintage-note", if (x$metadata$id == "AIRPASSENGERS") "OFFLINE DEMO · NOT FRED" else paste("LATEST VINTAGE ·", x$metadata$as_of)))
+      shiny::span(class = "vintage-note", if (x$metadata$id == "AIRPASSENGERS") "OFFLINE DEMO · NOT FRED" else
+        paste(if (identical(x$metadata$vintage_mode, "specific")) "SELECTED VINTAGE ·" else "LATEST VINTAGE ·", x$metadata$as_of)))
   })
   output$series_metrics <- shiny::renderUI({
     shiny::req(snapshot()); x <- snapshot(); d <- x$data
@@ -448,7 +468,14 @@ server <- function(input, output, session) {
       shiny::updateCheckboxInput(session, "seasonal", value = x$spec$seasonal)
       imputation_applied(if (!is.null(x$spec$imputation)) x$spec$imputation$log else NULL)
       shiny::updateRadioButtons(session, "source", selected = if (x$spec$snapshot$metadata$id == "AIRPASSENGERS") "demo" else "fred")
-      if (x$spec$snapshot$metadata$id != "AIRPASSENGERS") shiny::updateSelectizeInput(session, "series", selected = x$spec$snapshot$metadata$id)
+      if (x$spec$snapshot$metadata$id != "AIRPASSENGERS") {
+        meta <- x$spec$snapshot$metadata
+        shiny::updateSelectizeInput(session, "series", selected = meta$id)
+        shiny::updateDateRangeInput(session, "fetch_range", start = if (!is.null(meta$observation_start)) meta$observation_start else "1900-01-01",
+          end = if (!is.null(meta$observation_end)) meta$observation_end else meta$as_of)
+        shiny::updateRadioButtons(session, "vintage_mode", selected = if (identical(meta$vintage_mode, "specific")) "specific" else "latest")
+        if (identical(meta$vintage_mode, "specific")) shiny::updateDateInput(session, "vintage_date", value = meta$as_of)
+      }
       set_run(x)
       bslib::nav_select("workspace", "compare", session = session)
     }, error = function(e) shiny::showNotification("This experiment could not be restored. Check its files and package versions.", type = "error", duration = NULL))

@@ -19,7 +19,7 @@ If no key is configured, the app opens the **AirPassengers offline demo**, a bui
 
 ## Experiment flow
 
-1. Choose FRED or the offline demo and load the series. Search the curated FRED catalog by title, series ID, or category.
+1. Choose FRED or the offline demo and load the series. For FRED, select the observation date range and either the latest available vintage or a specific vintage date. Reload the series after changing these controls.
 2. Choose a historical window. Its final **K holdout observations** are excluded from training. The displayed train/holdout dates are authoritative. At least three years of training data are required (36 monthly or 12 quarterly observations).
 3. Choose the future forecast horizon **H**, independently of K, and the candidate methods. The three benchmarks are always included. The seasonal switch controls seasonal terms in ARIMA and Prophet; Laplace retains its native adaptive candidate set. Series are modeled in their original units.
 4. Evaluate. Every model issues K predictions from one fixed origin, without updating on holdout values. Model failures are reported individually rather than silently replaced by another method.
@@ -31,7 +31,7 @@ Changing controls never overwrites an existing evaluation. Each new evaluation g
 ## What the results mean
 
 - Monthly and quarterly data only. No covariates, frequency aggregation, or user-selected transformations in this release. Interior missing values/gaps in the chosen window must be handled deliberately: the app marks them on the plot, offers LOCF, linear interpolation, or structural (Kalman) imputation, and applies one only when you choose it. The method, imputed dates, and imputed values are recorded in the saved experiment manifest and `imputation.csv`. Leading/trailing missing source rows are retained in the raw snapshot and excluded from usable history.
-- FRED queries freeze the retrieval day's vintage. This is **latest-vintage evaluation**, not a historically available ALFRED backtest; revisions can change conclusions about past predictability.
+- FRED queries freeze a single vintage: either FRED's latest available date or a selected historical date. This is not a rolling real-time backtest; revisions can change conclusions about past predictability. Requested observation bounds and the resolved vintage are saved with the snapshot.
 - The horizon is measured in observation periods after the last included observation. Reference dates are period labels, not release dates. An unpublished current period may be a nowcast; subsequent periods are forecasts.
 - All point errors use forecast means. Quantile forecasts provide 80%/95% prediction intervals and a separate median. Prophet intervals are simulated with a fixed seed and 1,000 uncertainty samples. Laplace's state is replayed over training only; its multi-step distribution is issued after the final training observation.
 - MAE and RMSE are reported in the series' units. MASE divides MAE by the seasonal naive error computed within training; it is undefined when that scale is zero. Skill versus naive is `1 - model MAE / naive MAE` on the same holdout and is undefined when naive MAE is zero.
