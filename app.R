@@ -32,8 +32,9 @@ fmt <- function(x, digits = 2L) ifelse(is.finite(x), formatC(x, format = "f", di
 
 catalog <- series_catalog()
 choices <- stats::setNames(catalog$id, paste(catalog$title, "·", catalog$id, "·", catalog$category))
-theme <- bslib::bs_theme(version = 5, primary = "#326de6", secondary = "#52627a",
-  bg = "#f4f6fa", fg = "#17283f", base_font = "system-ui", border_radius = "0.7rem")
+theme <- bslib::bs_theme(version = 5, primary = "#244e98", secondary = "#52627a",
+  bg = "#f6f1e7", fg = "#17283f", base_font = "system-ui", border_radius = "0.7rem",
+  "color-contrast-dark" = "#000000", "color-contrast-light" = "#ffffff")
 
 ui <- bslib::page_navbar(
   title = shiny::div(class = "brand", shiny::span(class = "brand-mark", "N"),
@@ -42,7 +43,7 @@ ui <- bslib::page_navbar(
   navbar_options = bslib::navbar_options(bg = "#12253f", theme = "dark"),
   fillable = FALSE, padding = c(24, 30, 32, 30),
   header = shiny::tags$head(shiny::tags$link(rel = "stylesheet", href = "app.css")),
-  sidebar = bslib::sidebar(width = 316, bg = "#ffffff", open = "desktop", title = "Experiment settings",
+  sidebar = bslib::sidebar(width = 316, bg = "#fffcf6", open = "desktop", title = "Experiment settings",
     shiny::div(class = "sidebar-intro", "One series. A fair comparison. A reproducible forecast."),
     eyebrow("DATA SOURCE"),
     shiny::radioButtons("source", NULL, choices = c("FRED API" = "fred", "Offline demo" = "demo"),
