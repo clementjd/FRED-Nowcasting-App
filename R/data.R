@@ -3,6 +3,17 @@ fred_key_available <- function() {
   nzchar(key) && key != "your_fred_api_key_here"
 }
 
+# Temporary diagnostic: report only fixed labels and a key-format check.
+fred_failure_diagnostic <- function(endpoint, status) {
+  endpoint_label <- switch(endpoint, series = "series",
+    `series/observations` = "series/observations", "other")
+  key <- Sys.getenv("FRED_API_KEY", unset = "")
+  format_ok <- grepl("^[a-z0-9]{32}$", key, perl = TRUE)
+  paste0("Diagnostic: endpoint=", endpoint_label, "; HTTP=", status,
+    "; worker date=", as.character(Sys.Date()),
+    "; worker key matches 32 lowercase letters/digits=", if (format_ok) "yes" else "no", ".")
+}
+
 fred_request <- function(endpoint, params = list()) {
   if (!fred_key_available()) stop("Set FRED_API_KEY in your R environment, then restart the app.", call. = FALSE)
   req <- httr2::request(paste0("https://api.stlouisfed.org/fred/", endpoint))
@@ -15,10 +26,11 @@ fred_request <- function(endpoint, params = list()) {
   resp <- tryCatch(httr2::req_perform(req), error = function(e) NULL)
   if (is.null(resp)) stop("FRED could not be reached. Check your connection and try again.", call. = FALSE)
   code <- httr2::resp_status(resp)
-  if (code != 200L) stop(switch(as.character(code),
+  if (code != 200L) stop(paste(switch(as.character(code),
     `400` = "FRED rejected the request. Check your API key and the series ID.",
     `429` = "FRED's request limit was reached. Please try again shortly.",
-    paste0("FRED returned HTTP ", code, ". Please try again later.")), call. = FALSE)
+    paste0("FRED returned HTTP ", code, ". Please try again later.")),
+    fred_failure_diagnostic(endpoint, code)), call. = FALSE)
   tryCatch(httr2::resp_body_json(resp, simplifyVector = TRUE),
     error = function(e) stop("FRED returned an unreadable response.", call. = FALSE))
 }
