@@ -64,3 +64,25 @@ testthat::test_that("transport failures cannot disclose a FRED credential in an 
   testthat::expect_match(message, "could not be reached")
   testthat::expect_false(grepl("dummy-test-secret|api_key|https://", message))
 })
+
+testthat::test_that("HTTP diagnostics report safe worker details without credentials", {
+  old <- Sys.getenv("FRED_API_KEY", unset = NA_character_)
+  on.exit(if (is.na(old)) Sys.unsetenv("FRED_API_KEY") else Sys.setenv(FRED_API_KEY = old))
+  Sys.setenv(FRED_API_KEY = "dummy-test-secret")
+  testthat::local_mocked_bindings(
+    req_perform = function(req) list(),
+    resp_status = function(resp) 400L,
+    .package = "httr2"
+  )
+  message <- tryCatch(fred_request("series/observations"), error = function(e) conditionMessage(e))
+  testthat::expect_match(message, "endpoint=series/observations; HTTP=400")
+  testthat::expect_match(message, "worker key matches 32 lowercase letters/digits=no")
+  testthat::expect_match(message, paste0("worker date=", Sys.Date()))
+  testthat::expect_false(grepl("dummy-test-secret|api_key|https://", message))
+  Sys.setenv(FRED_API_KEY = paste(rep("a", 32), collapse = ""))
+  message <- tryCatch(fred_request("series"), error = function(e) conditionMessage(e))
+  testthat::expect_match(message, "endpoint=series; HTTP=400")
+  testthat::expect_match(message, "worker key matches 32 lowercase letters/digits=yes")
+  testthat::expect_false(grepl(paste(rep("a", 32), collapse = ""), message, fixed = TRUE))
+  testthat::expect_match(fred_failure_diagnostic("untrusted-secret", 400L), "endpoint=other")
+})
