@@ -36,7 +36,9 @@ testthat::test_that("FRED ingestion freezes one vintage and retains raw missing 
   captured <- list()
   assign("fred_request", function(endpoint, params = list()) {
     captured[[endpoint]] <<- params
-    if (endpoint == "series") return(list(seriess = data.frame(frequency = "Monthly",
+    if (endpoint == "series") return(list(realtime_start = if (is.null(params$realtime_start)) "2026-01-02" else params$realtime_start,
+      realtime_end = if (is.null(params$realtime_end)) "2026-01-02" else params$realtime_end,
+      seriess = data.frame(frequency = "Monthly",
       title = "Test series", units = "Index", seasonal_adjustment = "Not Seasonally Adjusted",
       last_updated = "2026-01-01")))
     list(count = 4L, observations = data.frame(date = c("2025-01-01", "2025-02-01", "2025-03-01", "2025-04-01"),
@@ -48,8 +50,37 @@ testthat::test_that("FRED ingestion freezes one vintage and retains raw missing 
   testthat::expect_equal(x$metadata$trimmed_missing, 2L)
   testthat::expect_identical(captured[["series/observations"]]$realtime_start,
     captured[["series/observations"]]$realtime_end)
+  testthat::expect_null(captured[["series"]]$realtime_start)
+  testthat::expect_equal(captured[["series/observations"]]$realtime_start, "2026-01-02")
+  testthat::expect_equal(x$metadata$as_of, "2026-01-02")
+  testthat::expect_equal(x$metadata$vintage_mode, "latest")
+  x <- fetch_fred("UNRATE", "2020-01-01", "2025-12-31", "2024-06-01")
+  testthat::expect_equal(captured[["series"]]$realtime_start, "2024-06-01")
+  testthat::expect_equal(captured[["series/observations"]]$realtime_end, "2024-06-01")
+  testthat::expect_equal(captured[["series/observations"]]$observation_start, "2020-01-01")
+  testthat::expect_equal(captured[["series/observations"]]$observation_end, "2025-12-31")
+  testthat::expect_equal(x$metadata$requested_vintage, "2024-06-01")
+  testthat::expect_equal(x$metadata$vintage_mode, "specific")
+  testthat::expect_error(fetch_fred("UNRATE", "2025-01-01", "2020-01-01"), "must not be after")
+  testthat::expect_error(fetch_fred("UNRATE", vintage_date = "invalid"), "valid date")
   testthat::expect_equal(nchar(x$hash), 64L)
   testthat::expect_false(any(grepl("api_key", names(x$metadata))))
+})
+
+testthat::test_that("FRED ingestion rejects mismatched vintages and incomplete responses", {
+  original <- fred_request
+  on.exit(assign("fred_request", original, envir = .GlobalEnv), add = TRUE)
+  assign("fred_request", function(endpoint, params = list()) {
+    list(realtime_start = "2025-01-01", realtime_end = "2025-01-02")
+  }, envir = .GlobalEnv)
+  testthat::expect_error(fetch_fred("UNRATE"), "unexpected vintage")
+  assign("fred_request", function(endpoint, params = list()) {
+    if (endpoint == "series") return(list(realtime_start = "2025-01-01", realtime_end = "2025-01-01",
+      seriess = data.frame(frequency = "Monthly", title = "Test", units = "Index",
+        seasonal_adjustment = "Seasonally Adjusted", last_updated = "2025-01-01")))
+    list(count = 2L, observations = data.frame(date = "2024-01-01", value = "10"))
+  }, envir = .GlobalEnv)
+  testthat::expect_error(fetch_fred("UNRATE"), "incomplete")
 })
 
 testthat::test_that("transport failures cannot disclose a FRED credential in an error", {

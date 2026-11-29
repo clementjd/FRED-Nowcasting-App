@@ -27,7 +27,7 @@ new_run_spec <- function(snapshot, start, end, holdout = 12L, horizon = 12L,
     seasonal = isTRUE(seasonal), seed = as.integer(seed),
     requested_start = as.Date(start), requested_end = as.Date(end),
     imputation = imputation,
-    protocol = "Single fixed origin; no updates during holdout; latest-vintage data")
+    protocol = paste("Single fixed origin; no updates during holdout;", snapshot$metadata$vintage_policy))
 }
 
 interval_score <- function(y, lower, upper, alpha) {

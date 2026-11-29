@@ -35,17 +35,41 @@ fred_request <- function(endpoint, params = list()) {
     error = function(e) stop("FRED returned an unreadable response.", call. = FALSE))
 }
 
-fetch_fred <- function(series_id) {
+fred_date <- function(x, label) {
+  if (length(x) != 1L || is.na(x)) stop(label, " must be a valid date.", call. = FALSE)
+  value <- as.character(x)
+  date <- tryCatch(as.Date(value, format = "%Y-%m-%d"), error = function(e) as.Date(NA))
+  if (is.na(date) || format(date, "%Y-%m-%d") != value) {
+    stop(label, " must be a valid date in YYYY-MM-DD format.", call. = FALSE)
+  }
+  value
+}
+
+fetch_fred <- function(series_id, observation_start = "1900-01-01",
+    observation_end = "9999-12-31", vintage_date = NULL) {
   if (!series_id %in% series_catalog()$id) stop("Choose a series from the curated catalog.", call. = FALSE)
-  as_of <- as.character(Sys.Date())
-  meta <- fred_request("series", list(series_id = series_id,
-    realtime_start = as_of, realtime_end = as_of))$seriess
+  observation_start <- fred_date(observation_start, "Observation start")
+  observation_end <- fred_date(observation_end, "Observation end")
+  if (observation_start > observation_end) stop("Observation start must not be after observation end.", call. = FALSE)
+  if (!is.null(vintage_date)) vintage_date <- fred_date(vintage_date, "Vintage date")
+  meta_params <- list(series_id = series_id)
+  if (!is.null(vintage_date)) {
+    meta_params$realtime_start <- vintage_date
+    meta_params$realtime_end <- vintage_date
+  }
+  response <- fred_request("series", meta_params)
+  as_of <- fred_date(response$realtime_start, "FRED response vintage")
+  if (!identical(as_of, fred_date(response$realtime_end, "FRED response vintage")) ||
+      (!is.null(vintage_date) && !identical(as_of, vintage_date))) {
+    stop("FRED returned an unexpected vintage; no experiment was run.", call. = FALSE)
+  }
+  meta <- response$seriess
   if (!is.data.frame(meta) || nrow(meta) != 1L) stop("FRED returned invalid series metadata.", call. = FALSE)
   frequency <- as.character(meta$frequency[[1]])
   periods_per_year(frequency)
   payload <- fred_request("series/observations", list(series_id = series_id,
     realtime_start = as_of, realtime_end = as_of, limit = 100000L,
-    observation_start = "1900-01-01", observation_end = as_of))
+    observation_start = observation_start, observation_end = observation_end))
   obs <- payload$observations
   if (!is.data.frame(obs) || !all(c("date", "value") %in% names(obs))) {
     stop("FRED returned no usable observations.", call. = FALSE)
@@ -56,7 +80,10 @@ fetch_fred <- function(series_id) {
     frequency = frequency, units = as.character(meta$units[[1]]),
     seasonal_adjustment = as.character(meta$seasonal_adjustment[[1]]),
     last_updated = as.character(meta$last_updated[[1]]), source = "FRED",
-    as_of = as_of, vintage_policy = "Latest vintage; not a real-time historical backtest",
+    as_of = as_of, vintage_mode = if (is.null(vintage_date)) "latest" else "specific",
+    requested_vintage = vintage_date, observation_start = observation_start, observation_end = observation_end,
+    vintage_policy = if (is.null(vintage_date)) "Latest vintage; not a real-time historical backtest" else
+      "Selected vintage; not a real-time historical backtest",
     retrieved_at = format(Sys.time(), tz = "UTC", usetz = TRUE)))
 }
 
