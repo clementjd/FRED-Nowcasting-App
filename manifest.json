@@ -1187,6 +1187,36 @@
         "Archs": "fastmap.so.dSYM"
       }
     },
+    "feasts": {
+      "Source": "CRAN",
+      "Repository": "https://cloud.r-project.org",
+      "description": {
+        "Package": "feasts",
+        "Title": "Feature Extraction and Statistics for Time Series",
+        "Version": "0.4.2",
+        "Description": "Provides a collection of features, decomposition methods, \n    statistical summaries and graphics functions for the analysing tidy time\n    series data. The package name 'feasts' is an acronym comprising of its key\n    features: Feature Extraction And Statistics for Time Series.",
+        "Authors@R": "c(\n    person(\"Mitchell\", \"O'Hara-Wild\", email = \"mail@mitchelloharawild.com\", role = c(\"aut\", \"cre\")),\n    person(\"Rob\", \"Hyndman\", role = \"aut\"),\n    person(\"Earo\", \"Wang\", role = \"aut\"),\n    person(\"Di\", \"Cook\", role = \"ctb\"),\n    person(\"Thiyanga\", \"Talagala\", role = \"ctb\", comment = \"Correlation features\"),\n    person(\"Leanne\", \"Chhay\", role = \"ctb\", comment = \"Guerrero's method\")\n    )",
+        "Depends": "R (>= 3.5.0), fabletools (>= 0.3.1)",
+        "Imports": "rlang (>= 0.2.0), tibble (>= 1.4.1), tsibble (>= 0.9.0),\nggplot2 (>= 3.0.0), dplyr (>= 1.0.0), tidyr (>= 0.8.3), scales\n(>= 1.1.0), vctrs, lubridate, grid, slider, utils, lifecycle,\ngtable",
+        "Suggests": "tsibbledata, pillar (>= 1.0.1), knitr, rmarkdown, testthat,\ncovr, seasonal, urca, fracdiff, fable, ggrepel",
+        "ByteCompile": "true",
+        "VignetteBuilder": "knitr",
+        "License": "GPL-3",
+        "URL": "http://feasts.tidyverts.org/, https://github.com/tidyverts/feasts/",
+        "BugReports": "https://github.com/tidyverts/feasts/issues",
+        "Encoding": "UTF-8",
+        "RoxygenNote": "7.3.2.9000",
+        "Language": "en-GB",
+        "RdMacros": "lifecycle",
+        "NeedsCompilation": "no",
+        "Packaged": "2025-08-27 00:51:54 UTC; mitchell",
+        "Author": "Mitchell O'Hara-Wild [aut, cre],\n  Rob Hyndman [aut],\n  Earo Wang [aut],\n  Di Cook [ctb],\n  Thiyanga Talagala [ctb] (Correlation features),\n  Leanne Chhay [ctb] (Guerrero's method)",
+        "Maintainer": "Mitchell O'Hara-Wild <mail@mitchelloharawild.com>",
+        "Repository": "CRAN",
+        "Date/Publication": "2025-08-27 05:10:15 UTC",
+        "Built": "R 4.5.0; ; 2025-08-27 06:40:50 UTC; unix"
+      }
+    },
     "fontawesome": {
       "Source": "CRAN",
       "Repository": "https://cloud.r-project.org",
@@ -2171,6 +2201,36 @@
         "Archs": "mime.so.dSYM"
       }
     },
+    "nlme": {
+      "Source": "CRAN",
+      "Repository": "https://cloud.r-project.org",
+      "description": {
+        "Package": "nlme",
+        "Version": "3.1-168",
+        "Date": "2025-03-31",
+        "Priority": "recommended",
+        "Title": "Linear and Nonlinear Mixed Effects Models",
+        "Authors@R": "c(person(\"José\", \"Pinheiro\", role = \"aut\", comment = \"S version\"),\n             person(\"Douglas\", \"Bates\", role = \"aut\", comment = \"up to 2007\"),\n             person(\"Saikat\", \"DebRoy\", role = \"ctb\", comment = \"up to 2002\"),\n             person(\"Deepayan\", \"Sarkar\", role = \"ctb\", comment = \"up to 2005\"),\n             person(\"EISPACK authors\", role = \"ctb\", comment = \"src/rs.f\"),\n\t     person(\"Siem\", \"Heisterkamp\", role = \"ctb\", comment = \"Author fixed sigma\"),\n             person(\"Bert\", \"Van Willigen\",role = \"ctb\", comment = \"Programmer fixed sigma\"),\n             person(\"Johannes\", \"Ranke\", role = \"ctb\", comment = \"varConstProp()\"),\n\t     person(\"R Core Team\", email = \"R-core@R-project.org\",\n                    role = c(\"aut\", \"cre\"), comment = c(ROR = \"02zz1nj61\")))",
+        "Contact": "see 'MailingList'",
+        "Description": "Fit and compare Gaussian linear and nonlinear mixed-effects models.",
+        "Depends": "R (>= 3.6.0)",
+        "Imports": "graphics, stats, utils, lattice",
+        "Suggests": "MASS, SASmixed",
+        "LazyData": "yes",
+        "Encoding": "UTF-8",
+        "License": "GPL (>= 2)",
+        "BugReports": "https://bugs.r-project.org",
+        "MailingList": "R-help@r-project.org",
+        "URL": "https://svn.r-project.org/R-packages/trunk/nlme/",
+        "NeedsCompilation": "yes",
+        "Packaged": "2025-03-31 11:19:09 UTC; ripley",
+        "Author": "José Pinheiro [aut] (S version),\n  Douglas Bates [aut] (up to 2007),\n  Saikat DebRoy [ctb] (up to 2002),\n  Deepayan Sarkar [ctb] (up to 2005),\n  EISPACK authors [ctb] (src/rs.f),\n  Siem Heisterkamp [ctb] (Author fixed sigma),\n  Bert Van Willigen [ctb] (Programmer fixed sigma),\n  Johannes Ranke [ctb] (varConstProp()),\n  R Core Team [aut, cre] (02zz1nj61)",
+        "Maintainer": "R Core Team <R-core@R-project.org>",
+        "Repository": "CRAN",
+        "Date/Publication": "2025-03-31 11:21:01 UTC",
+        "Built": "R 4.5.1; aarch64-apple-darwin20; 2025-06-14 01:29:51 UTC; unix"
+      }
+    },
     "numDeriv": {
       "Source": "CRAN",
       "Repository": "https://cloud.r-project.org",
@@ -3018,6 +3078,40 @@
         "Built": "R 4.5.1; ; 2026-11-27 17:24:13 UTC; unix"
       }
     },
+    "slider": {
+      "Source": "CRAN",
+      "Repository": "https://cloud.r-project.org",
+      "description": {
+        "Package": "slider",
+        "Title": "Sliding Window Functions",
+        "Version": "0.3.2",
+        "Authors@R": "c(\n    person(\"Davis\", \"Vaughan\", , \"davis@posit.co\", role = c(\"aut\", \"cre\")),\n    person(\"Posit Software, PBC\", role = c(\"cph\", \"fnd\"))\n  )",
+        "Description": "Provides type-stable rolling window functions over any R data\n    type. Cumulative and expanding windows are also supported. For more\n    advanced usage, an index can be used as a secondary vector that\n    defines how sliding windows are to be created.",
+        "License": "MIT + file LICENSE",
+        "URL": "https://github.com/r-lib/slider, https://slider.r-lib.org",
+        "BugReports": "https://github.com/r-lib/slider/issues",
+        "Depends": "R (>= 4.0.0)",
+        "Imports": "cli (>= 3.6.1), rlang (>= 1.1.1), vctrs (>= 0.6.3), warp",
+        "Suggests": "covr, dplyr (>= 1.0.0), knitr, lubridate, rmarkdown, testthat\n(>= 3.0.0)",
+        "LinkingTo": "vctrs (>= 0.6.3)",
+        "VignetteBuilder": "knitr",
+        "Config/build/compilation-database": "true",
+        "Config/Needs/website": "tidyverse/tidytemplate",
+        "Config/testthat/edition": "3",
+        "Config/usethis/last-upkeep": "2024-10-25",
+        "Encoding": "UTF-8",
+        "RoxygenNote": "7.3.2",
+        "Collate": "'arithmetic.R' 'block.R' 'conditions.R' 'hop-common.R'\n'hop-index-common.R' 'hop-index.R' 'hop-index2.R' 'hop.R'\n'hop2.R' 'phop-index.R' 'phop.R' 'slide-index2.R'\n'pslide-index.R' 'slide-period2.R' 'pslide-period.R' 'slide2.R'\n'pslide.R' 'segment-tree.R' 'slide-common.R'\n'slide-index-common.R' 'slide-index.R' 'slide-period-common.R'\n'slide-period.R' 'slide.R' 'slider-package.R' 'summary-index.R'\n'summary-slide.R' 'utils.R' 'zzz.R'",
+        "NeedsCompilation": "yes",
+        "Packaged": "2024-10-25 17:10:37 UTC; davis",
+        "Author": "Davis Vaughan [aut, cre],\n  Posit Software, PBC [cph, fnd]",
+        "Maintainer": "Davis Vaughan <davis@posit.co>",
+        "Repository": "CRAN",
+        "Date/Publication": "2024-10-25 17:40:02 UTC",
+        "Built": "R 4.5.0; aarch64-apple-darwin20; 2025-04-01 12:01:37 UTC; unix",
+        "Archs": "slider.so.dSYM"
+      }
+    },
     "sourcetools": {
       "Source": "CRAN",
       "Repository": "https://cloud.r-project.org",
@@ -3367,6 +3461,30 @@
         "Built": "R 4.5.0; ; 2025-04-02 00:54:12 UTC; unix"
       }
     },
+    "urca": {
+      "Source": "CRAN",
+      "Repository": "https://cloud.r-project.org",
+      "description": {
+        "Package": "urca",
+        "Version": "1.3-4",
+        "Date": "2024-05-25",
+        "Title": "Unit Root and Cointegration Tests for Time Series Data",
+        "Authors@R": "c(person(\"Bernhard\", \"Pfaff\", email = \"bernhard@pfaffikus.de\", role = c(\"aut\", \"cre\")), person(\"Eric\", \"Zivot\",email = \"ezivot@u.washington.edu\", role = \"ctb\"), person(\"Matthieu\", \"Stigler\", role = \"ctb\"))",
+        "Depends": "R (>= 2.0.0), methods",
+        "Imports": "nlme, graphics, stats",
+        "LazyLoad": "yes",
+        "Description": "Unit root and cointegration tests encountered in applied \n econometric analysis are implemented.",
+        "License": "GPL (>= 2)",
+        "NeedsCompilation": "yes",
+        "Packaged": "2024-05-25 16:28:23 UTC; bp",
+        "Author": "Bernhard Pfaff [aut, cre],\n  Eric Zivot [ctb],\n  Matthieu Stigler [ctb]",
+        "Maintainer": "Bernhard Pfaff <bernhard@pfaffikus.de>",
+        "Repository": "CRAN",
+        "Date/Publication": "2024-05-27 12:20:03 UTC",
+        "Built": "R 4.5.0; aarch64-apple-darwin20; 2025-04-01 06:40:36 UTC; unix",
+        "Archs": "urca.so.dSYM"
+      }
+    },
     "utf8": {
       "Source": "CRAN",
       "Repository": "https://cloud.r-project.org",
@@ -3481,6 +3599,34 @@
         "Repository": "CRAN",
         "Date/Publication": "2025-07-11 15:20:02 UTC",
         "Built": "R 4.5.0; ; 2025-07-14 23:33:33 UTC; unix"
+      }
+    },
+    "warp": {
+      "Source": "CRAN",
+      "Repository": "https://cloud.r-project.org",
+      "description": {
+        "Package": "warp",
+        "Title": "Group Dates",
+        "Version": "0.2.1",
+        "Authors@R": "c(\n    person(\"Davis\", \"Vaughan\", , \"davis@posit.co\", role = c(\"aut\", \"cre\")),\n    person(\"Posit Software, PBC\", role = c(\"cph\", \"fnd\"))\n  )",
+        "Description": "Tooling to group dates by a variety of periods including:\n    yearly, monthly, by second, by week of the month, and more.  The\n    groups are defined in such a way that they also represent the distance\n    between dates in terms of the period. This extracts valuable\n    information that can be used in further calculations that rely on a\n    specific temporal spacing between observations.",
+        "License": "MIT + file LICENSE",
+        "URL": "https://github.com/DavisVaughan/warp,\nhttps://davisvaughan.github.io/warp/",
+        "BugReports": "https://github.com/DavisVaughan/warp/issues",
+        "Depends": "R (>= 3.2)",
+        "Suggests": "covr, knitr, rmarkdown, testthat (>= 3.0.0)",
+        "VignetteBuilder": "knitr",
+        "Config/Needs/website": "tidyverse/tidytemplate",
+        "Encoding": "UTF-8",
+        "RoxygenNote": "7.2.3",
+        "NeedsCompilation": "yes",
+        "Packaged": "2023-11-02 13:46:26 UTC; davis",
+        "Author": "Davis Vaughan [aut, cre],\n  Posit Software, PBC [cph, fnd]",
+        "Maintainer": "Davis Vaughan <davis@posit.co>",
+        "Repository": "CRAN",
+        "Date/Publication": "2023-11-02 17:40:02 UTC",
+        "Built": "R 4.5.0; aarch64-apple-darwin20; 2025-03-31 22:04:50 UTC; unix",
+        "Archs": "warp.so.dSYM"
       }
     },
     "withr": {
@@ -3648,34 +3794,40 @@
   },
   "files": {
     "app.R": {
-      "checksum": "02d7dbb2dc7b8b07d1a79c44bf35733a"
+      "checksum": "606a5545bdc5f8a97ed53cccb069c31f"
+    },
+    "DESCRIPTION": {
+      "checksum": "5a9a6651853383c25d47656f00b9536b"
     },
     "R/bootstrap.R": {
-      "checksum": "055aaaec65c3747cd348023de2313972"
+      "checksum": "b4078a951fa8217930731602eb161ba5"
     },
     "R/catalog.R": {
-      "checksum": "cd495703f820d5346ef4c7220e70d545"
+      "checksum": "739e4b8bfae5d881c16200bf778698f4"
+    },
+    "R/chronos.R": {
+      "checksum": "fe47b57a1095ceec5aeec3fa76fa68a7"
     },
     "R/data.R": {
       "checksum": "a97f3a7d0b34d7919f0017f59d7cd46c"
     },
     "R/evaluation.R": {
-      "checksum": "c3099d57fbc4de20d33df4d85c9efac9"
+      "checksum": "6ffed3c41cc8c24e7c3640938beb35c5"
     },
     "R/imputation.R": {
       "checksum": "4d102f12ace761d1d24fac5b6fdc2ad0"
     },
     "R/models.R": {
-      "checksum": "beb8fe5815c5bc21427139c1a120d7ef"
+      "checksum": "e057c3f85100ac0c3efb16eaafa93e85"
     },
     "R/plots.R": {
-      "checksum": "a396e91191610e5ba8ea509c1c39476b"
+      "checksum": "4ec9238a612e2d74476a592ead2e39d8"
     },
     "R/storage.R": {
-      "checksum": "fb8377413f4ce5f276d4f27ced786478"
+      "checksum": "e9f4b089f559d39feae833ba46d9834b"
     },
     "renv.lock": {
-      "checksum": "829e7279f67d48cca0afd76409e61388"
+      "checksum": "5d1375def7ccebdb7a6c3c7cb6ef7150"
     },
     "www/app.css": {
       "checksum": "be86ab75b7cdfd53a3c3b8412340a1b6"

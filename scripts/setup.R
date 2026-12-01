@@ -3,7 +3,7 @@ dir.create(".library", showWarnings = FALSE)
 .libPaths(c(normalizePath(".library"), .libPaths()))
 options(repos = c(CRAN = "https://cloud.r-project.org"))
 packages <- c("shiny", "bslib", "httr2", "jsonlite", "digest", "dplyr", "tibble",
-  "tsibble", "fable", "fabletools", "distributional", "prophet", "ggplot2", "plotly",
+  "tsibble", "fable", "fabletools", "feasts", "urca", "distributional", "prophet", "ggplot2", "plotly",
   "DT", "future", "promises", "htmltools", "renv", "remotes", "testthat")
 missing <- packages[!vapply(packages, requireNamespace, logical(1), quietly = TRUE)]
 if (length(missing)) install.packages(missing, lib = ".library")
