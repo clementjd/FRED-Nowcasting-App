@@ -8,6 +8,6 @@ missing_packages <- required_packages[!vapply(required_packages, requireNamespac
   logical(1), quietly = TRUE)]
 if (length(missing_packages)) stop("Missing packages: ", paste(missing_packages,
   collapse = ", "), ". Run Rscript scripts/setup.R first.", call. = FALSE)
-for (file in c("catalog.R", "data.R", "imputation.R", "models.R", "evaluation.R", "storage.R", "plots.R")) {
+for (file in c("catalog.R", "data.R", "imputation.R", "chronos.R", "models.R", "evaluation.R", "storage.R", "plots.R")) {
   source(file.path("R", file), local = FALSE)
 }

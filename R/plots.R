@@ -39,37 +39,38 @@ history_plot <- function(snapshot, history = snapshot$data, holdout = NULL,
 }
 
 evaluation_plot <- function(run, models = names(run$fits)) {
-  pred <- run$predictions[run$predictions$model %in% models, , drop = FALSE]
+  pred <- normalize_predictions(run$predictions[run$predictions$model %in% models, , drop = FALSE])
   pred$method <- unname(model_labels[pred$model])
   history <- utils::tail(run$spec$history, max(4L * run$spec$holdout, 48L))
   ggplot2::ggplot() +
     ggplot2::geom_line(data = history, ggplot2::aes(date, value), colour = "#26374d", linewidth = 0.7) +
     ggplot2::geom_vline(xintercept = max(run$training$date),
       linetype = "dashed", colour = "#9aa7b8") +
-    ggplot2::geom_line(data = pred, ggplot2::aes(date, mean, colour = method,
+    ggplot2::geom_line(data = pred, ggplot2::aes(date, point, colour = method,
       group = model), linewidth = 0.8) +
     ggplot2::scale_colour_manual(values = stats::setNames(unname(model_colors),
       unname(model_labels[names(model_colors)]))) + lab_theme()
 }
 
 forecast_plot <- function(run, final) {
-  pred <- final$predictions
+  pred <- normalize_predictions(final$predictions)
   history <- utils::tail(run$spec$history, max(48L, 4L * nrow(pred)))
   colour <- model_colors[[final$fit$id]]
-  ggplot2::ggplot() +
-    ggplot2::geom_ribbon(data = pred, ggplot2::aes(date, ymin = lo95, ymax = hi95),
-      fill = colour, alpha = 0.10) +
+  p <- ggplot2::ggplot()
+  if (all(is.finite(c(pred$lo95, pred$hi95)))) p <- p +
+    ggplot2::geom_ribbon(data = pred, ggplot2::aes(date, ymin = lo95, ymax = hi95), fill = colour, alpha = 0.10)
+  p +
     ggplot2::geom_ribbon(data = pred, ggplot2::aes(date, ymin = lo80, ymax = hi80),
       fill = colour, alpha = 0.20) +
     ggplot2::geom_line(data = history, ggplot2::aes(date, value), colour = "#26374d", linewidth = 0.7) +
-    ggplot2::geom_line(data = pred, ggplot2::aes(date, mean), colour = colour, linewidth = 0.9) +
+    ggplot2::geom_line(data = pred, ggplot2::aes(date, point), colour = colour, linewidth = 0.9) +
     ggplot2::geom_vline(xintercept = max(history$date),
       colour = "#9aa7b8", linetype = "dashed") + lab_theme()
 }
 
 residual_plot <- function(run, model) {
-  pred <- run$predictions[run$predictions$model == model, , drop = FALSE]
-  pred$error <- run$holdout$value - pred$mean
+  pred <- normalize_predictions(run$predictions[run$predictions$model == model, , drop = FALSE])
+  pred$error <- run$holdout$value - pred$point
   ggplot2::ggplot(pred, ggplot2::aes(date, error)) +
     ggplot2::geom_hline(yintercept = 0, colour = "#9aa7b8") +
     ggplot2::geom_col(fill = model_colors[[model]], width = if (run$spec$snapshot$metadata$frequency == "Monthly") 18 else 55) +

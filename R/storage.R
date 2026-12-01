@@ -39,12 +39,18 @@ save_experiment <- function(run, root = experiment_dir()) {
     utils::write.csv(data.frame(date = imputation$log$dates, value = imputation$log$values,
       method = imputation$method), file.path(stage, "imputation.csv"), row.names = FALSE)
   }
-  metadata <- list(schema_version = 1L, id = run$id, created_at = run$created_at,
+  metadata <- list(schema_version = run$spec$schema_version, id = run$id, created_at = run$created_at,
     series = run$spec$snapshot$metadata, snapshot_hash = run$spec$snapshot$hash,
     training_start = as.character(min(run$training$date)), training_end = as.character(max(run$training$date)),
     holdout_start = as.character(min(run$holdout$date)), holdout_end = as.character(max(run$holdout$date)),
     horizon = run$spec$horizon, models = names(run$fits), failures = run$failures,
     protocol = run$spec$protocol, seasonal = run$spec$seasonal, seed = run$spec$seed,
+    point_statistic = if (is.null(run$spec$point_statistic)) "mean" else run$spec$point_statistic,
+    score_intervals = if (is.null(run$spec$score_intervals)) c(80L, 95L) else run$spec$score_intervals,
+    chronos = if (!is.null(run$fits$chronos)) {
+      response <- run$fits$chronos$engine$response
+      response[c("model_id", "model_revision", "service_version", "request_id", "input_sha256", "inference_seconds", "runtime")]
+    } else NULL,
     imputation = if (!is.null(imputation)) list(method = imputation$method,
       method_label = imputation$log$method_label, n = imputation$log$n,
       dates = as.character(imputation$log$dates), values = imputation$log$values,
@@ -71,6 +77,13 @@ load_experiment <- function(id, root = experiment_dir()) {
   for (f in files) {
     final <- readRDS(f)
     run$final_forecasts[[final$id]] <- final
+  }
+  # Artifact IDs include worker-specific randomness; lexical file order is not
+  # creation order. Keep the latest selected method stable after reopening.
+  if (length(run$final_forecasts)) {
+    created <- vapply(run$final_forecasts, function(x)
+      if (is.null(x$created_at)) "" else x$created_at, character(1))
+    run$final_forecasts <- run$final_forecasts[order(created)]
   }
   run
 }

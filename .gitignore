@@ -10,3 +10,11 @@ renv/staging/
 *.log
 tests/artifacts/
 .posit/
+.venv*/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+.model-cache/
+.env
+.env.*
+!.env.example

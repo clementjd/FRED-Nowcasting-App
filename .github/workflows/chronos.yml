@@ -1,0 +1,25 @@
+name: Chronos service checks
+on:
+  push:
+    paths: ['services/chronos/**', '.github/workflows/chronos.yml']
+  pull_request:
+    paths: ['services/chronos/**', '.github/workflows/chronos.yml']
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: services/chronos
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: '0.13.10'
+          enable-cache: true
+          cache-dependency-glob: services/chronos/uv.lock
+      - run: uv sync --frozen --python 3.12
+      - run: uv run --frozen python -m pytest -q
+      - name: Real CPU model smoke test
+        run: uv run --frozen python -m chronos_service.smoke --download

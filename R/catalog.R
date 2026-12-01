@@ -15,10 +15,10 @@ series_catalog <- function() {
 
 model_labels <- c(naive = "Naive / random walk", snaive = "Seasonal naive",
   drift = "Random walk with drift", arima = "Auto-ARIMA", prophet = "Prophet",
-  laplace = "Laplace")
+  laplace = "Laplace", chronos = "Chronos-Bolt · Modal")
 
 model_colors <- c(naive = "#718096", snaive = "#a4764c", drift = "#8a8eaf",
-  arima = "#326de6", prophet = "#8957d8", laplace = "#008f83")
+  arima = "#326de6", prophet = "#8957d8", laplace = "#008f83", chronos = "#b33f68")
 
 periods_per_year <- function(frequency) {
   switch(frequency, Monthly = 12L, Quarterly = 4L,

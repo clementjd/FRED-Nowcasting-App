@@ -22,11 +22,15 @@ new_run_spec <- function(snapshot, start, end, holdout = 12L, horizon = 12L,
   m <- periods_per_year(snapshot$metadata$frequency)
   if (nrow(data) - holdout < max(12L, 3L * m)) stop("Keep at least ", max(12L, 3L * m),
     " training observations before the holdout. Widen the history or shorten the holdout.", call. = FALSE)
-  list(schema_version = 1L, snapshot = snapshot, history = data,
+  if ("chronos" %in% models) {
+    validate_chronos_input(data, max(holdout, horizon))
+  }
+  list(schema_version = 2L, snapshot = snapshot, history = data,
     holdout = holdout, horizon = horizon, models = unique(c("naive", "snaive", "drift", models)),
     seasonal = isTRUE(seasonal), seed = as.integer(seed),
     requested_start = as.Date(start), requested_end = as.Date(end),
     imputation = imputation,
+    point_statistic = "median", score_intervals = 80L,
     protocol = paste("Single fixed origin; no updates during holdout;", snapshot$metadata$vintage_policy))
 }
 
@@ -35,23 +39,34 @@ interval_score <- function(y, lower, upper, alpha) {
     2 / alpha * (y - upper) * (y > upper)
 }
 
-score_predictions <- function(predictions, actual, training, frequency) {
+score_predictions <- function(predictions, actual, training, frequency, interval_levels = c(80L, 95L)) {
+  predictions <- normalize_predictions(predictions)
   if (!identical(as.numeric(predictions$date), as.numeric(actual$date))) {
     stop("Forecast dates and holdout dates do not match.", call. = FALSE)
   }
   y <- actual$value
-  err <- predictions$mean - y
+  err <- predictions$point - y
   m <- periods_per_year(frequency)
   scale <- mean(abs(diff(training$value, lag = m)))
-  wis <- (0.5 * abs(y - predictions$median) +
-    0.1 * interval_score(y, predictions$lo80, predictions$hi80, 0.2) +
-    0.025 * interval_score(y, predictions$lo95, predictions$hi95, 0.05)) / 2.5
-  data.frame(model = predictions$model[[1]], MAE = mean(abs(err)),
+  if (!length(interval_levels) || any(!interval_levels %in% c(80L, 95L)) || anyDuplicated(interval_levels)) {
+    stop("Choose a shared set of 80% and/or 95% intervals for scoring.", call. = FALSE)
+  }
+  wis <- 0.5 * abs(y - predictions$median)
+  for (level in interval_levels) {
+    alpha <- 1 - level / 100
+    lower <- predictions[[paste0("lo", level)]]; upper <- predictions[[paste0("hi", level)]]
+    if (any(!is.finite(c(lower, upper)))) stop("A requested scoring interval is unavailable for this model.", call. = FALSE)
+    wis <- wis + alpha / 2 * interval_score(y, lower, upper, alpha)
+  }
+  wis <- wis / (length(interval_levels) + 0.5)
+  has95 <- all(is.finite(c(predictions$lo95, predictions$hi95)))
+  data.frame(model = predictions$model[[1]], point_statistic = predictions$point_statistic[[1]],
+    WIS_intervals = paste0(interval_levels, "%", collapse = "+"), MAE = mean(abs(err)),
     RMSE = sqrt(mean(err^2)), MASE = if (is.finite(scale) && scale > 0) mean(abs(err)) / scale else NA_real_,
     WIS = mean(wis), coverage80 = mean(y >= predictions$lo80 & y <= predictions$hi80),
-    coverage95 = mean(y >= predictions$lo95 & y <= predictions$hi95),
+    coverage95 = if (has95) mean(y >= predictions$lo95 & y <= predictions$hi95) else NA_real_,
     width80 = mean(predictions$hi80 - predictions$lo80),
-    width95 = mean(predictions$hi95 - predictions$lo95), n_test = length(y))
+    width95 = if (has95) mean(predictions$hi95 - predictions$lo95) else NA_real_, n_test = length(y))
 }
 
 evaluate_experiment <- function(spec, storage_dir = experiment_dir()) {
@@ -64,7 +79,12 @@ evaluate_experiment <- function(spec, storage_dir = experiment_dir()) {
       fit <- fit_model(id, train, spec$snapshot$metadata$frequency, spec$holdout,
         spec$seasonal, spec$seed)
       pred <- predict_model(fit)
-      score <- score_predictions(pred, test, train, spec$snapshot$metadata$frequency)
+      # Re-evaluating an older spec retains its original mean-based convention.
+      if (is.null(spec$point_statistic)) {
+        pred$point <- pred$mean; pred$point_statistic <- "mean"
+      }
+      levels <- if (is.null(spec$score_intervals)) c(80L, 95L) else spec$score_intervals
+      score <- score_predictions(pred, test, train, spec$snapshot$metadata$frequency, levels)
       score$fit_seconds <- fit$fit_seconds
       list(fit = fit, predictions = pred, score = score)
     }, error = function(e) list(error = conditionMessage(e)))
@@ -91,6 +111,10 @@ refit_experiment <- function(run, model_id, storage_dir = experiment_dir()) {
     run$spec$horizon, run$spec$seasonal, run$spec$seed)
   final <- list(fit = fit, predictions = predict_model(fit),
     created_at = format(Sys.time(), tz = "UTC", usetz = TRUE))
+  if (is.null(run$spec$point_statistic)) {
+    final$predictions$point <- final$predictions$mean
+    final$predictions$point_statistic <- "mean"
+  }
   # Final artifacts are append-only. Preserve prior choices and evaluation fits.
   final$id <- paste0("forecast-", gsub("[^A-Za-z0-9]", "", basename(tempfile())))
   save_final_forecast(run$id, final, storage_dir)

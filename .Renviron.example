@@ -1,4 +1,8 @@
 # Copy to .Renviron locally, add your key, then restart R.
 FRED_API_KEY=your_fred_api_key_here
+# Optional: enable the deployed Chronos-Bolt option. Use the web-function BASE URL.
+CHRONOS_SERVICE_URL=https://your-modal-web-function.modal.run
+MODAL_KEY=your_proxy_token_id
+MODAL_SECRET=your_proxy_token_secret
 # Optional: use an absolute path for local saved experiments.
 # NOWCAST_STORAGE_DIR=/path/to/experiments

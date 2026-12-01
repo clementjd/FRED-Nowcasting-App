@@ -73,8 +73,11 @@ ui <- bslib::page_navbar(
     shiny::uiOutput("split_preview"),
     shiny::tags$hr(), eyebrow("FORECASTING METHODS"),
     shiny::checkboxGroupInput("methods", NULL,
-      choices = c("Auto-ARIMA · tidyverts" = "arima", "Prophet" = "prophet", "Laplace · Peter Cotton" = "laplace"),
+      choices = c("Auto-ARIMA · tidyverts" = "arima", "Prophet" = "prophet", "Laplace · Peter Cotton" = "laplace",
+        "Chronos-Bolt · Modal" = "chronos"),
       selected = c("arima", "prophet", "laplace")),
+    shiny::uiOutput("chronos_status"),
+    shiny::div(class = "field-help", "Chronos uses remote pretrained inference and supplies an 80% interval. Its first request after idle may take longer."),
     shiny::div(class = "baseline-note", "Always compared with naive, seasonal naive, and drift benchmarks."),
     shiny::checkboxInput("seasonal", "Allow seasonal terms in ARIMA / Prophet", TRUE),
     shiny::div(class = "field-help", "Laplace uses its built-in adaptive candidate set. Forecasts stay in the series' original units."),
@@ -109,8 +112,7 @@ ui <- bslib::page_navbar(
         plotly::plotlyOutput("evaluation_plot", height = "350px"))),
     bslib::card(bslib::card_header(shiny::div(class = "card-title-row", shiny::h3("Model scorecard"),
       shiny::downloadButton("download_scores", "Export scores", class = "btn-sm btn-outline-secondary"))),
-      DT::DTOutput("scores"), shiny::p(class = "table-footnote",
-        "Point errors use forecast means. MASE uses a seasonal scaling error from training data. Skill = 1 − MAE / naive MAE. WIS rewards sharp, calibrated intervals. A short holdout gives uncertain rankings.")),
+      DT::DTOutput("scores"), shiny::p(class = "table-footnote", shiny::textOutput("scoring_note", inline = TRUE))),
     bslib::layout_columns(
       chart_card("Holdout forecast errors", "Observed minus predicted; these are out-of-sample errors, not fitted residuals.",
         shiny::tagList(shiny::selectInput("diagnostic_model", "Inspect a model", choices = NULL),
@@ -120,13 +122,13 @@ ui <- bslib::page_navbar(
 
   bslib::nav_panel("Forecast", value = "forecast",
     shiny::div(class = "page-heading", eyebrow("REFIT & FORECAST"), shiny::h1("Turn a comparison into a forecast."),
-      shiny::p("Choose an evaluated method. Refit it on the full historical window, including the former holdout.")),
+      shiny::p("Choose an evaluated method. R models are refitted on the full window; Chronos receives that full history as its forecasting context.")),
     shiny::uiOutput("forecast_state"),
     bslib::card(shiny::div(class = "forecast-controls",
-      shiny::selectInput("forecast_model", "Model to refit", choices = NULL),
-      bslib::input_task_button("refit", "Refit & forecast", class = "btn-primary"))),
+      shiny::selectInput("forecast_model", "Forecasting method", choices = NULL),
+      bslib::input_task_button("refit", "Generate final forecast", class = "btn-primary"))),
     shiny::uiOutput("forecast_metrics"),
-    chart_card("The next chapter", "Darker shading shows the 80% interval; lighter shading shows the 95% interval.",
+    chart_card("The next chapter", shiny::textOutput("interval_note", inline = TRUE),
       plotly::plotlyOutput("forecast_plot", height = "380px")),
     bslib::card(bslib::card_header(shiny::div(class = "card-title-row", shiny::h3("Forecast values"),
       shiny::downloadButton("download_forecast", "Export forecast", class = "btn-sm btn-outline-secondary"))),
@@ -143,7 +145,7 @@ ui <- bslib::page_navbar(
     bslib::card(bslib::card_header("What is retained"),
       shiny::p("Each experiment keeps the raw snapshot, data hash, configuration, training and holdout rows, fitted model objects, forecasts, scores, warnings, and R session information. Final refits are separate artifacts."),
       shiny::p(class = "muted", "Saved files belong to this local workspace. External storage and access controls will be needed before a shared cloud deployment.")),
-    shiny::div(class = "section-note", "The agent exploration tab and foundation models are reserved for a later iteration.")),
+    shiny::div(class = "section-note", "Chronos responses retain model revision and request provenance. The agent exploration tab is reserved for a later iteration.")),
   footer = shiny::div(class = "app-footer", shiny::span("Nowcast / FRED lab"),
     shiny::span("Research evidence, before model confidence."))
 )
@@ -277,12 +279,14 @@ server <- function(input, output, session) {
   })
   set_run <- function(x) {
     run(x)
+    finals <- x$final_forecasts
+    latest <- if (length(finals)) finals[[length(finals)]] else NULL
     available <- stats::setNames(names(x$fits), unname(model_labels[names(x$fits)]))
     shiny::updateCheckboxGroupInput(session, "visible_models", choices = available, selected = names(x$fits))
     shiny::updateSelectInput(session, "diagnostic_model", choices = available, selected = x$scores$model[[1]])
-    shiny::updateSelectInput(session, "forecast_model", choices = available, selected = x$scores$model[[1]])
-    finals <- x$final_forecasts
-    final(if (length(finals)) finals[[length(finals)]] else NULL)
+    shiny::updateSelectInput(session, "forecast_model", choices = available,
+      selected = if (is.null(latest)) x$scores$model[[1]] else latest$fit$id)
+    final(latest)
     revision(revision() + 1L)
   }
   shiny::observeEvent(evaluate_task$result(), {
@@ -315,6 +319,9 @@ server <- function(input, output, session) {
 
   output$key_status <- shiny::renderUI(shiny::div(class = if (fred_key_available()) "key-ready" else "key-missing",
     if (fred_key_available()) "FRED_API_KEY is configured" else "FRED_API_KEY is not configured. Offline demo is available."))
+  output$chronos_status <- shiny::renderUI(shiny::div(class = if (chronos_configured()) "key-ready" else "key-missing",
+    if (chronos_configured()) "Chronos service credentials configured" else
+      "Chronos needs CHRONOS_SERVICE_URL, MODAL_KEY, and MODAL_SECRET in .Renviron."))
   output$job_status <- shiny::renderUI({
     if (busy()) shiny::div(class = "job-note", "Working in the background… You can keep exploring existing results.")
   })
@@ -391,12 +398,23 @@ server <- function(input, output, session) {
   })
   output$scores <- DT::renderDT({
     shiny::req(run()); x <- run()$scores
+    if (!"point_statistic" %in% names(x)) x$point_statistic <- "mean"
+    if (!"WIS_intervals" %in% names(x)) x$WIS_intervals <- "80%+95%"
     x$model <- unname(model_labels[x$model])
-    names(x) <- c("Method", "MAE", "RMSE", "MASE", "WIS", "80% coverage", "95% coverage",
-      "80% width", "95% width", "Holdout N", "Fit seconds", "Skill vs naive")
+    x <- x[c("model", "point_statistic", "MAE", "RMSE", "MASE", "WIS", "WIS_intervals",
+      "coverage80", "coverage95", "width80", "width95", "n_test", "fit_seconds", "skill_vs_naive")]
+    names(x) <- c("Method", "Point statistic", "MAE", "RMSE", "MASE", "WIS", "WIS intervals",
+      "80% coverage", "95% coverage", "80% width", "95% width", "Holdout N", "Fit / request seconds", "Skill vs naive")
     DT::datatable(x, rownames = FALSE, options = list(dom = "t", scrollX = TRUE, ordering = TRUE, pageLength = 10)) |>
-      DT::formatRound(c("MAE", "RMSE", "MASE", "WIS", "80% width", "95% width", "Fit seconds"), 3) |>
+      DT::formatRound(c("MAE", "RMSE", "MASE", "WIS", "80% width", "95% width", "Fit / request seconds"), 3) |>
       DT::formatPercentage(c("80% coverage", "95% coverage", "Skill vs naive"), 1)
+  })
+  output$scoring_note <- shiny::renderText({
+    if (is.null(run())) return("New experiments compare median point forecasts and WIS using the shared 80% interval. Chronos has no 95% interval.")
+    old <- is.null(run()$spec$point_statistic)
+    paste(if (old) "Saved experiment: original mean forecasts and WIS using 80%+95% intervals." else
+      "Point errors use medians for every model. WIS uses the shared 80% interval for every model; unavailable 95% intervals stay blank.",
+      "MASE uses a training-only seasonal scale. Skill = 1 − MAE / naive MAE. A short holdout gives uncertain rankings.")
   })
   output$error_plot <- plotly::renderPlotly({
     shiny::req(run(), input$diagnostic_model)
@@ -408,9 +426,15 @@ server <- function(input, output, session) {
     fit <- run()$fits[[input$diagnostic_model]]; shiny::req(fit)
     shiny::tagList(shiny::div(class = "detail-row", shiny::strong("Method"), unname(model_labels[[fit$id]])),
       shiny::div(class = "detail-row", shiny::strong("Training rows"), fit$n_train),
-      shiny::div(class = "detail-row", shiny::strong("Fit seconds"), fmt(fit$fit_seconds, 3)),
+      shiny::div(class = "detail-row", shiny::strong("Fit / request seconds"), fmt(fit$fit_seconds, 3)),
       shiny::div(class = "detail-row", shiny::strong("Package version"), fit$versions$package),
-      shiny::div(class = "detail-row", shiny::strong("Seed"), fit$seed),
+      shiny::div(class = "detail-row", shiny::strong("Seed"), if (fit$id == "chronos") "Pretrained CPU inference" else fit$seed),
+      if (fit$id == "chronos") {
+        response <- fit$engine$response
+        shiny::tagList(shiny::div(class = "detail-row", shiny::strong("Model revision"), shiny::tags$code(substr(response$model_revision, 1, 12))),
+          shiny::div(class = "detail-row", shiny::strong("Service inference seconds"), fmt(response$inference_seconds, 3)),
+          shiny::p(class = "muted", paste("Point: median. Native interval: 80%. Request", response$request_id)))
+      },
       if (!is.null(run()$spec$imputation)) shiny::div(class = "detail-row",
         shiny::strong("Imputation"), run()$spec$imputation$log$method_label,
         paste0(" (", run()$spec$imputation$log$n, " value(s))")),
@@ -422,7 +446,8 @@ server <- function(input, output, session) {
     if (is.null(run())) return(empty_state("Evaluate before forecasting", "Choose a model after inspecting its holdout performance."))
     x <- run()
     shiny::div(class = "run-context", shiny::strong(paste(x$spec$snapshot$metadata$id, "·", x$spec$snapshot$metadata$title)),
-      shiny::p(paste("Refit uses", nrow(x$spec$history), "observations from", min(x$spec$history$date), "through", max(x$spec$history$date),
+      shiny::p(paste(if (identical(input$forecast_model, "chronos")) "Chronos context uses" else "Refit uses",
+        nrow(x$spec$history), "observations from", min(x$spec$history$date), "through", max(x$spec$history$date),
         "and forecasts", x$spec$horizon, "periods. These settings come from the saved evaluation.")),
       if (!is.null(x$spec$imputation)) shiny::p(class = "muted",
         paste("Missing values were imputed with", x$spec$imputation$log$method_label,
@@ -430,9 +455,18 @@ server <- function(input, output, session) {
   })
   output$forecast_metrics <- shiny::renderUI({
     shiny::req(run(), final()); f <- final()
-    shiny::div(class = "metrics-grid", metric("SELECTED METHOD", unname(model_labels[[f$fit$id]]), "Refitted on the full selected history"),
+    shiny::div(class = "metrics-grid", metric("SELECTED METHOD", unname(model_labels[[f$fit$id]]),
+        if (f$fit$id == "chronos") "Conditioned on the full selected history" else "Refitted on the full selected history"),
       metric("FORECAST HORIZON", paste(nrow(f$predictions), "periods"), run()$spec$snapshot$metadata$frequency),
-      metric("FIRST FORECAST", fmt(f$predictions$mean[[1]]), period_labels(f$predictions$date[[1]], f$fit$frequency)))
+      metric("FIRST FORECAST", fmt(normalize_predictions(f$predictions)$point[[1]]),
+        paste(period_labels(f$predictions$date[[1]], f$fit$frequency), "·", normalize_predictions(f$predictions)$point_statistic[[1]])))
+  })
+  output$interval_note <- shiny::renderText({
+    if (is.null(final())) return("Forecast lines show the evaluated point statistic. Shading shows available prediction intervals.")
+    pred <- normalize_predictions(final()$predictions)
+    paste("Line:", pred$point_statistic[[1]], "forecast.", if (all(is.na(pred$lo95)))
+      "Shading: native 80% interval. This model does not supply a 95% interval." else
+      "Darker shading: 80% interval. Lighter shading: 95% interval.")
   })
   output$forecast_plot <- plotly::renderPlotly({
     shiny::req(run(), final())
@@ -441,9 +475,15 @@ server <- function(input, output, session) {
   })
   output$forecast_values <- DT::renderDT({
     shiny::req(final())
-    x <- final()$predictions[c("date", "step", "mean", "median", "lo80", "hi80", "lo95", "hi95")]
+    x <- normalize_predictions(final()$predictions)[c("date", "step", "point", "point_statistic", "mean", "median", "lo80", "hi80", "lo95", "hi95")]
+    for (name in c("mean", "lo95", "hi95")) if (all(is.na(x[[name]]))) x[[name]] <- NULL
+    if (all(x$point_statistic == "median")) x$median <- NULL
+    numeric_fields <- intersect(c("point", "mean", "median", "lo80", "hi80", "lo95", "hi95"), names(x))
+    labels <- c(date = "Reference period", step = "Horizon", point = "Forecast", point_statistic = "Point statistic",
+      mean = "Mean", median = "Median", lo80 = "80% lower", hi80 = "80% upper", lo95 = "95% lower", hi95 = "95% upper")
+    names(x) <- unname(labels[names(x)])
     DT::datatable(x, rownames = FALSE, options = list(dom = "tip", pageLength = 12, scrollX = TRUE)) |>
-      DT::formatRound(c("mean", "median", "lo80", "hi80", "lo95", "hi95"), 3)
+      DT::formatRound(unname(labels[numeric_fields]), 3)
   })
 
   saved <- shiny::reactive({ revision(); list_experiments(storage) })
@@ -465,7 +505,7 @@ server <- function(input, output, session) {
       shiny::updateDateRangeInput(session, "history", start = x$spec$requested_start, end = x$spec$requested_end)
       shiny::updateNumericInput(session, "holdout", value = x$spec$holdout)
       shiny::updateNumericInput(session, "horizon", value = x$spec$horizon)
-      shiny::updateCheckboxGroupInput(session, "methods", selected = intersect(x$spec$models, c("arima", "prophet", "laplace")))
+      shiny::updateCheckboxGroupInput(session, "methods", selected = intersect(x$spec$models, c("arima", "prophet", "laplace", "chronos")))
       shiny::updateCheckboxInput(session, "seasonal", value = x$spec$seasonal)
       imputation_applied(if (!is.null(x$spec$imputation)) x$spec$imputation$log else NULL)
       shiny::updateRadioButtons(session, "source", selected = if (x$spec$snapshot$metadata$id == "AIRPASSENGERS") "demo" else "fred")
