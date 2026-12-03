@@ -82,6 +82,8 @@ renv::restore(project = getwd(), library = ".library", prompt = FALSE)
 The project deliberately uses `.library/` directly rather than auto-activating renv in every R session. Launch scripts add it to `.libPaths()`. `scripts/setup.R` is a convenience installer; the lockfile restore is the exact-version path.
 
 ```sh
+# After changing runtime files or the lockfile, regenerate with rsconnect installed:
+Rscript scripts/write-manifest.R
 Rscript scripts/check-deployment.R
 Rscript scripts/test.R
 Rscript scripts/smoke.R
@@ -94,7 +96,7 @@ Checks include known-answer pooled metrics, training-imputation leakage, missing
 
 ## Deployment boundary
 
-Connect Cloud uses `manifest.json` in preference to `renv.lock` when both exist. The committed manifest includes every runtime R source and the locked RStan stack. `RcppParallel` is pinned to 6.2.1: restoring the former 5.x pin alongside current Linux RStan binaries produced an undefined TBB symbol during loading. `scripts/check-deployment.R` verifies file checksums, package versions and dependency closure, then loads a temporary copy of only the bundled app files and runs a Prophet forecast in a background R process. GitHub CI runs this check and the model tests on Ubuntu 22.04 with R 4.5.1 to match Connect Cloud’s documented OS.
+Connect Cloud uses `manifest.json` in preference to `renv.lock` when both exist. The committed manifest includes every runtime R source and the locked RStan stack. Its CRAN records use Posit Package Manager’s Ubuntu 22.04 binary repository so small Connect instances can install prebuilt Stan packages rather than compile them. The lockfile keeps its portable CRAN URL for local restores. `RcppParallel` is pinned to 6.2.1: restoring the former 5.x pin alongside current Linux RStan binaries produced an undefined TBB symbol during loading. `scripts/check-deployment.R` verifies file checksums, package versions and dependency closure, then loads a temporary copy of only the bundled app files and runs a Prophet forecast in a background R process. GitHub CI runs this check and the model tests on Ubuntu 22.04 with R 4.5.1 to match Connect Cloud’s documented OS.
 
 This iteration is local-only. Before publishing, validate Linux dependency restoration (especially Prophet), resource limits, and the process pool; replace local storage with durable external storage and add access controls. Connect Cloud runtime files are not durable. No Python, foundation-model checkpoint, or agent credentials are required in the R application. The optional Chronos method calls the separately deployed Modal inference service.
 
