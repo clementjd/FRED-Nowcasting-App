@@ -115,7 +115,7 @@ testthat::test_that("all new comparisons share median forecasts and the same WIS
   testthat::expect_true(is.na(run$scores$coverage95[run$scores$model == "chronos"]))
   testthat::expect_true(is.finite(run$scores$WIS[run$scores$model == "chronos"]))
   before <- run$predictions
-  run <- refit_experiment(run, "chronos", root)
+  run <- refit_experiment(run, "chronos", root, horizon = 5L)
   older <- run$final_forecasts[[1]]
   older$id <- "forecast-zzzz"
   older$created_at <- "2020-01-01 00:00:00 UTC"
@@ -125,6 +125,8 @@ testthat::test_that("all new comparisons share median forecasts and the same WIS
   testthat::expect_equal(restored$predictions, before)
   testthat::expect_equal(restored$final_forecasts[[length(restored$final_forecasts)]]$fit$n_train, nrow(spec$history))
   testthat::expect_equal(restored$final_forecasts[[length(restored$final_forecasts)]]$fit$id, "chronos")
+  testthat::expect_equal(nrow(restored$final_forecasts[[length(restored$final_forecasts)]]$predictions), 5L)
+  testthat::expect_equal(restored$spec$horizon, 4L)
   withr::local_envvar(c(CHRONOS_SERVICE_URL = "", MODAL_KEY = "", MODAL_SECRET = ""))
   testthat::expect_equal(predict_model(restored$fits$chronos), predict_model(run$fits$chronos))
   serialized <- rawToChar(serialize(restored$fits$chronos, NULL, ascii = TRUE))

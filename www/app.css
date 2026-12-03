@@ -68,8 +68,11 @@ body { font-size: 16px; -webkit-font-smoothing: antialiased; }
 .job-note { color: var(--blue); font-size: 13px; line-height: 1.6; padding: 10px 0; }
 .detail-row { display: flex; justify-content: space-between; border-bottom: 1px solid #edf0f5; padding: 10px 0; font-size: 13px; }
 .detail-row strong { font-weight: 500; color: var(--muted); }
-.forecast-controls { display: flex; align-items: end; gap: 18px; }
-.forecast-controls .shiny-input-container { max-width: 380px; width: 100%; margin: 0; }
+.forecast-controls { display: flex; flex-wrap: wrap; align-items: end; gap: 18px; }
+.forecast-controls > .shiny-input-container { flex: 1 1 220px; max-width: 380px; margin: 0; }
+.forecast-horizon { flex: 0 1 150px; }
+.forecast-horizon .shiny-input-container { width: 100%; margin: 0; }
+.forecast-controls .btn { white-space: nowrap; }
 .app-footer { display: flex; justify-content: space-between; color: #8190a4; font-size: 11px; padding: 20px 32px; }
 .selectize-input, .form-control { border-color: #dce3ed; font-size: 14px; }
 table.dataTable { font-size: 13px; }

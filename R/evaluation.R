@@ -105,10 +105,14 @@ evaluate_experiment <- function(spec, storage_dir = experiment_dir()) {
   run
 }
 
-refit_experiment <- function(run, model_id, storage_dir = experiment_dir()) {
+refit_experiment <- function(run, model_id, storage_dir = experiment_dir(), horizon = run$spec$horizon) {
   if (!model_id %in% names(run$fits)) stop("Select a successfully evaluated model.", call. = FALSE)
+  if (length(horizon) != 1L || !is.numeric(horizon) || is.na(horizon) ||
+      !is.finite(horizon) || horizon != floor(horizon) || horizon < 1L || horizon > 60L) {
+    stop("Forecast horizon must be an integer between 1 and 60.", call. = FALSE)
+  }
   fit <- fit_model(model_id, run$spec$history, run$spec$snapshot$metadata$frequency,
-    run$spec$horizon, run$spec$seasonal, run$spec$seed)
+    as.integer(horizon), run$spec$seasonal, run$spec$seed)
   final <- list(fit = fit, predictions = predict_model(fit),
     created_at = format(Sys.time(), tz = "UTC", usetz = TRUE))
   if (is.null(run$spec$point_statistic)) {

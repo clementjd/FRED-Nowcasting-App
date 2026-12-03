@@ -13,7 +13,7 @@ background_job <- function(action, payload, root, storage) {
         fetch = if (payload$source == "demo") demo_snapshot() else fetch_fred(payload$id,
           payload$observation_start, payload$observation_end, payload$vintage_date),
         evaluate = evaluate_experiment(payload, storage),
-        refit = refit_experiment(payload$run, payload$model, storage),
+        refit = refit_experiment(payload$run, payload$model, storage, horizon = payload$horizon),
         stop("Unknown background job."))
       list(ok = TRUE, value = value)
     }, error = function(e) list(ok = FALSE, error = conditionMessage(e)))
@@ -68,8 +68,7 @@ ui <- bslib::page_navbar(
       end = "1960-12-01", format = "yyyy-mm-dd", separator = "to"),
     shiny::div(class = "field-help", "The last holdout observations are reserved for evaluation; the rest train each model."),
     shiny::uiOutput("imputation_ui"),
-    shiny::fluidRow(shiny::column(6, shiny::numericInput("holdout", "Holdout periods", 12, min = 1, max = 60, step = 1)),
-      shiny::column(6, shiny::numericInput("horizon", "Future periods", 12, min = 1, max = 60, step = 1))),
+    shiny::numericInput("holdout", "Holdout periods", 12, min = 1, max = 60, step = 1),
     shiny::uiOutput("split_preview"),
     shiny::tags$hr(), eyebrow("FORECASTING METHODS"),
     shiny::checkboxGroupInput("methods", NULL,
@@ -126,7 +125,10 @@ ui <- bslib::page_navbar(
     shiny::uiOutput("forecast_state"),
     bslib::card(shiny::div(class = "forecast-controls",
       shiny::selectInput("forecast_model", "Forecasting method", choices = NULL),
-      bslib::input_task_button("refit", "Generate final forecast", class = "btn-primary"))),
+      shiny::div(class = "forecast-horizon",
+        shiny::numericInput("horizon", "Future periods", 12, min = 1, max = 60, step = 1)),
+      bslib::input_task_button("refit", "Generate final forecast", class = "btn-primary")),
+      shiny::p(class = "field-help", "Choose 1–60 future periods: months for monthly series or quarters for quarterly series. You can change this without repeating the holdout evaluation.")),
     shiny::uiOutput("forecast_metrics"),
     chart_card("The next chapter", shiny::textOutput("interval_note", inline = TRUE),
       plotly::plotlyOutput("forecast_plot", height = "380px")),
@@ -262,7 +264,8 @@ server <- function(input, output, session) {
     imp <- imputation_applied()
     imputation <- if (!is.null(imp) && nrow(window_gaps())) list(method = imp$method, log = imp) else NULL
     new_run_spec(snapshot(), input$history[[1]], input$history[[2]], input$holdout,
-      input$horizon, input$methods, input$seasonal, imputation = imputation)
+      horizon = periods_per_year(snapshot()$metadata$frequency), models = input$methods,
+      seasonal = input$seasonal, imputation = imputation)
   })
   shiny::observeEvent(input$run_models, {
     if (busy()) return(shiny::showNotification("Wait for the current job to finish.", type = "message"))
@@ -286,6 +289,8 @@ server <- function(input, output, session) {
     shiny::updateSelectInput(session, "diagnostic_model", choices = available, selected = x$scores$model[[1]])
     shiny::updateSelectInput(session, "forecast_model", choices = available,
       selected = if (is.null(latest)) x$scores$model[[1]] else latest$fit$id)
+    shiny::updateNumericInput(session, "horizon",
+      value = if (is.null(latest)) x$spec$horizon else latest$fit$horizon)
     final(latest)
     revision(revision() + 1L)
   }
@@ -300,7 +305,7 @@ server <- function(input, output, session) {
     if (busy()) return(shiny::showNotification("Wait for the current job to finish.", type = "message"))
     if (is.null(run())) return(shiny::showNotification("Evaluate models first.", type = "error"))
     shiny::req(input$forecast_model)
-    refit_task$invoke(list(run = run(), model = input$forecast_model))
+    refit_task$invoke(list(run = run(), model = input$forecast_model, horizon = input$horizon))
   })
   shiny::observeEvent(refit_task$result(), {
     result <- refit_task$result()
@@ -447,8 +452,9 @@ server <- function(input, output, session) {
     x <- run()
     shiny::div(class = "run-context", shiny::strong(paste(x$spec$snapshot$metadata$id, "·", x$spec$snapshot$metadata$title)),
       shiny::p(paste(if (identical(input$forecast_model, "chronos")) "Chronos context uses" else "Refit uses",
-        nrow(x$spec$history), "observations from", min(x$spec$history$date), "through", max(x$spec$history$date),
-        "and forecasts", x$spec$horizon, "periods. These settings come from the saved evaluation.")),
+        nrow(x$spec$history), "observations from", min(x$spec$history$date), "through",
+        paste0(max(x$spec$history$date), "."),
+        "History and model settings come from the saved evaluation. Choose the forecast horizon below.")),
       if (!is.null(x$spec$imputation)) shiny::p(class = "muted",
         paste("Missing values were imputed with", x$spec$imputation$log$method_label,
           paste0("(", x$spec$imputation$log$n, " value(s))."))))
@@ -504,7 +510,6 @@ server <- function(input, output, session) {
       apply_snapshot(x$spec$snapshot)
       shiny::updateDateRangeInput(session, "history", start = x$spec$requested_start, end = x$spec$requested_end)
       shiny::updateNumericInput(session, "holdout", value = x$spec$holdout)
-      shiny::updateNumericInput(session, "horizon", value = x$spec$horizon)
       shiny::updateCheckboxGroupInput(session, "methods", selected = intersect(x$spec$models, c("arima", "prophet", "laplace", "chronos")))
       shiny::updateCheckboxInput(session, "seasonal", value = x$spec$seasonal)
       imputation_applied(if (!is.null(x$spec$imputation)) x$spec$imputation$log else NULL)

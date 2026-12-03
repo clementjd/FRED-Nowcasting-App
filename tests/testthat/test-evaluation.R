@@ -24,14 +24,20 @@ testthat::test_that("saved evaluation fits survive refitting and independent res
   restored <- load_experiment(r$id, root)
   for (id in names(restored$fits)) testthat::expect_equal(
     predict_model(restored$fits[[id]]), predict_model(r$fits[[id]]))
-  final <- refit_experiment(restored, "prophet", root)
+  final <- refit_experiment(restored, "prophet", root, horizon = 8L)
   again <- load_experiment(r$id, root)
   testthat::expect_equal(again$predictions, original)
   testthat::expect_length(again$final_forecasts, 1L)
   f <- again$final_forecasts[[1]]
   testthat::expect_equal(f$fit$n_train, nrow(s$history))
-  testthat::expect_equal(nrow(f$predictions), 3L)
+  testthat::expect_equal(nrow(f$predictions), 8L)
+  testthat::expect_equal(f$fit$horizon, 8L)
+  testthat::expect_equal(again$spec$horizon, 3L)
+  testthat::expect_equal(again$scores, r$scores)
   testthat::expect_true(all(f$predictions$date > max(s$history$date)))
+  for (h in list(0, 61, 1.5, NA_real_, Inf, NULL)) {
+    testthat::expect_error(refit_experiment(restored, "prophet", root, horizon = h), "Forecast horizon")
+  }
   testthat::expect_equal(nrow(list_experiments(root)), 1L)
   testthat::expect_error(load_experiment("../outside", root), "Invalid")
 })
