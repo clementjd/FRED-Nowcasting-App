@@ -25,7 +25,7 @@ fit_model <- function(model_id, data, frequency, horizon, seasonal = TRUE, seed 
     } else if (model_id == "prophet") {
       # Monthly / quarterly data have no estimable daily or weekly seasonality.
       # Low Fourier order avoids overparameterizing quarter-of-year effects.
-      m <- prophet::prophet(df = NULL, yearly.seasonality = FALSE,
+      m <- prophet::prophet(df = NULL, backend = "rstan", yearly.seasonality = FALSE,
         weekly.seasonality = FALSE, daily.seasonality = FALSE,
         uncertainty.samples = 1000L, mcmc.samples = 0L)
       if (seasonal) m <- prophet::add_seasonality(m, name = "annual", period = 365.25,

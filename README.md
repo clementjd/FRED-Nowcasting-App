@@ -11,7 +11,7 @@ Rscript scripts/setup.R
 Rscript scripts/run.R
 ```
 
-Open <http://127.0.0.1:3838>. The installer reuses available R packages and installs missing ones into the ignored project-local `.library/` directory. Prophet uses compiled Stan dependencies; a fresh source installation may need the platform's R build tools. R 4.5.1 was used during development.
+Open <http://127.0.0.1:3838>. The installer reuses available R packages and installs missing ones into the ignored project-local `.library/` directory. Prophet explicitly uses the `rstan` backend (independent of `R_STAN_BACKEND`); a fresh source installation may need the platform's R build tools. R 4.5.1 was used during development.
 
 Set your FRED key as `FRED_API_KEY` in the environment **before starting the app**. Alternatively, copy `.Renviron.example` to `.Renviron`, set the value locally, and restart R/the app. Both `scripts/run.R` and a fresh R session read the project environment file. Do not commit `.Renviron` or put a key in application code. API keys are never stored in experiment artifacts or sent to the browser.
 
@@ -82,6 +82,7 @@ renv::restore(project = getwd(), library = ".library", prompt = FALSE)
 The project deliberately uses `.library/` directly rather than auto-activating renv in every R session. Launch scripts add it to `.libPaths()`. `scripts/setup.R` is a convenience installer; the lockfile restore is the exact-version path.
 
 ```sh
+Rscript scripts/check-deployment.R
 Rscript scripts/test.R
 Rscript scripts/smoke.R
 Rscript scripts/smoke-rolling.R
@@ -92,6 +93,8 @@ Rscript scripts/smoke-chronos.R
 Checks include known-answer pooled metrics, training-imputation leakage, missing holdout targets, partial-fit failures, per-origin restoration, and monthly/quarterly slice boundaries. They also exercise missing credentials, invalid windows, monthly/quarterly calendars, holdout leakage, model serialization and restoration, final refits, undefined metrics, the Chronos HTTP contract, redacted authentication, shared scoring, unavailable intervals, and offline response replay. `scripts/smoke.R` exercises the local R models without network access. Chronos unit tests use a known-answer HTTP fixture. The rolling smoke evaluates all local R models across multiple overlapping origins and restores their fits before a final forecast. Chronos rolling tests use mocked HTTP responses. The optional live smoke exercises all seven models and a full-history Chronos refresh. A live FRED request requires your key and is separate from offline verification.
 
 ## Deployment boundary
+
+Connect Cloud uses `manifest.json` in preference to `renv.lock` when both exist. The committed manifest includes every runtime R source and the locked RStan stack. `scripts/check-deployment.R` verifies file checksums, package versions and dependency closure, then loads a temporary copy of only the bundled app files and runs a Prophet forecast in a background R process. GitHub CI runs this check and the model tests on Ubuntu 22.04 with R 4.5.1 to match Connect Cloud’s documented OS.
 
 This iteration is local-only. Before publishing, validate Linux dependency restoration (especially Prophet), resource limits, and the process pool; replace local storage with durable external storage and add access controls. Connect Cloud runtime files are not durable. No Python, foundation-model checkpoint, or agent credentials are required in the R application. The optional Chronos method calls the separately deployed Modal inference service.
 

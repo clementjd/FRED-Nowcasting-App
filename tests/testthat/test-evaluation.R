@@ -76,3 +76,10 @@ testthat::test_that("scores agree with a hand-calculated probabilistic example",
   testthat::expect_equal(score$coverage80, 1)
   testthat::expect_equal(score$width95, 4)
 })
+
+testthat::test_that("Prophet explicitly uses RStan even when the environment requests CmdStanR", {
+  withr::local_envvar(c(R_STAN_BACKEND='CMDSTANR'))
+  fit <- fit_model('prophet', utils::head(demo_snapshot()$data,48L), 'Monthly', 2L, seasonal=FALSE)
+  testthat::expect_identical(fit$engine$backend, 'rstan')
+  testthat::expect_true(all(is.finite(predict_model(fit)$point)))
+})
