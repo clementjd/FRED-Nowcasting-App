@@ -237,25 +237,25 @@
         "Package": "RcppParallel",
         "Type": "Package",
         "Title": "Parallel Programming Tools for 'Rcpp'",
-        "Version": "5.1.11-2",
-        "Authors@R": "c(\n    person(\"JJ\", \"Allaire\", role = c(\"aut\"), email = \"jj@rstudio.com\"),\n    person(\"Romain\", \"Francois\", role = c(\"aut\", \"cph\")),\n    person(\"Kevin\", \"Ushey\", role = c(\"aut\", \"cre\"), email = \"kevin@rstudio.com\"),\n    person(\"Gregory\", \"Vandenbrouck\", role = \"aut\"),\n    person(\"Marcus\", \"Geelnard\", role = c(\"aut\", \"cph\"),\n       comment = \"TinyThread library, https://tinythreadpp.bitsnbites.eu/\"),\n    person(\"Hamada S.\", \"Badr\",\n       email = \"badr@jhu.edu\",\n       role = c(\"ctb\"),\n       comment = c(ORCID = \"0000-0002-9808-2344\")),\n    person(family = \"Posit, PBC\", role = \"cph\"),\n    person(family = \"Intel\", role = c(\"aut\", \"cph\"),\n       comment = \"Intel TBB library, https://www.threadingbuildingblocks.org/\"),\n    person(family = \"Microsoft\", role = \"cph\")\n    )",
+        "Version": "6.2.1",
+        "Authors@R": "c(\n    person(\"Kevin\", \"Ushey\", role = c(\"aut\", \"cre\"), email = \"kevin@rstudio.com\",\n        comment = c(ORCID = \"0000-0003-2880-7407\")),\n    person(\"JJ\", \"Allaire\", role = c(\"aut\"), email = \"jj@rstudio.com\"),\n    person(\"Romain\", \"Francois\", role = c(\"aut\", \"cph\")),\n    person(\"Gregory\", \"Vandenbrouck\", role = \"aut\"),\n    person(\"Marcus\", \"Geelnard\", role = c(\"aut\", \"cph\"),\n       comment = \"TinyThread library, https://tinythreadpp.bitsnbites.eu/\"),\n    person(\"Hamada S.\", \"Badr\", email = \"badr@jhu.edu\", role = c(\"ctb\"),\n       comment = c(ORCID = \"0000-0002-9808-2344\")),\n    person(\"Dirk\", \"Eddelbuettel\", role = c(\"aut\"), email = \"edd@debian.org\",\n        comment = c(ORCID = \"0000-0001-6419-907X\")),\n    person(family = \"Intel\", role = c(\"aut\", \"cph\"), comment = \"oneTBB library\"),\n    person(family = \"UXL Foundation\", role = c(\"aut\", \"cph\"), comment = \"oneTBB library\"),\n    person(family = \"Microsoft\", role = \"cph\"),\n    person(family = \"Posit, PBC\", role = \"cph\")\n    )",
         "Description": "High level functions for parallel programming with 'Rcpp'.\n    For example, the 'parallelFor()' function can be used to convert the work of\n    a standard serial \"for\" loop into a parallel one and the 'parallelReduce()'\n    function can be used for accumulating aggregate or other values.",
-        "Depends": "R (>= 3.0.2)",
-        "Suggests": "Rcpp, RUnit, knitr, rmarkdown",
-        "SystemRequirements": "GNU make, Intel TBB, Windows: cmd.exe and\ncscript.exe, Solaris: g++ is required",
+        "Depends": "R (>= 3.6.0)",
+        "Suggests": "Rcpp, knitr, rmarkdown",
+        "SystemRequirements": "CMake (>= 3.5)",
         "License": "GPL (>= 3)",
         "URL": "https://rcppcore.github.io/RcppParallel/,\nhttps://github.com/RcppCore/RcppParallel",
         "BugReports": "https://github.com/RcppCore/RcppParallel/issues",
         "Biarch": "TRUE",
-        "RoxygenNote": "7.1.1",
+        "RoxygenNote": "7.3.3",
         "Encoding": "UTF-8",
         "NeedsCompilation": "yes",
-        "Packaged": "2026-03-03 18:36:15 UTC; kevin",
+        "Packaged": "2026-08-26 18:00:02 UTC; kevin",
+        "Author": "Kevin Ushey [aut, cre] (ORCID: <https://orcid.org/0000-0003-2880-7407>),\n  JJ Allaire [aut],\n  Romain Francois [aut, cph],\n  Gregory Vandenbrouck [aut],\n  Marcus Geelnard [aut, cph] (TinyThread library,\n    https://tinythreadpp.bitsnbites.eu/),\n  Hamada S. Badr [ctb] (ORCID: <https://orcid.org/0000-0002-9808-2344>),\n  Dirk Eddelbuettel [aut] (ORCID:\n    <https://orcid.org/0000-0001-6419-907X>),\n  Intel [aut, cph] (oneTBB library),\n  UXL Foundation [aut, cph] (oneTBB library),\n  Microsoft [cph],\n  Posit, PBC [cph]",
         "Maintainer": "Kevin Ushey <kevin@rstudio.com>",
-        "Author": "JJ Allaire [aut],\n  Romain Francois [aut, cph],\n  Kevin Ushey [aut, cre],\n  Gregory Vandenbrouck [aut],\n  Marcus Geelnard [aut, cph] (TinyThread library,\n    https://tinythreadpp.bitsnbites.eu/),\n  Hamada S. Badr [ctb] (ORCID: <https://orcid.org/0000-0002-9808-2344>),\n  Posit, PBC [cph],\n  Intel [aut, cph] (Intel TBB library,\n    https://www.threadingbuildingblocks.org/),\n  Microsoft [cph]",
         "Repository": "CRAN",
-        "Date/Publication": "2026-03-05 12:20:09 UTC",
-        "Built": "R 4.5.2; aarch64-apple-darwin20; 2026-03-05 13:43:44 UTC; unix"
+        "Date/Publication": "2026-08-27 05:10:40 UTC",
+        "Built": "R 4.5.2; aarch64-apple-darwin20; 2026-08-27 08:55:26 UTC; unix"
       }
     },
     "S7": {
@@ -3830,7 +3830,7 @@
       "checksum": "fe63b8a01c4b1c31a981e359f2697778"
     },
     "renv.lock": {
-      "checksum": "5d1375def7ccebdb7a6c3c7cb6ef7150"
+      "checksum": "a20f1fc10a52896dd9340b7841f9f463"
     },
     "www/app.css": {
       "checksum": "7ea2a4f00f440a39353718d2fba01d44"
