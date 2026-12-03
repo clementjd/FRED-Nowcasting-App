@@ -20,7 +20,7 @@ local({
       identical(as.character(utils::packageVersion(p)), record$description$Version),
       record$Source %in% c('CRAN','Repository','github'))
     if (identical(record$Source,'CRAN')) stopifnot(identical(record$Repository,
-      'https://packagemanager.posit.co/cran/__linux__/jammy/latest'))
+      'https://cloud.r-project.org'))
     fields <- as.character(unlist(record$description[c('Depends','Imports','LinkingTo')], use.names=FALSE))
     deps <- trimws(gsub('\\s*\\(.*\\)', '', unlist(strsplit(fields, ','))))
     missing <- setdiff(deps[nzchar(deps)], c(packages, supplied))
