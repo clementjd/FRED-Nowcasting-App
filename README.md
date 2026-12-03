@@ -64,7 +64,7 @@ storage/run-.../
     forecast-....csv
 ```
 
-RDS model files require compatible package versions; use the supplied `renv.lock`. Restore only app-created trusted artifacts, not downloaded or user-uploaded RDS files. Saved experiments in this local app are workspace-wide, not user-isolated.
+RDS model files require compatible package versions; the deployment versions are recorded in `manifest.json`. Restore only app-created trusted artifacts, not downloaded or user-uploaded RDS files. Saved experiments in this local app are workspace-wide, not user-isolated.
 
 The modeling code is independent of Shiny. `R/data.R` handles data snapshots and validation; `R/models.R` implements model adapters; `R/evaluation.R` computes runs and scores; `R/rolling.R` plans and evaluates expanding windows; `R/storage.R` saves/loads bundles. These functions and normalized outputs are the foundation for the later `commons` integration.
 
@@ -72,17 +72,16 @@ The modeling code is independent of Shiny. `R/data.R` handles data snapshots and
 
 ## Reproducibility and checks
 
-`renv.lock` captures the development environment, including the exact `skaters-r` GitHub commit. For an isolated installation matching that lockfile, after installing `renv` run:
+`manifest.json` captures the deployment packages, including the exact `skaters-r` GitHub commit. To restore those versions into the project-local library, install `renv` and `jsonlite`, configure an appropriate CRAN repository for your platform, and run:
 
 ```r
-dir.create(".library", showWarnings = FALSE)
-renv::restore(project = getwd(), library = ".library", prompt = FALSE)
+source("scripts/restore-manifest.R")
 ```
 
-The project deliberately uses `.library/` directly rather than auto-activating renv in every R session. Launch scripts add it to `.libPaths()`. `scripts/setup.R` is a convenience installer; the lockfile restore is the exact-version path.
+The project deliberately uses `.library/` directly rather than auto-activating renv in every R session. Launch scripts add it to `.libPaths()`. `scripts/setup.R` is a convenience installer and does not restore exact versions.
 
 ```sh
-# After changing runtime files or the lockfile, regenerate with rsconnect installed:
+# After changing runtime files or installed dependencies, regenerate with rsconnect installed:
 Rscript scripts/write-manifest.R
 Rscript scripts/check-deployment.R
 Rscript scripts/test.R
@@ -96,7 +95,7 @@ Checks include known-answer pooled metrics, training-imputation leakage, missing
 
 ## Deployment boundary
 
-Connect Cloud uses `manifest.json` in preference to `renv.lock` when both exist. The committed manifest includes every runtime R source and the locked RStan stack. Its CRAN records use Posit Package Manager’s Ubuntu 22.04 binary repository so small Connect instances can install prebuilt Stan packages rather than compile them. The lockfile keeps its portable CRAN URL for local restores. `RcppParallel` is pinned to 6.2.1: restoring the former 5.x pin alongside current Linux RStan binaries produced an undefined TBB symbol during loading. `scripts/check-deployment.R` verifies file checksums, package versions and dependency closure, then loads a temporary copy of only the bundled app files and runs a Prophet forecast in a background R process. GitHub CI runs this check and the model tests on Ubuntu 22.04 with R 4.5.1 to match Connect Cloud’s documented OS.
+Connect Cloud uses `manifest.json` to determine the runtime files and package versions. This experimental manifest uses the earlier CRAN repository and RcppParallel 5.1.11-2. The old RcppParallel version caused an undefined TBB symbol when loaded with current Linux RStan binaries in CI, so a successful build must also be checked with a Prophet forecast. `scripts/check-deployment.R` verifies file checksums, installed package versions and dependency closure, then loads a temporary copy of only the bundled app files and runs a Prophet forecast in a background R process. GitHub CI runs this check and the model tests on Ubuntu 22.04 with R 4.5.1 to match Connect Cloud’s documented OS.
 
 This iteration is local-only. Before publishing, validate Linux dependency restoration (especially Prophet), resource limits, and the process pool; replace local storage with durable external storage and add access controls. Connect Cloud runtime files are not durable. No Python, foundation-model checkpoint, or agent credentials are required in the R application. The optional Chronos method calls the separately deployed Modal inference service.
 

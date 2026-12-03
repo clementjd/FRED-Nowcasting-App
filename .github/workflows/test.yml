@@ -16,12 +16,11 @@ jobs:
         with:
           r-version: '4.5.1'
           use-public-rspm: true
-      - name: Restore locked dependencies
+      - name: Restore manifest dependencies
         shell: Rscript {0}
         run: |
-          install.packages("renv", repos = "https://cloud.r-project.org")
-          dir.create(".library", showWarnings = FALSE)
-          renv::restore(project = getwd(), library = ".library", prompt = FALSE)
+          install.packages(c("renv", "jsonlite"), repos = "https://cloud.r-project.org")
+          source("scripts/restore-manifest.R")
       - run: Rscript scripts/check-deployment.R
       - run: Rscript scripts/test.R
       - run: Rscript scripts/smoke.R

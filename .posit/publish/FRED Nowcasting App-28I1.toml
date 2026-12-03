@@ -7,9 +7,10 @@ entrypoint = "app.R"
 title = "FRED Nowcasting App"
 files = [
     "/app.R",
+    "/DESCRIPTION",
     "/R/",
     "/www/",
-    "/renv.lock",
+    "/manifest.json",
 ]
 validate = true
 product_type = "connect_cloud"

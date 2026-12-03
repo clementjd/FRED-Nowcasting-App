@@ -2,11 +2,10 @@
 local({
   source('R/bootstrap.R')
   manifest <- jsonlite::read_json('manifest.json')
-  lock <- jsonlite::read_json('renv.lock')
   files <- names(manifest$files)
   runtime <- c('app.R', 'DESCRIPTION', list.files('R', pattern='\\.R$', full.names=TRUE),
     list.files('www', recursive=TRUE, full.names=TRUE))
-  stopifnot(manifest$metadata$appmode == 'shiny', manifest$platform == lock$R$Version,
+  stopifnot(manifest$metadata$appmode == 'shiny', manifest$platform == '4.5.1',
     all(runtime %in% files), all(file.exists(files)),
     !any(grepl('(^|/)(\\.Renviron|\\.env|\\.library|storage|services|\\.git)(/|$)', files)))
   for (f in files) if (!identical(unname(tools::md5sum(f)), manifest$files[[f]]$checksum))
@@ -18,10 +17,10 @@ local({
   for (p in packages) {
     record <- manifest$packages[[p]]
     stopifnot(identical(record$description$Package, p),
-      identical(record$description$Version, lock$Packages[[p]]$Version),
+      identical(as.character(utils::packageVersion(p)), record$description$Version),
       record$Source %in% c('CRAN','Repository','github'))
     if (identical(record$Source,'CRAN')) stopifnot(identical(record$Repository,
-      'https://packagemanager.posit.co/cran/__linux__/jammy/latest'))
+      'https://cloud.r-project.org'))
     fields <- as.character(unlist(record$description[c('Depends','Imports','LinkingTo')], use.names=FALSE))
     deps <- trimws(gsub('\\s*\\(.*\\)', '', unlist(strsplit(fields, ','))))
     missing <- setdiff(deps[nzchar(deps)], c(packages, supplied))
