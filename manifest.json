@@ -1,7 +1,7 @@
 {
   "version": 1,
   "locale": "C",
-  "platform": "4.5.1",
+  "platform": "4.5",
   "metadata": {
     "appmode": "shiny",
     "primary_rmd": null,
