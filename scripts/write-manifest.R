@@ -12,7 +12,6 @@ local({
   for (p in names(manifest$packages)) {
     if (identical(manifest$packages[[p]]$Source,'CRAN')) manifest$packages[[p]]$Repository <- binary_repo
   }
-  manifest$platform <- '4.5'
   manifest$environment$r$requires <- '~=4.5.0'
   jsonlite::write_json(manifest, 'manifest.json', auto_unbox=TRUE, pretty=TRUE, null='null')
   cat('Wrote Connect Cloud manifest with Ubuntu 22.04 binary repository.\n')

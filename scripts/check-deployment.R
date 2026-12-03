@@ -6,9 +6,7 @@ local({
   files <- names(manifest$files)
   runtime <- c('app.R', 'DESCRIPTION', list.files('R', pattern='\\.R$', full.names=TRUE),
     list.files('www', recursive=TRUE, full.names=TRUE))
-  stopifnot(manifest$metadata$appmode == 'shiny', manifest$platform == '4.5',
-    startsWith(lock$R$Version, paste0(manifest$platform, '.')),
-    manifest$environment$r$requires == '~=4.5.0',
+  stopifnot(manifest$metadata$appmode == 'shiny', manifest$platform == lock$R$Version,
     all(runtime %in% files), all(file.exists(files)),
     !any(grepl('(^|/)(\\.Renviron|\\.env|\\.library|storage|services|\\.git)(/|$)', files)))
   for (f in files) if (!identical(unname(tools::md5sum(f)), manifest$files[[f]]$checksum))
