@@ -3829,9 +3829,6 @@
     "R/storage.R": {
       "checksum": "fe63b8a01c4b1c31a981e359f2697778"
     },
-    "renv.lock": {
-      "checksum": "a20f1fc10a52896dd9340b7841f9f463"
-    },
     "www/app.css": {
       "checksum": "7ea2a4f00f440a39353718d2fba01d44"
     }
