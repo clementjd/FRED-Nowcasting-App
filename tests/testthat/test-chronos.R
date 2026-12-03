@@ -156,3 +156,17 @@ testthat::test_that("legacy predictions and scores retain their mean convention"
   testthat::expect_equal(score$WIS_intervals, "80%+95%")
   testthat::expect_equal(normalize_predictions(old)$point, old$mean)
 })
+
+testthat::test_that("rolling Chronos preserves each origin's response and refreshes on full history", {
+  mock_chronos()
+  x <- demo_snapshot(); root <- withr::local_tempdir()
+  s <- new_run_spec(x, min(x$data$date), max(x$data$date), models = 'chronos', holdout = 6L,
+    validation = 'expanding', initial = 60L, step = 60L)
+  r <- evaluate_experiment(s, root)
+  testthat::expect_length(r$failures, 0L)
+  testthat::expect_equal(vapply(r$slices, function(x) x$fits$chronos$n_train, integer(1)), c('slice-001'=60L,'slice-002'=120L))
+  restored <- load_experiment(r$id, root)
+  withr::local_envvar(c(CHRONOS_SERVICE_URL='', MODAL_KEY='', MODAL_SECRET=''))
+  for (sid in names(r$slices)) testthat::expect_equal(predict_model(restored$slices[[sid]]$fits$chronos), predict_model(r$slices[[sid]]$fits$chronos))
+  testthat::expect_true(all(is.na(r$predictions$lo95[r$predictions$model == 'chronos'])))
+})

@@ -43,7 +43,7 @@ fit_model <- function(model_id, data, frequency, horizon, seasonal = TRUE, seed 
       fitted <- fabletools::model(x, fit = spec)
       # fable can return a null model instead of throwing after a fit failure.
       probe <- fabletools::forecast(fitted, h = 1L)
-      if (!is.finite(probe$.mean[[1]])) stop("Model fitting did not produce a valid forecast.", call. = FALSE)
+      if (!is.finite(probe$.mean[[1]])) stop(paste(c("Model fitting did not produce a valid forecast.", warnings), collapse = " "), call. = FALSE)
       fitted
     }
   }, warning = function(w) {

@@ -1,6 +1,6 @@
 new_run_spec <- function(snapshot, start, end, holdout = 12L, horizon = 12L,
     models = c("arima", "prophet", "laplace"), seasonal = TRUE, seed = 2026L,
-    imputation = NULL) {
+    imputation = NULL, validation = "single", initial = NULL, step = 1L) {
   integer_input <- function(x, name, upper) {
     if (length(x) != 1L || !is.numeric(x) || is.na(x) || !is.finite(x) ||
       x != floor(x) || x < 1 || x > upper) stop(name, " must be an integer between 1 and ", upper, ".", call. = FALSE)
@@ -8,6 +8,7 @@ new_run_spec <- function(snapshot, start, end, holdout = 12L, horizon = 12L,
   }
   holdout <- integer_input(holdout, "Holdout length", 60L)
   horizon <- integer_input(horizon, "Forecast horizon", 60L)
+  if (length(validation) != 1L || !validation %in% c("single", "expanding")) stop("Unknown validation policy.", call. = FALSE)
   if (any(!models %in% names(model_labels))) stop("Unknown forecasting method.", call. = FALSE)
   if (!is.null(imputation)) {
     if (!is.list(imputation) || !imputation$method %in% names(imputation_methods())) {
@@ -15,7 +16,7 @@ new_run_spec <- function(snapshot, start, end, holdout = 12L, horizon = 12L,
     }
     # Imputation replaces the hard failure on interior gaps in select_history().
     data <- select_history_base(snapshot, start, end)
-    data <- impute_missing(data, imputation$method)$data
+    if (validation == "single") data <- impute_missing(data, imputation$method)$data
   } else {
     data <- select_history(snapshot, start, end)
   }
@@ -23,15 +24,21 @@ new_run_spec <- function(snapshot, start, end, holdout = 12L, horizon = 12L,
   if (nrow(data) - holdout < max(12L, 3L * m)) stop("Keep at least ", max(12L, 3L * m),
     " training observations before the holdout. Widen the history or shorten the holdout.", call. = FALSE)
   if ("chronos" %in% models) {
-    validate_chronos_input(data, max(holdout, horizon))
+    check <- data
+    if (validation == "expanding") check$value[!is.finite(check$value)] <- 0
+    validate_chronos_input(check, max(holdout, horizon))
   }
-  list(schema_version = 2L, snapshot = snapshot, history = data,
+  plan <- if (validation == "expanding") expanding_slice_plan(data, initial, holdout, step, m) else NULL
+  list(schema_version = if (validation == "expanding") 3L else 2L, snapshot = snapshot, history = data,
     holdout = holdout, horizon = horizon, models = unique(c("naive", "snaive", "drift", models)),
     seasonal = isTRUE(seasonal), seed = as.integer(seed),
     requested_start = as.Date(start), requested_end = as.Date(end),
     imputation = imputation,
+    validation = validation, initial = if (!is.null(plan)) as.integer(initial) else NULL,
+    step = if (!is.null(plan)) as.integer(step) else NULL, slice_plan = plan,
     point_statistic = "median", score_intervals = 80L,
-    protocol = paste("Single fixed origin; no updates during holdout;", snapshot$metadata$vintage_policy))
+    protocol = paste(if (validation == "expanding") "Expanding training window; advancing forecast origins; training-only imputation; observed holdout targets only;" else
+      "Single fixed origin;", "no updates during holdout;", snapshot$metadata$vintage_policy))
 }
 
 interval_score <- function(y, lower, upper, alpha) {
@@ -70,6 +77,7 @@ score_predictions <- function(predictions, actual, training, frequency, interval
 }
 
 evaluate_experiment <- function(spec, storage_dir = experiment_dir()) {
+  if (identical(spec$validation, "expanding")) return(evaluate_slices(spec, storage_dir))
   n <- nrow(spec$history)
   train <- spec$history[seq_len(n - spec$holdout), , drop = FALSE]
   test <- spec$history[seq.int(n - spec$holdout + 1L, n), , drop = FALSE]
@@ -111,9 +119,11 @@ refit_experiment <- function(run, model_id, storage_dir = experiment_dir(), hori
       !is.finite(horizon) || horizon != floor(horizon) || horizon < 1L || horizon > 60L) {
     stop("Forecast horizon must be an integer between 1 and 60.", call. = FALSE)
   }
-  fit <- fit_model(model_id, run$spec$history, run$spec$snapshot$metadata$frequency,
+  prepared <- if (identical(run$spec$validation, "expanding")) prepare_slice_training(run$spec$history, run$spec$imputation) else
+    list(data = run$spec$history, log = NULL)
+  fit <- fit_model(model_id, prepared$data, run$spec$snapshot$metadata$frequency,
     as.integer(horizon), run$spec$seasonal, run$spec$seed)
-  final <- list(fit = fit, predictions = predict_model(fit),
+  final <- list(fit = fit, predictions = predict_model(fit), training = prepared$data, imputation = prepared$log,
     created_at = format(Sys.time(), tz = "UTC", usetz = TRUE))
   if (is.null(run$spec$point_statistic)) {
     final$predictions$point <- final$predictions$mean

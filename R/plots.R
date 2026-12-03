@@ -29,7 +29,7 @@ history_plot <- function(snapshot, history = snapshot$data, holdout = NULL,
   if ((!is.null(gaps) && nrow(gaps)) || (!is.null(imputed) && nrow(imputed))) {
     p <- p + ggplot2::scale_colour_manual(values = c(Missing = "#c0392b", Imputed = "#d97b29"))
   }
-  if (!is.null(holdout) && nrow(history) > holdout) {
+  if (!is.null(holdout) && holdout > 0 && nrow(history) > holdout) {
     cutoff <- history$date[nrow(history) - holdout + 1L]
     p <- p + ggplot2::annotate("rect", xmin = cutoff, xmax = max(history$date), ymin = -Inf,
       ymax = Inf, fill = "#326de6", alpha = 0.07) +
@@ -54,7 +54,7 @@ evaluation_plot <- function(run, models = names(run$fits)) {
 
 forecast_plot <- function(run, final) {
   pred <- normalize_predictions(final$predictions)
-  history <- utils::tail(run$spec$history, max(48L, 4L * nrow(pred)))
+  history <- utils::tail(if (is.null(final$training)) run$spec$history else final$training, max(48L, 4L * nrow(pred)))
   colour <- model_colors[[final$fit$id]]
   p <- ggplot2::ggplot()
   if (all(is.finite(c(pred$lo95, pred$hi95)))) p <- p +
@@ -75,4 +75,34 @@ residual_plot <- function(run, model) {
     ggplot2::geom_hline(yintercept = 0, colour = "#9aa7b8") +
     ggplot2::geom_col(fill = model_colors[[model]], width = if (run$spec$snapshot$metadata$frequency == "Monthly") 18 else 55) +
     lab_theme()
+}
+
+validation_horizon_plot <- function(run) {
+  d <- run$horizon_scores
+  d$method <- unname(model_labels[d$model])
+  ggplot2::ggplot(d, ggplot2::aes(step, MAE, colour = method, group = model)) +
+    ggplot2::geom_line(linewidth = 0.8, na.rm = TRUE) + ggplot2::geom_point(size = 1.5, na.rm = TRUE) +
+    ggplot2::scale_colour_manual(values = stats::setNames(unname(model_colors), unname(model_labels[names(model_colors)]))) +
+    lab_theme() + ggplot2::labs(x = "Periods ahead", y = "MAE") +
+    ggplot2::theme(axis.title = ggplot2::element_text())
+}
+
+validation_origin_plot <- function(run) {
+  d <- run$slice_scores
+  d$method <- unname(model_labels[d$model])
+  ggplot2::ggplot(d, ggplot2::aes(origin, MAE, colour = method, group = model)) +
+    ggplot2::geom_line(linewidth = 0.8, na.rm = TRUE) + ggplot2::geom_point(size = 1.5, na.rm = TRUE) +
+    ggplot2::scale_colour_manual(values = stats::setNames(unname(model_colors), unname(model_labels[names(model_colors)]))) + lab_theme()
+}
+
+validation_heatmap <- function(run, model) {
+  d <- expand.grid(slice_id = run$spec$slice_plan$slice_id, step = seq_len(run$spec$holdout), stringsAsFactors = FALSE)
+  d <- merge(d, run$predictions[run$predictions$model == model, c("slice_id", "step", "abs_error")],
+    by = c("slice_id", "step"), all.x = TRUE)
+  d$origin <- factor(d$slice_id, levels = rev(run$spec$slice_plan$slice_id),
+    labels = rev(as.character(run$spec$slice_plan$origin)))
+  ggplot2::ggplot(d, ggplot2::aes(step, origin, fill = abs_error)) + ggplot2::geom_tile() +
+    ggplot2::scale_fill_gradient(low = "#eaf1fb", high = "#244e98", na.value = "#ddd7ce", name = "Absolute error") +
+    lab_theme() + ggplot2::theme(legend.position = "right", axis.title = ggplot2::element_text()) +
+    ggplot2::labs(x = "Periods ahead", y = "Forecast origin")
 }

@@ -3794,13 +3794,13 @@
   },
   "files": {
     "app.R": {
-      "checksum": "45a49c5b858704a91d3bfe1e3a919b10"
+      "checksum": "0c4583b72c270bb52dcd87a29a153c1e"
     },
     "DESCRIPTION": {
       "checksum": "5a9a6651853383c25d47656f00b9536b"
     },
     "R/bootstrap.R": {
-      "checksum": "b4078a951fa8217930731602eb161ba5"
+      "checksum": "640102e080bfed4e90f10ca1181e1b19"
     },
     "R/catalog.R": {
       "checksum": "739e4b8bfae5d881c16200bf778698f4"
@@ -3812,19 +3812,22 @@
       "checksum": "a97f3a7d0b34d7919f0017f59d7cd46c"
     },
     "R/evaluation.R": {
-      "checksum": "ea363afa261a7aa82a304a9bad8a4dc5"
+      "checksum": "7b58c411033e571057452888622c74ca"
     },
     "R/imputation.R": {
       "checksum": "4d102f12ace761d1d24fac5b6fdc2ad0"
     },
     "R/models.R": {
-      "checksum": "e057c3f85100ac0c3efb16eaafa93e85"
+      "checksum": "d335e7b60b9b3c96d4583fe262d19294"
     },
     "R/plots.R": {
-      "checksum": "4ec9238a612e2d74476a592ead2e39d8"
+      "checksum": "f58d2b6f7f6ce9d2a2413e77b7569705"
+    },
+    "R/rolling.R": {
+      "checksum": "16109fea5ae46c30400de516b39973b7"
     },
     "R/storage.R": {
-      "checksum": "e9f4b089f559d39feae833ba46d9834b"
+      "checksum": "fe63b8a01c4b1c31a981e359f2697778"
     },
     "renv.lock": {
       "checksum": "5d1375def7ccebdb7a6c3c7cb6ef7150"

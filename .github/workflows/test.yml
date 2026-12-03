@@ -19,3 +19,4 @@ jobs:
           renv::restore(project = getwd(), library = ".library", prompt = FALSE)
       - run: Rscript scripts/test.R
       - run: Rscript scripts/smoke.R
+      - run: Rscript scripts/smoke-rolling.R

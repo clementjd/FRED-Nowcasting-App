@@ -22,24 +22,24 @@ To enable **Chronos-Bolt · Modal**, add `CHRONOS_SERVICE_URL`, `MODAL_KEY`, and
 ## Experiment flow
 
 1. Choose FRED or the offline demo and load the series. For FRED, select the observation date range and either the latest available vintage or a specific vintage date. Reload the series after changing these controls.
-2. Choose a historical window. Its final **K holdout observations** are excluded from training. The displayed train/holdout dates are authoritative. At least three years of training data are required (36 monthly or 12 quarterly observations).
+2. Choose a historical window and validation policy. **Expanding windows** is the default: choose the initial training length, evaluation horizon **Y**, and origin step **X**. The training start stays fixed while its end advances X periods. Each origin issues all Y predictions without updates. At least three years of initial training are required (36 monthly or 12 quarterly observations). **Single origin** retains the earlier last-holdout workflow.
 3. Choose the candidate methods. The three benchmarks are always included. The seasonal switch controls seasonal terms in ARIMA and Prophet; Laplace retains its native adaptive candidate set. Chronos uses pretrained inference and receives only observations before the holdout. Series are modeled in their original units. Chronos requires 12–2,048 observations and at most 64 forecast steps; the app rejects an oversized full historical window before evaluation so the final refresh can also use the complete window.
-4. Evaluate. Every model issues K predictions from one fixed origin, without updating on holdout values. Model failures are reported individually rather than silently replaced by another method.
-5. Inspect the holdout paths, scorecard, forecast errors, and fit warnings. Then select a successfully evaluated model and the future forecast horizon **H** under **Forecast**, and generate the final forecast. The horizon can be changed from 1–60 periods without repeating evaluation; it is saved separately with each final forecast. R models are refitted on the full selected history. Chronos receives that full history as a new context, without training new weights. History and model settings come from the saved evaluation, even if the sidebar has since changed; the horizon comes from the Forecast pane.
-6. Reload results under **Saved experiments**, or export scores and forecasts as CSV.
+4. Inspect the validation slice plan and workload before evaluating. Only full Y-period holdouts are scheduled; trailing periods that cannot complete a scheduled holdout are reported and still available for final forecasting. Plans are limited to 100 origins; increase X or the initial training length for larger histories. Each method is fitted separately at each origin. Failures remain visible by method and slice.
+5. Inspect the aggregate scorecard, accuracy by horizon and origin, and origin/lead error heatmap. Select an origin to inspect its forecast paths, errors, and fit warnings. Export aggregate, slice, horizon, or individual prediction records. Then select a successfully evaluated model and the future forecast horizon **H** under **Forecast**, and generate the final forecast. The horizon can be changed from 1–60 periods without repeating evaluation; it is saved separately with each final forecast. R models are refitted on the full selected history. Chronos receives that full history as a new context, without training new weights. History and model settings come from the saved evaluation, even if the sidebar has since changed; the horizon comes from the Forecast pane.
+6. Reload results under **Saved experiments**. Every origin’s model objects (or exact Chronos responses), training inputs, raw holdout observations, imputation logs, forecasts, scores, failures, and the slice plan are retained. Reopening results does not refit or call Modal.
 
-Changing controls never overwrites an existing evaluation. Each new evaluation gets its own ID. Refits are append-only artifacts, and the original holdout fits remain intact.
+Changing controls never overwrites an existing evaluation. Each new evaluation gets its own ID. Aggregate validation may make many Modal requests when Chronos is selected—one per successful slice request, plus any final refresh. Frozen pretrained weights may have seen periods in the evaluation range; this is not a training-cutoff-controlled foundation-model backtest. Refits are append-only artifacts, and the original holdout fits remain intact.
 
 ## What the results mean
 
-- Monthly and quarterly data only. No covariates, frequency aggregation, or user-selected transformations in this release. Interior missing values/gaps in the chosen window must be handled deliberately: the app marks them on the plot, offers LOCF, linear interpolation, or structural (Kalman) imputation, and applies one only when you choose it. The method, imputed dates, and imputed values are recorded in the saved experiment manifest and `imputation.csv`. Leading/trailing missing source rows are retained in the raw snapshot and excluded from usable history.
+- Monthly and quarterly data only. No covariates, frequency aggregation, or user-selected transformations in this release. Interior missing values/gaps in the chosen window must be handled deliberately: the app marks them on the plot, offers LOCF, linear interpolation, or structural (Kalman) imputation, and applies one only when you choose it. In expanding validation, the chosen imputation method is recomputed using each training prefix only. Missing holdout values remain missing and are excluded from scores. The full-window preview never supplies training values or synthetic targets to this engine; actual imputation values are saved per slice. Final forecasts recompute imputation on the full selected history. Earlier single-origin behavior and artifacts remain readable. Leading/trailing missing source rows are retained in the raw snapshot and excluded from usable history.
 - FRED queries freeze a single vintage: either FRED's latest available date or a selected historical date. This is not a rolling real-time backtest; revisions can change conclusions about past predictability. Requested observation bounds and the resolved vintage are saved with the snapshot.
 - The horizon is measured in observation periods after the last included observation. Reference dates are period labels, not release dates. An unpublished current period may be a nowcast; subsequent periods are forecasts.
 - **New experiments use medians for every model's point forecast, MAE, RMSE, MASE, and skill score.** Means remain available as separate fields for the R models. Chronos's mean is unavailable and stays `NA`; its median is never relabeled as a mean. Existing saved experiments retain their original mean-based point forecasts and scores, and the dashboard identifies that convention when they are reopened.
 - R models supply 80%/95% prediction intervals. Chronos supplies its native 80% interval only; its 95% limits and associated scores remain `NA`. The plot, table, and subtitle show only available intervals. Prophet intervals are simulated with a fixed seed and 1,000 uncertainty samples. Laplace's state is replayed over training only; its multi-step distribution is issued after the final training observation.
-- MAE and RMSE are reported in the series' units. MASE divides MAE by the seasonal naive error computed within training; it is undefined when that scale is zero. Skill versus naive is `1 - model MAE / naive MAE` on the same holdout and is undefined when naive MAE is zero.
+- MAE and RMSE are reported in the series' units. Within each slice, MASE divides MAE by the seasonal naive error computed within training; it is undefined when that scale is zero. Skill versus naive is `1 - model MAE / naive MAE` on the same holdout and is undefined when naive MAE is zero.
 - **New experiments compute WIS using the median and the same 80% interval for every model.** Specifically, WIS is `(0.5 * abs(actual - median) + 0.1 * IS80) / 1.5`. This makes the comparison meaningful when Chronos lacks a 95% interval. Old experiments retain their original 80%+95% WIS; the scorecard/export identifies the interval set. Lower WIS is better. Coverage reports the observed fraction inside each available interval; short holdouts provide little evidence about calibration.
-- The leaderboard orders by MAE. A model selected on this holdout has used it for selection: it is not an untouched final test. Failure to beat a random walk is not proof that the data-generating process is a random walk.
+- Expanding-window scores pool observed `(origin, lead)` forecasts, including overlaps. RMSE is the square root of pooled squared error, not an average of slice RMSEs. MASE averages absolute errors divided by their own slice’s training-only seasonal scale; undefined scales are excluded. Skill uses naive errors from matching origins and leads only. Successful/planned/failed/scored slice counts and matched forecast counts are exported. Complete methods rank first, then MAE; incomplete methods are explicitly labeled and their MAEs can cover different slices. A model selected on these slices has used them for selection: they are not an untouched final test. Overlapping errors are dependent; no independence-based confidence intervals or significance claims are made. Failure to beat a random walk is not proof that the data-generating process is a random walk.
 
 ## Saved artifacts
 
@@ -51,8 +51,14 @@ storage/run-.../
   manifest.json              # configuration, dates, source, hash, failures, imputation record
   snapshot.csv               # raw observations, including missing source values
   imputation.csv             # imputed dates/values/method, when imputation was applied
-  holdout_predictions.csv
-  scores.csv
+  holdout_predictions.csv     # all origin/lead forecasts and actuals for expanding runs
+  scores.csv                 # pooled scores and completion counts
+  slice_plan.csv             # expanding runs only
+  slice_scores.csv
+  horizon_scores.csv
+  slice_failures.csv
+  slice_imputation.csv       # actual training repairs, when needed
+  imputation_preview.csv     # full-window preview only, when available
   forecasts/
     forecast-....rds          # full-history fit and predictions
     forecast-....csv
@@ -60,7 +66,7 @@ storage/run-.../
 
 RDS model files require compatible package versions; use the supplied `renv.lock`. Restore only app-created trusted artifacts, not downloaded or user-uploaded RDS files. Saved experiments in this local app are workspace-wide, not user-isolated.
 
-The modeling code is independent of Shiny. `R/data.R` handles data snapshots and validation; `R/models.R` implements model adapters; `R/evaluation.R` computes runs and scores; `R/storage.R` saves/loads bundles. These functions and normalized outputs are the foundation for the later `commons` integration.
+The modeling code is independent of Shiny. `R/data.R` handles data snapshots and validation; `R/models.R` implements model adapters; `R/evaluation.R` computes runs and scores; `R/rolling.R` plans and evaluates expanding windows; `R/storage.R` saves/loads bundles. These functions and normalized outputs are the foundation for the later `commons` integration.
 
 `R/chronos.R` handles the authenticated Modal request and validates the response against the pinned model revision and expected context/horizon. The saved Chronos fit contains the exact JSON response and data hash, including the service request ID and runtime versions. Replaying or reopening a saved forecast makes no network call and needs no credentials. Generating a new final forecast makes a new request. Requests/headers/tokens are never stored in fit artifacts. Redirects are disabled, transport errors are sanitized, and POSTs are not automatically retried, to avoid duplicate inference charges. Request timing includes network/startup; the separate service inference timing is shown in fit details.
 
@@ -78,17 +84,18 @@ The project deliberately uses `.library/` directly rather than auto-activating r
 ```sh
 Rscript scripts/test.R
 Rscript scripts/smoke.R
+Rscript scripts/smoke-rolling.R
 # Optional: uses the live authenticated Modal service and makes two requests.
 Rscript scripts/smoke-chronos.R
 ```
 
-Checks exercise missing credentials, invalid windows, monthly/quarterly calendars, holdout leakage, model serialization and restoration, final refits, undefined metrics, the Chronos HTTP contract, redacted authentication, shared scoring, unavailable intervals, and offline response replay. `scripts/smoke.R` exercises the local R models without network access. Chronos unit tests use a known-answer HTTP fixture. The optional live smoke exercises all seven models and a full-history Chronos refresh. A live FRED request requires your key and is separate from offline verification.
+Checks include known-answer pooled metrics, training-imputation leakage, missing holdout targets, partial-fit failures, per-origin restoration, and monthly/quarterly slice boundaries. They also exercise missing credentials, invalid windows, monthly/quarterly calendars, holdout leakage, model serialization and restoration, final refits, undefined metrics, the Chronos HTTP contract, redacted authentication, shared scoring, unavailable intervals, and offline response replay. `scripts/smoke.R` exercises the local R models without network access. Chronos unit tests use a known-answer HTTP fixture. The rolling smoke evaluates all local R models across multiple overlapping origins and restores their fits before a final forecast. Chronos rolling tests use mocked HTTP responses. The optional live smoke exercises all seven models and a full-history Chronos refresh. A live FRED request requires your key and is separate from offline verification.
 
 ## Deployment boundary
 
 This iteration is local-only. Before publishing, validate Linux dependency restoration (especially Prophet), resource limits, and the process pool; replace local storage with durable external storage and add access controls. Connect Cloud runtime files are not durable. No Python, foundation-model checkpoint, or agent credentials are required in the R application. The optional Chronos method calls the separately deployed Modal inference service.
 
-Next iterations: rolling origin evaluation, historical ALFRED information sets, and `commons` exploration with golden/adversarial evaluations.
+Next iterations: sliding training windows, historical ALFRED information sets, and `commons` exploration with golden/adversarial evaluations.
 
 ## Standalone Chronos service
 

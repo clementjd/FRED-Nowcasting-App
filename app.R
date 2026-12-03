@@ -66,9 +66,13 @@ ui <- bslib::page_navbar(
     shiny::tags$hr(), eyebrow("HISTORICAL WINDOW"),
     shiny::dateRangeInput("history", "History available to this experiment", start = "1950-01-01",
       end = "1960-12-01", format = "yyyy-mm-dd", separator = "to"),
-    shiny::div(class = "field-help", "The last holdout observations are reserved for evaluation; the rest train each model."),
+    shiny::div(class = "field-help", "Training starts at the beginning of this window and expands at each forecast origin."),
     shiny::uiOutput("imputation_ui"),
-    shiny::numericInput("holdout", "Holdout periods", 12, min = 1, max = 60, step = 1),
+    shiny::radioButtons("validation", "Validation", choices = c("Expanding windows" = "expanding", "Single origin" = "single"), selected = "expanding"),
+    shiny::numericInput("holdout", "Evaluation horizon (Y)", 12, min = 1, max = 60, step = 1),
+    shiny::conditionalPanel("input.validation == 'expanding'",
+      shiny::numericInput("initial", "Initial training periods", 60, min = 12, step = 1),
+      shiny::numericInput("slice_step", "Advance origin by (X periods)", 3, min = 1, step = 1)),
     shiny::uiOutput("split_preview"),
     shiny::tags$hr(), eyebrow("FORECASTING METHODS"),
     shiny::checkboxGroupInput("methods", NULL,
@@ -83,18 +87,19 @@ ui <- bslib::page_navbar(
     bslib::input_task_button("run_models", "Evaluate models", class = "btn-primary w-100"),
     shiny::uiOutput("job_status"),
     shiny::tags$hr(), shiny::div(class = "sidebar-foot", "LOCAL RESEARCH WORKBENCH", shiny::br(),
-      "Fixed-origin evaluation · saved model artifacts")),
+      "Expanding-window validation · saved model artifacts")),
 
   bslib::nav_panel("Series & setup", value = "setup",
     shiny::div(class = "page-heading", eyebrow("THE FORECASTING WORKBENCH"),
       shiny::h1("How much signal is in your series?"),
       shiny::p("Compare familiar methods against simple benchmarks. Keep the evidence behind every forecast.")),
     shiny::uiOutput("data_banner"), shiny::uiOutput("series_metrics"),
-    chart_card("Explore the historical window", "The shaded region is the holdout. Models only see observations before it.",
+    chart_card("Explore the historical window", "Shading marks the evaluation region. Each forecast uses only the observations before its origin.",
       plotly::plotlyOutput("history_plot", height = "350px")),
+    bslib::card(bslib::card_header("Validation slice plan"), DT::DTOutput("slice_preview")),
     bslib::layout_columns(
       bslib::card(bslib::card_header("A comparison you can inspect"),
-        shiny::p("Every model forecasts the same holdout from the same origin. Compare point accuracy and prediction intervals, then choose a model to refit."),
+        shiny::p("At each origin, every model issues a complete Y-period forecast with no holdout updates. The training start stays fixed while the origin advances X periods."),
         shiny::div(class = "pill-row", shiny::span(class = "pill", "Same information"),
           shiny::span(class = "pill", "No holdout updates"), shiny::span(class = "pill", "Saved fits"))),
       bslib::card(bslib::card_header("Know what the experiment answers"),
@@ -106,18 +111,20 @@ ui <- bslib::page_navbar(
     shiny::div(class = "page-heading", eyebrow("HOLDOUT EVALUATION"), shiny::h1("Let the benchmarks set the bar."),
       shiny::p("Lower error is better. A model earns its complexity by improving on a simple forecast.")),
     shiny::uiOutput("comparison_state"), shiny::uiOutput("evaluation_metrics"),
-    chart_card("Actuals and holdout forecasts", "Solid charcoal is observed data. Colored lines are forecasts made before the holdout began.",
-      shiny::tagList(shiny::checkboxGroupInput("visible_models", NULL, choices = NULL, inline = TRUE),
+    chart_card("Inspect a validation slice", "Solid charcoal is observed data. Colored lines were issued at this slice's forecast origin.",
+      shiny::tagList(shiny::selectInput("inspect_slice", "Forecast origin", choices = NULL),
+        shiny::checkboxGroupInput("visible_models", NULL, choices = NULL, inline = TRUE),
         plotly::plotlyOutput("evaluation_plot", height = "350px"))),
     bslib::card(bslib::card_header(shiny::div(class = "card-title-row", shiny::h3("Model scorecard"),
       shiny::downloadButton("download_scores", "Export scores", class = "btn-sm btn-outline-secondary"))),
       DT::DTOutput("scores"), shiny::p(class = "table-footnote", shiny::textOutput("scoring_note", inline = TRUE))),
+    shiny::uiOutput("rolling_views"),
     bslib::layout_columns(
       chart_card("Holdout forecast errors", "Observed minus predicted; these are out-of-sample errors, not fitted residuals.",
         shiny::tagList(shiny::selectInput("diagnostic_model", "Inspect a model", choices = NULL),
           plotly::plotlyOutput("error_plot", height = "250px"))),
       bslib::card(bslib::card_header("Fit details & warnings"), shiny::uiOutput("fit_details"))),
-    shiny::div(class = "section-note", "Choosing a model using this holdout makes it part of model selection. These scores are not an untouched final test.")),
+    shiny::div(class = "section-note", "These slices are used for model selection, not an untouched final test. Overlapping holdouts contain dependent errors. FRED runs use a single vintage, not historical release-time information.")),
 
   bslib::nav_panel("Forecast", value = "forecast",
     shiny::div(class = "page-heading", eyebrow("REFIT & FORECAST"), shiny::h1("Turn a comparison into a forecast."),
@@ -158,6 +165,7 @@ server <- function(input, output, session) {
   final <- shiny::reactiveVal(NULL)
   revision <- shiny::reactiveVal(0L)
   imputation_applied <- shiny::reactiveVal(NULL)
+  imputation_window <- shiny::reactiveVal(NULL)
   root <- project_root; storage <- experiment_dir()
 
   load_task <- shiny::ExtendedTask$new(function(payload) background_job("fetch", payload, root, storage)) |>
@@ -171,6 +179,7 @@ server <- function(input, output, session) {
   apply_snapshot <- function(x) {
     snapshot(x)
     imputation_applied(NULL)
+    imputation_window(NULL)
     last <- max(x$data$date)
     start <- max(min(x$data$date), seq(last, by = "-10 years", length.out = 2L)[2L])
     shiny::updateDateRangeInput(session, "history", start = start, end = last,
@@ -178,6 +187,8 @@ server <- function(input, output, session) {
     h <- if (x$metadata$frequency == "Monthly") 12L else 4L
     shiny::updateNumericInput(session, "holdout", value = h)
     shiny::updateNumericInput(session, "horizon", value = h)
+    shiny::updateNumericInput(session, "initial", value = 5L * h, min = max(12L, 3L * h))
+    shiny::updateNumericInput(session, "slice_step", value = if (h == 12L) 3L else 1L)
     shiny::updateCheckboxInput(session, "seasonal", value = grepl("Not seasonally|NSA", x$metadata$seasonal_adjustment, ignore.case = TRUE))
   }
   session$onFlushed(function() {
@@ -214,7 +225,9 @@ server <- function(input, output, session) {
     tryCatch(find_gaps(snapshot()$data, input$history[[1]], input$history[[2]]),
       error = function(e) data.frame(date = as.Date(character())))
   })
-  shiny::observeEvent(input$history, imputation_applied(NULL), ignoreInit = TRUE)
+  shiny::observeEvent(input$history, {
+    if (!identical(as.character(input$history), imputation_window())) imputation_applied(NULL)
+  }, ignoreInit = TRUE)
 
   output$imputation_ui <- shiny::renderUI({
     gaps <- window_gaps()
@@ -237,7 +250,9 @@ server <- function(input, output, session) {
           selected = if (!is.null(applied)) applied$method else ""),
         shiny::actionButton("apply_imputation", "Apply imputation", class = "btn-outline-primary")),
       if (!is.null(applied)) shiny::div(class = "imputation-log",
-        shiny::strong(paste("Applied:", applied$method_label)),
+        shiny::strong(paste(if (identical(input$validation, "expanding")) "Preview only:" else "Applied:", applied$method_label)),
+        if (identical(input$validation, "expanding")) shiny::p(class = "field-help",
+          "Evaluation recomputes imputation inside each training slice. Missing holdout targets are excluded from scores; they are never imputed."),
         shiny::tags$pre(paste(imputation_log_lines(applied), collapse = "\n")))
     )
   })
@@ -254,6 +269,7 @@ server <- function(input, output, session) {
     })
     if (!is.null(result)) {
       imputation_applied(result$log)
+      imputation_window(as.character(input$history))
       shiny::showNotification(paste("Imputed", result$log$n, "value(s) with",
         result$log$method_label), type = "message")
     }
@@ -265,7 +281,8 @@ server <- function(input, output, session) {
     imputation <- if (!is.null(imp) && nrow(window_gaps())) list(method = imp$method, log = imp) else NULL
     new_run_spec(snapshot(), input$history[[1]], input$history[[2]], input$holdout,
       horizon = periods_per_year(snapshot()$metadata$frequency), models = input$methods,
-      seasonal = input$seasonal, imputation = imputation)
+      seasonal = input$seasonal, imputation = imputation, validation = input$validation,
+      initial = input$initial, step = input$slice_step)
   })
   shiny::observeEvent(input$run_models, {
     if (busy()) return(shiny::showNotification("Wait for the current job to finish.", type = "message"))
@@ -286,9 +303,14 @@ server <- function(input, output, session) {
     latest <- if (length(finals)) finals[[length(finals)]] else NULL
     available <- stats::setNames(names(x$fits), unname(model_labels[names(x$fits)]))
     shiny::updateCheckboxGroupInput(session, "visible_models", choices = available, selected = names(x$fits))
-    shiny::updateSelectInput(session, "diagnostic_model", choices = available, selected = x$scores$model[[1]])
+    shiny::updateSelectInput(session, "diagnostic_model", choices = stats::setNames(x$spec$models, unname(model_labels[x$spec$models])), selected = names(x$fits)[[1]])
+    shiny::updateSelectInput(session, "heatmap_model", choices = stats::setNames(x$spec$models, unname(model_labels[x$spec$models])), selected = names(x$fits)[[1]])
+    plan <- x$spec$slice_plan
+    slice_choices <- if (is.null(plan)) c("Original holdout" = "single") else
+      stats::setNames(plan$slice_id, paste(plan$origin, "·", plan$n_train, "training ·", plan$test_start, "to", plan$test_end))
+    shiny::updateSelectInput(session, "inspect_slice", choices = slice_choices, selected = utils::tail(unname(slice_choices), 1L))
     shiny::updateSelectInput(session, "forecast_model", choices = available,
-      selected = if (is.null(latest)) x$scores$model[[1]] else latest$fit$id)
+      selected = if (is.null(latest)) x$scores$model[x$scores$model %in% names(x$fits)][[1]] else latest$fit$id)
     shiny::updateNumericInput(session, "horizon",
       value = if (is.null(latest)) x$spec$horizon else latest$fit$horizon)
     final(latest)
@@ -334,6 +356,14 @@ server <- function(input, output, session) {
     if (is.null(snapshot())) return(shiny::div(class = "field-help", "Load a series to preview dates."))
     tryCatch({
       spec <- current_spec(); n <- nrow(spec$history); cut <- n - spec$holdout
+      if (!is.null(spec$slice_plan)) {
+        plan <- spec$slice_plan
+        return(shiny::div(class = "split-preview",
+          shiny::div(shiny::span("WORKLOAD"), paste(nrow(plan), "origins ×", length(spec$models), "methods =", nrow(plan) * length(spec$models), "fits")),
+          shiny::tags$small(paste("First origin", min(plan$origin), "· Last origin", max(plan$origin))),
+          shiny::div(shiny::span("HOLDOUT"), paste(spec$holdout, "periods per origin")),
+          shiny::tags$small(paste("Step", spec$step, "·", n - utils::tail(plan$n_train, 1) - spec$holdout, "trailing periods outside validation"))))
+      }
       shiny::div(class = "split-preview",
         shiny::div(shiny::span("TRAIN"), paste(cut, "observations")),
         shiny::tags$small(paste(period_labels(spec$history$date[[1]], spec$snapshot$metadata$frequency), "–",
@@ -343,6 +373,20 @@ server <- function(input, output, session) {
           period_labels(spec$history$date[[n]], spec$snapshot$metadata$frequency))))
     }, error = function(e) shiny::div(class = "validation-note", conditionMessage(e)))
   })
+  output$slice_preview <- DT::renderDT({
+    shiny::req(snapshot())
+    spec <- tryCatch(current_spec(), error = function(e) { shiny::validate(shiny::need(FALSE, conditionMessage(e))) })
+    p <- spec$slice_plan
+    if (is.null(p)) {
+      p <- data.frame(Origin = spec$history$date[nrow(spec$history) - spec$holdout],
+        `Training periods` = nrow(spec$history) - spec$holdout, `Evaluation periods` = spec$holdout, check.names = FALSE)
+    } else {
+      p <- p[c("slice_id", "train_start", "origin", "n_train", "test_start", "test_end", "observed_targets")]
+      names(p) <- c("Slice", "Training start", "Forecast origin", "Training periods", "Holdout start", "Holdout end", "Observed targets")
+    }
+    DT::datatable(p, rownames = FALSE, options = list(dom = "tip", pageLength = 5, scrollX = TRUE))
+  })
+  inspected_run <- shiny::reactive({ shiny::req(run()); evaluation_slice(run(), input$inspect_slice) })
   output$data_banner <- shiny::renderUI({
     x <- snapshot()
     if (is.null(x)) return(empty_state("Start with an economic series", "Search the catalog and load data from FRED, or select the offline demo."))
@@ -363,14 +407,16 @@ server <- function(input, output, session) {
     shiny::validate(shiny::need(!is.null(d), "Choose a complete historical window."))
     applied <- imputation_applied()
     gaps <- window_gaps()
+    shaded <- if (identical(input$validation, "expanding") && length(input$initial) == 1L && is.finite(input$initial))
+      max(0L, nrow(d) - input$initial) else input$holdout
     # Before imputation: mark the holes. After: mark the repairs instead.
     if (!is.null(applied) && nrow(gaps)) {
       imp_values <- data.frame(date = applied$dates, value = applied$values)
       d$value[match(applied$dates, d$date)] <- applied$values
-      plotly::ggplotly(history_plot(snapshot(), d, input$holdout, imputed = imp_values), tooltip = c("x", "y")) |>
+      plotly::ggplotly(history_plot(snapshot(), d, shaded, imputed = imp_values), tooltip = c("x", "y")) |>
         plotly::config(displayModeBar = FALSE)
     } else {
-      plotly::ggplotly(history_plot(snapshot(), d, input$holdout, gaps = gaps), tooltip = c("x", "y")) |>
+      plotly::ggplotly(history_plot(snapshot(), d, shaded, gaps = gaps), tooltip = c("x", "y")) |>
         plotly::config(displayModeBar = FALSE)
     }
   })
@@ -383,22 +429,28 @@ server <- function(input, output, session) {
   output$comparison_state <- shiny::renderUI({
     if (is.null(run())) return(empty_state("Your model comparison will appear here", "Load a series, choose a window, and select Evaluate models."))
     x <- run()
-    changed <- tryCatch(!identical(digest::digest(current_spec()), digest::digest(x$spec)), error = function(e) TRUE)
+    changed <- tryCatch(!identical(evaluation_signature(current_spec()), evaluation_signature(x$spec)), error = function(e) TRUE)
     shiny::div(class = "run-context", shiny::strong(paste(x$spec$snapshot$metadata$id, "·", x$id)),
       shiny::p(paste("Evaluated", x$created_at, "·", x$spec$snapshot$metadata$vintage_policy)),
       if (changed) shiny::div(class = "validation-note", "Settings have changed. These results still belong to the saved experiment; evaluate again to apply the new settings."),
-      if (length(x$failures)) shiny::div(class = "validation-note", paste("Some methods failed:", paste(names(x$failures), unlist(x$failures), sep = ": ", collapse = "; "))))
+      if (length(x$failures)) shiny::div(class = "validation-note", if (is.null(x$slices))
+        paste("Some methods failed:", paste(names(x$failures), unlist(x$failures), sep = ": ", collapse = "; ")) else
+        paste(nrow(x$slice_failures), "slice/method fits failed. Incomplete methods are ranked after complete methods; inspect failures below.")))
   })
   output$evaluation_metrics <- shiny::renderUI({
     shiny::req(run()); x <- run(); best <- x$scores[1, ]
-    shiny::div(class = "metrics-grid", metric("LOWEST HOLDOUT MAE", unname(model_labels[[best$model]]), paste("MAE", fmt(best$MAE))),
-      metric("SKILL VS NAIVE", if (is.finite(best$skill_vs_naive)) paste0(fmt(100 * best$skill_vs_naive, 1), "%") else "Undefined",
+    valid_best <- is.null(x$slices) || isTRUE(best$complete)
+    shiny::div(class = "metrics-grid", metric(if (is.null(x$slices)) "LOWEST HOLDOUT MAE" else "BEST COMPLETE METHOD",
+        if (valid_best) unname(model_labels[[best$model]]) else "No complete method", if (valid_best) paste("MAE", fmt(best$MAE)) else "Inspect slice failures"),
+      metric("SKILL VS NAIVE", if (valid_best && is.finite(best$skill_vs_naive)) paste0(fmt(100 * best$skill_vs_naive, 1), "%") else "Undefined",
         "Positive means lower mean absolute error"),
-      metric("EVALUATION SAMPLE", paste(nrow(x$holdout), "periods"), paste(nrow(x$training), "training observations")))
+      metric("EVALUATION SAMPLE", if (is.null(x$slices)) paste(nrow(x$holdout), "periods") else paste(length(x$slices), "origins"),
+        if (is.null(x$slices)) paste(nrow(x$training), "training observations") else
+          paste(x$spec$holdout, "periods ahead · step", x$spec$step)))
   })
   output$evaluation_plot <- plotly::renderPlotly({
     shiny::req(run(), input$visible_models)
-    plotly::ggplotly(evaluation_plot(run(), input$visible_models), tooltip = c("x", "y", "colour")) |>
+    plotly::ggplotly(evaluation_plot(inspected_run(), input$visible_models), tooltip = c("x", "y", "colour")) |>
       plotly::config(displayModeBar = FALSE)
   })
   output$scores <- DT::renderDT({
@@ -406,10 +458,13 @@ server <- function(input, output, session) {
     if (!"point_statistic" %in% names(x)) x$point_statistic <- "mean"
     if (!"WIS_intervals" %in% names(x)) x$WIS_intervals <- "80%+95%"
     x$model <- unname(model_labels[x$model])
+    if ("complete" %in% names(x)) x$model <- paste0(x$model, ifelse(x$complete, "", " · incomplete"))
+    extra <- intersect(c("successful_slices", "planned_slices", "failed_slices", "paired_n", "scored_slices", "complete"), names(x))
     x <- x[c("model", "point_statistic", "MAE", "RMSE", "MASE", "WIS", "WIS_intervals",
-      "coverage80", "coverage95", "width80", "width95", "n_test", "fit_seconds", "skill_vs_naive")]
+      "coverage80", "coverage95", "width80", "width95", "n_test", "fit_seconds", "skill_vs_naive", extra)]
     names(x) <- c("Method", "Point statistic", "MAE", "RMSE", "MASE", "WIS", "WIS intervals",
-      "80% coverage", "95% coverage", "80% width", "95% width", "Holdout N", "Fit / request seconds", "Skill vs naive")
+      "80% coverage", "95% coverage", "80% width", "95% width", "Scored forecasts", "Fit / request seconds", "Skill vs naive",
+      if (length(extra)) c("Successful slices", "Planned slices", "Failed slices", "Matched naive forecasts", "Scored slices", "Complete"))
     DT::datatable(x, rownames = FALSE, options = list(dom = "t", scrollX = TRUE, ordering = TRUE, pageLength = 10)) |>
       DT::formatRound(c("MAE", "RMSE", "MASE", "WIS", "80% width", "95% width", "Fit / request seconds"), 3) |>
       DT::formatPercentage(c("80% coverage", "95% coverage", "Skill vs naive"), 1)
@@ -419,16 +474,67 @@ server <- function(input, output, session) {
     old <- is.null(run()$spec$point_statistic)
     paste(if (old) "Saved experiment: original mean forecasts and WIS using 80%+95% intervals." else
       "Point errors use medians for every model. WIS uses the shared 80% interval for every model; unavailable 95% intervals stay blank.",
+      if (!is.null(run()$slices)) paste("Scores pool observed origin/lead pairs, including overlaps. RMSE uses pooled squared errors.",
+        "Complete methods rank first; MAE among incomplete methods covers different slices. Skill uses matching naive origin/lead pairs.",
+        "Missing targets are excluded. Each MASE error uses its own slice's training scale; undefined scales are excluded."),
       "MASE uses a training-only seasonal scale. Skill = 1 − MAE / naive MAE. A short holdout gives uncertain rankings.")
+  })
+  output$rolling_views <- shiny::renderUI({
+    if (is.null(run()) || is.null(run()$slices)) return(NULL)
+    shiny::tagList(
+      chart_card("Accuracy by forecast horizon", "MAE at each lead time, pooled over observed targets across origins.",
+        plotly::plotlyOutput("horizon_plot", height = "300px")),
+      chart_card("Accuracy over forecast origins", "Each point summarizes a full Y-period forecast issued at that origin. Failed fits have no score.",
+        plotly::plotlyOutput("origin_plot", height = "300px")),
+      chart_card("Where do errors concentrate?", "Absolute error by origin and lead time. Gray cells indicate failed forecasts or missing observed targets.",
+        shiny::tagList(shiny::selectInput("heatmap_model", "Heatmap method", choices = stats::setNames(run()$spec$models, unname(model_labels[run()$spec$models]))),
+          plotly::plotlyOutput("heatmap_plot", height = "380px"))),
+      bslib::accordion(
+        bslib::accordion_panel("Slice scores and forecasts",
+          shiny::downloadButton("download_slice_scores", "Export slice scores"),
+          shiny::downloadButton("download_predictions", "Export all validation forecasts"), DT::DTOutput("slice_scores")),
+        bslib::accordion_panel("Scores by horizon", shiny::downloadButton("download_horizon_scores", "Export horizon scores"), DT::DTOutput("horizon_scores")),
+        bslib::accordion_panel("Slice failures", DT::DTOutput("slice_failures")), open = FALSE))
+  })
+  output$horizon_plot <- plotly::renderPlotly({
+    shiny::req(run()$slices)
+    plotly::ggplotly(validation_horizon_plot(run()), tooltip = c("x", "y", "colour")) |> plotly::config(displayModeBar = FALSE)
+  })
+  output$origin_plot <- plotly::renderPlotly({
+    shiny::req(run()$slices)
+    plotly::ggplotly(validation_origin_plot(run()), tooltip = c("x", "y", "colour")) |> plotly::config(displayModeBar = FALSE)
+  })
+  output$heatmap_plot <- plotly::renderPlotly({
+    shiny::req(run()$slices, input$heatmap_model)
+    plotly::ggplotly(validation_heatmap(run(), input$heatmap_model), tooltip = c("x", "y", "fill")) |> plotly::config(displayModeBar = FALSE)
+  })
+  validation_table <- function(x, index) {
+    x$model <- unname(model_labels[x$model])
+    columns <- c("model", index, "MAE", "RMSE", "MASE", "WIS", "n_test", "skill_vs_naive", "failed_slices")
+    x <- x[columns]
+    names(x) <- c("Method", if (index == "origin") "Forecast origin" else "Periods ahead", "MAE", "RMSE", "MASE", "WIS",
+      "Scored forecasts", "Skill vs naive", "Failed slices")
+    DT::datatable(x, rownames = FALSE, options = list(dom = "tip", pageLength = 8, scrollX = TRUE)) |>
+      DT::formatStyle("Failed slices", color = DT::styleInterval(0, c("#52627a", "#a63636"))) |>
+      DT::formatRound(c("MAE", "RMSE", "MASE", "WIS"), 3) |> DT::formatPercentage("Skill vs naive", 1)
+  }
+  output$slice_scores <- DT::renderDT({ shiny::req(run()$slices); validation_table(run()$slice_scores, "origin") })
+  output$horizon_scores <- DT::renderDT({ shiny::req(run()$slices); validation_table(run()$horizon_scores, "step") })
+  output$slice_failures <- DT::renderDT({
+    shiny::req(run()$slices)
+    x <- run()$slice_failures; x$model <- unname(model_labels[x$model])
+    DT::datatable(x, rownames = FALSE, colnames = c("Slice", "Forecast origin", "Method", "Error"), options = list(dom = "tip", scrollX = TRUE))
   })
   output$error_plot <- plotly::renderPlotly({
     shiny::req(run(), input$diagnostic_model)
-    plotly::ggplotly(residual_plot(run(), input$diagnostic_model), tooltip = c("x", "y")) |>
+    plotly::ggplotly(residual_plot(inspected_run(), input$diagnostic_model), tooltip = c("x", "y")) |>
       plotly::config(displayModeBar = FALSE)
   })
   output$fit_details <- shiny::renderUI({
     shiny::req(run(), input$diagnostic_model)
-    fit <- run()$fits[[input$diagnostic_model]]; shiny::req(fit)
+    view <- inspected_run()
+    fit <- view$fits[[input$diagnostic_model]]
+    if (is.null(fit)) return(shiny::div(class = "validation-note", paste("This method failed in the selected slice:", view$failures[[input$diagnostic_model]])))
     shiny::tagList(shiny::div(class = "detail-row", shiny::strong("Method"), unname(model_labels[[fit$id]])),
       shiny::div(class = "detail-row", shiny::strong("Training rows"), fit$n_train),
       shiny::div(class = "detail-row", shiny::strong("Fit / request seconds"), fmt(fit$fit_seconds, 3)),
@@ -440,9 +546,9 @@ server <- function(input, output, session) {
           shiny::div(class = "detail-row", shiny::strong("Service inference seconds"), fmt(response$inference_seconds, 3)),
           shiny::p(class = "muted", paste("Point: median. Native interval: 80%. Request", response$request_id)))
       },
-      if (!is.null(run()$spec$imputation)) shiny::div(class = "detail-row",
-        shiny::strong("Imputation"), run()$spec$imputation$log$method_label,
-        paste0(" (", run()$spec$imputation$log$n, " value(s))")),
+      if (!is.null(view$slice_imputation)) shiny::div(class = "detail-row",
+        shiny::strong("Training imputation"), view$slice_imputation$method_label,
+        paste0(" (", view$slice_imputation$n, " value(s))")),
       if (fit$id == "arima") shiny::tags$pre(paste(capture.output(print(fit$engine)), collapse = "\n")),
       if (length(fit$warnings)) shiny::tags$ul(lapply(fit$warnings, shiny::tags$li)) else shiny::p(class = "muted", "No fit warnings."))
   })
@@ -455,9 +561,12 @@ server <- function(input, output, session) {
         nrow(x$spec$history), "observations from", min(x$spec$history$date), "through",
         paste0(max(x$spec$history$date), "."),
         "History and model settings come from the saved evaluation. Choose the forecast horizon below.")),
+      shiny::p(class = "muted", paste("Validation evaluated leads 1–", x$spec$holdout,
+        ". Final horizons beyond that range have not been evaluated in this experiment.", sep = "")),
       if (!is.null(x$spec$imputation)) shiny::p(class = "muted",
-        paste("Missing values were imputed with", x$spec$imputation$log$method_label,
-          paste0("(", x$spec$imputation$log$n, " value(s))."))))
+        paste("Training imputation:", imputation_methods()[[x$spec$imputation$method]]$label,
+          if (!is.null(x$slices)) "· applied separately within each training slice and recomputed for the final full-history fit." else
+            "· recorded in the saved evaluation.")))
   })
   output$forecast_metrics <- shiny::renderUI({
     shiny::req(run(), final()); f <- final()
@@ -510,9 +619,15 @@ server <- function(input, output, session) {
       apply_snapshot(x$spec$snapshot)
       shiny::updateDateRangeInput(session, "history", start = x$spec$requested_start, end = x$spec$requested_end)
       shiny::updateNumericInput(session, "holdout", value = x$spec$holdout)
+      shiny::updateRadioButtons(session, "validation", selected = if (is.null(x$spec$validation)) "single" else x$spec$validation)
+      if (!is.null(x$slices)) {
+        shiny::updateNumericInput(session, "initial", value = x$spec$initial)
+        shiny::updateNumericInput(session, "slice_step", value = x$spec$step)
+      }
       shiny::updateCheckboxGroupInput(session, "methods", selected = intersect(x$spec$models, c("arima", "prophet", "laplace", "chronos")))
       shiny::updateCheckboxInput(session, "seasonal", value = x$spec$seasonal)
       imputation_applied(if (!is.null(x$spec$imputation)) x$spec$imputation$log else NULL)
+      imputation_window(as.character(c(x$spec$requested_start, x$spec$requested_end)))
       shiny::updateRadioButtons(session, "source", selected = if (x$spec$snapshot$metadata$id == "AIRPASSENGERS") "demo" else "fred")
       if (x$spec$snapshot$metadata$id != "AIRPASSENGERS") {
         meta <- x$spec$snapshot$metadata
@@ -528,6 +643,11 @@ server <- function(input, output, session) {
   })
   output$download_scores <- shiny::downloadHandler(filename = function() paste0(run()$id, "-scores.csv"),
     content = function(file) { shiny::req(run()); utils::write.csv(run()$scores, file, row.names = FALSE) })
+  for (name in c("slice_scores", "horizon_scores", "predictions")) local({
+    field <- name
+    output[[paste0("download_", field)]] <- shiny::downloadHandler(filename = function() paste0(run()$id, "-", field, ".csv"),
+      content = function(file) { shiny::req(run()$slices); utils::write.csv(run()[[field]], file, row.names = FALSE) })
+  })
   output$download_forecast <- shiny::downloadHandler(filename = function() paste0(run()$id, "-forecast.csv"),
     content = function(file) { shiny::req(final()); utils::write.csv(final()$predictions, file, row.names = FALSE) })
 }

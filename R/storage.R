@@ -33,11 +33,24 @@ save_experiment <- function(run, root = experiment_dir()) {
   # The RDS bundle is canonical; CSVs make the outputs easy to inspect elsewhere.
   utils::write.csv(run$predictions, file.path(stage, "holdout_predictions.csv"), row.names = FALSE)
   utils::write.csv(run$scores, file.path(stage, "scores.csv"), row.names = FALSE)
+  if (!is.null(run$slices)) {
+    for (name in c("slice_plan", "slice_scores", "horizon_scores", "slice_failures")) {
+      value <- if (name == "slice_plan") run$spec$slice_plan else run[[name]]
+      utils::write.csv(value, file.path(stage, paste0(name, ".csv")), row.names = FALSE)
+    }
+    logs <- lapply(names(run$slices), function(sid) {
+      log <- run$slices[[sid]]$imputation
+      if (is.null(log)) return(NULL)
+      data.frame(slice_id = sid, date = log$dates, value = log$values, method = log$method)
+    })
+    logs <- do.call(rbind, logs)
+    if (!is.null(logs)) utils::write.csv(logs, file.path(stage, "slice_imputation.csv"), row.names = FALSE)
+  }
   utils::write.csv(run$spec$snapshot$raw, file.path(stage, "snapshot.csv"), row.names = FALSE)
   imputation <- run$spec$imputation
   if (!is.null(imputation) && !is.null(imputation$log)) {
     utils::write.csv(data.frame(date = imputation$log$dates, value = imputation$log$values,
-      method = imputation$method), file.path(stage, "imputation.csv"), row.names = FALSE)
+      method = imputation$method), file.path(stage, if (is.null(run$slices)) "imputation.csv" else "imputation_preview.csv"), row.names = FALSE)
   }
   metadata <- list(schema_version = run$spec$schema_version, id = run$id, created_at = run$created_at,
     series = run$spec$snapshot$metadata, snapshot_hash = run$spec$snapshot$hash,
@@ -45,6 +58,15 @@ save_experiment <- function(run, root = experiment_dir()) {
     holdout_start = as.character(min(run$holdout$date)), holdout_end = as.character(max(run$holdout$date)),
     horizon = run$spec$horizon, models = names(run$fits), failures = run$failures,
     protocol = run$spec$protocol, seasonal = run$spec$seasonal, seed = run$spec$seed,
+    validation = list(mode = if (is.null(run$spec$validation)) "single" else run$spec$validation,
+      initial = run$spec$initial, step = run$spec$step, evaluation_horizon = run$spec$holdout,
+      slices = if (is.null(run$slices)) 1L else length(run$slices),
+      aggregation = if (!is.null(run$slices)) "Pooled observed origin/lead pairs; RMSE from pooled squared errors; skill on matched naive pairs; complete methods ranked first" else NULL,
+      imputation_scope = if (!is.null(run$slices)) "Recomputed separately on each training prefix; root log is a full-window preview only; holdout targets are not imputed" else NULL),
+    chronos_slices = if (!is.null(run$slices)) lapply(run$slices, function(s) {
+      if (is.null(s$fits$chronos)) return(NULL)
+      s$fits$chronos$engine$response[c("model_id", "model_revision", "service_version", "request_id", "input_sha256", "inference_seconds", "runtime")]
+    }) else NULL,
     point_statistic = if (is.null(run$spec$point_statistic)) "mean" else run$spec$point_statistic,
     score_intervals = if (is.null(run$spec$score_intervals)) c(80L, 95L) else run$spec$score_intervals,
     chronos = if (!is.null(run$fits$chronos)) {
@@ -66,6 +88,9 @@ save_final_forecast <- function(run_id, final, root = experiment_dir()) {
   file <- file.path(path, "forecasts", paste0(final$id, ".rds"))
   atomic_rds(final, file)
   utils::write.csv(final$predictions, sub("\\.rds$", ".csv", file), row.names = FALSE)
+  if (!is.null(final$imputation)) utils::write.csv(data.frame(date = final$imputation$dates,
+    value = final$imputation$values, method = final$imputation$method),
+    sub("\\.rds$", "-imputation.csv", file), row.names = FALSE)
   invisible(file)
 }
 
