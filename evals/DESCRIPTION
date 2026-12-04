@@ -1,0 +1,9 @@
+Package: fredchatevals
+Title: Lightweight Evaluation Dependencies for the FRED Chat
+Version: 0.1.0
+Description: Development-only dependencies for frozen-data commons evaluations.
+License: MIT
+Encoding: UTF-8
+Imports: commons (>= 0.2.0), ellmer (>= 0.5.2), shiny, shinychat (>= 0.5.0),
+    ggplot2, digest, httr2, jsonlite, filelock, S7, tibble, promises, later,
+    vitals (>= 0.4.1), testthat, callr

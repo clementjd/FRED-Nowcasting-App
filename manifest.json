@@ -3872,6 +3872,9 @@
     },
     "www/app.css": {
       "checksum": "e38d8afb803d5619d81d92fa2f53ae68"
+    },
+    "R/bootstrap-chat.R": {
+      "checksum": "ed24f2a0e3b195b1ee3ed104055d3f27"
     }
   },
   "users": null
