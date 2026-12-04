@@ -1,6 +1,7 @@
 # Validate exactly the file/package inventory Connect Cloud reads from the manifest.
 local({
   source('R/bootstrap.R')
+  source('scripts/deployment-versions.R', local=TRUE)
   metadata_only <- '--metadata-only' %in% commandArgs(trailingOnly=TRUE)
   manifest <- jsonlite::read_json('manifest.json')
   files <- names(manifest$files)
@@ -14,11 +15,15 @@ local({
   packages <- names(manifest$packages)
   retired <- c('prophet', 'rstan', 'rstantools', 'StanHeaders', 'RcppParallel', 'cmdstanr')
   stopifnot(all(required_packages %in% packages), !any(retired %in% packages))
+  if (!metadata_only) {
+    mismatches <- deployment_version_mismatches(manifest$packages)
+    if (length(mismatches)) stop('Installed package versions do not match the deployment manifest:\n',
+      paste(mismatches, collapse='\n'), call.=FALSE)
+  }
   supplied <- c('R', rownames(installed.packages(priority=c('base','recommended'))))
   for (p in packages) {
     record <- manifest$packages[[p]]
     stopifnot(identical(record$description$Package, p), record$Source %in% c('CRAN','Repository','github'))
-    if (!metadata_only) stopifnot(identical(as.character(utils::packageVersion(p)), record$description$Version))
     if (identical(record$Source,'CRAN')) stopifnot(identical(record$Repository,
       'https://cloud.r-project.org'))
     fields <- as.character(unlist(record$description[c('Depends','Imports','LinkingTo')], use.names=FALSE))
