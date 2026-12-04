@@ -21,6 +21,12 @@ jobs:
         run: |
           install.packages(c("renv", "jsonlite"), repos = "https://cloud.r-project.org")
           source("scripts/restore-manifest.R")
+      - name: Install test dependencies
+        shell: Rscript {0}
+        run: |
+          .libPaths(c(".library", .libPaths()))
+          install.packages("testthat", lib = ".library",
+            repos = Sys.getenv("RSPM", unset = "https://cloud.r-project.org"))
       - run: Rscript scripts/check-deployment.R
       - run: Rscript scripts/test.R
       - run: Rscript scripts/smoke.R
