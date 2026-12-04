@@ -1,6 +1,7 @@
 # Validate exactly the file/package inventory Connect Cloud reads from the manifest.
 local({
   source('R/bootstrap.R')
+  metadata_only <- '--metadata-only' %in% commandArgs(trailingOnly=TRUE)
   manifest <- jsonlite::read_json('manifest.json')
   files <- names(manifest$files)
   runtime <- c('app.R', 'DESCRIPTION', list.files('R', pattern='\\.R$', full.names=TRUE),
@@ -16,9 +17,8 @@ local({
   supplied <- c('R', rownames(installed.packages(priority=c('base','recommended'))))
   for (p in packages) {
     record <- manifest$packages[[p]]
-    stopifnot(identical(record$description$Package, p),
-      identical(as.character(utils::packageVersion(p)), record$description$Version),
-      record$Source %in% c('CRAN','Repository','github'))
+    stopifnot(identical(record$description$Package, p), record$Source %in% c('CRAN','Repository','github'))
+    if (!metadata_only) stopifnot(identical(as.character(utils::packageVersion(p)), record$description$Version))
     if (identical(record$Source,'CRAN')) stopifnot(identical(record$Repository,
       'https://cloud.r-project.org'))
     fields <- as.character(unlist(record$description[c('Depends','Imports','LinkingTo')], use.names=FALSE))
@@ -26,6 +26,10 @@ local({
     missing <- setdiff(deps[nzchar(deps)], c(packages, supplied))
     if (length(missing)) stop('Manifest missing dependencies of ', p, ': ', paste(missing, collapse=', '))
     if (identical(record$Source, 'github')) stopifnot(grepl('^[a-f0-9]{40}$', record$description$RemoteSha))
+  }
+  if (metadata_only) {
+    cat('Deployment file checksums and dependency closure passed. Installed versions and runtime were not checked.\n')
+    return(invisible(NULL))
   }
   # Load only bundled sources from a temporary app directory. No local project
   # source paths, .Renviron, model checkpoints, or saved experiments are copied.

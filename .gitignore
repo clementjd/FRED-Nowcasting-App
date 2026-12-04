@@ -3,6 +3,7 @@
 .RData
 .Rproj.user/
 .library/
+.chat-usage/
 storage/
 renv/library/
 renv/staging/

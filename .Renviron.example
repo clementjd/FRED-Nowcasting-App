@@ -1,5 +1,14 @@
 # Copy to .Renviron locally, add your key, then restart R.
 FRED_API_KEY=your_fred_api_key_here
+# Optional: enable Ask the series with a server-side OpenAI API key.
+OPENAI_API_KEY=your_openai_api_key_here
+NOWCAST_CHAT_MODEL=gpt-6.1-terra
+# Public demo: aggregate daily chat budget (USD, conservative accounting).
+NOWCAST_CHAT_DAILY_USD=2
+# Emergency chat kill switch; other app features remain available.
+NOWCAST_CHAT_ENABLED=true
+# Optional: absolute SHARED, durable directory for counters across app workers.
+# NOWCAST_CHAT_USAGE_DIR=/path/to/shared/chat-usage
 # Optional: enable the deployed Chronos-Bolt option. Use the web-function BASE URL.
 CHRONOS_SERVICE_URL=https://your-modal-web-function.modal.run
 MODAL_KEY=your_proxy_token_id

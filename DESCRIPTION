@@ -1,13 +1,15 @@
 Package: frednowcast
 Title: A Local FRED Forecasting Laboratory
-Version: 0.1.0
+Version: 0.2.0
 Description: A Shiny workbench for reproducible univariate FRED forecasting,
-    chronological holdout evaluation, and saved model experiments.
+    chronological holdout evaluation, saved model experiments, and natural
+    language series analysis through a commons agent and shinychat.
 Encoding: UTF-8
 Depends: R (>= 4.4.0)
-Imports: shiny, bslib, httr2, jsonlite, digest, dplyr, tibble,
+Imports: shiny, bslib (>= 0.12.0), httr2, jsonlite, digest, dplyr, tibble,
     tsibble, fable, fabletools, feasts, urca, distributional, prophet, skaters,
-    ggplot2, plotly, DT, future, future.apply, promises, htmltools, renv
+    ggplot2, plotly, DT, future, future.apply, promises, htmltools, renv,
+    commons (>= 0.2.0), shinychat (>= 0.5.0), ellmer (>= 0.5.2), filelock, S7
 Suggests: testthat, remotes
 Remotes: microprediction/skaters-r@af4c05b19feb6b89c85b1f3d5c0f07beb21d3cd2
 Config/testthat/edition: 3

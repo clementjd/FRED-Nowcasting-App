@@ -1,4 +1,5 @@
 source("R/bootstrap.R")
+options(shiny.sanitize.errors = TRUE)
 
 # A small, bounded pool. Each job sources the engine in its own R process.
 future::plan(future::multisession, workers = 2L)
@@ -32,7 +33,7 @@ fmt <- function(x, digits = 2L) ifelse(is.finite(x), formatC(x, format = "f", di
 
 catalog <- series_catalog()
 choices <- stats::setNames(catalog$id, paste(catalog$title, "·", catalog$id, "·", catalog$category))
-theme <- bslib::bs_theme(version = 5, primary = "#244e98", secondary = "#52627a",
+theme <- commons::commons_theme(primary = "#244e98", secondary = "#52627a",
   bg = "#f6f1e7", fg = "#17283f", base_font = "system-ui", border_radius = "0.7rem",
   "color-contrast-dark" = "#000000", "color-contrast-light" = "#ffffff")
 
@@ -143,6 +144,8 @@ ui <- bslib::page_navbar(
       shiny::downloadButton("download_forecast", "Export forecast", class = "btn-sm btn-outline-secondary"))),
       DT::DTOutput("forecast_values"))),
 
+  bslib::nav_panel("Ask the series", value = "analysis", analysis_chat_ui("analysis")),
+
   bslib::nav_panel("Saved experiments", value = "saved",
     shiny::div(class = "page-heading", eyebrow("YOUR LOCAL RESEARCH RECORD"), shiny::h1("Keep the result. Keep the reasoning."),
       shiny::p("Reload an experiment with its original data, scores, fitted models, and any final forecasts.")),
@@ -154,7 +157,7 @@ ui <- bslib::page_navbar(
     bslib::card(bslib::card_header("What is retained"),
       shiny::p("Each experiment keeps the raw snapshot, data hash, configuration, training and holdout rows, fitted model objects, forecasts, scores, warnings, and R session information. Final refits are separate artifacts."),
       shiny::p(class = "muted", "Saved files belong to this local workspace. External storage and access controls will be needed before a shared cloud deployment.")),
-    shiny::div(class = "section-note", "Chronos responses retain model revision and request provenance. The agent exploration tab is reserved for a later iteration.")),
+    shiny::div(class = "section-note", "Chronos responses retain model revision and request provenance. Open an experiment, then use Ask the series to discuss its results.")),
   footer = shiny::div(class = "app-footer", shiny::span("Nowcast / FRED lab"),
     shiny::span("Research evidence, before model confidence."))
 )
@@ -167,6 +170,7 @@ server <- function(input, output, session) {
   imputation_applied <- shiny::reactiveVal(NULL)
   imputation_window <- shiny::reactiveVal(NULL)
   root <- project_root; storage <- experiment_dir()
+  analysis_chat_server("analysis", snapshot, shiny::reactive(input$history), run)
 
   load_task <- shiny::ExtendedTask$new(function(payload) background_job("fetch", payload, root, storage)) |>
     bslib::bind_task_button("load_data")

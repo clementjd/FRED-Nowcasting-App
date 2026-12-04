@@ -90,3 +90,6 @@ pre { font-size: 12px; background: #f6f8fb; padding: 12px; margin-top: 15px; }
   .forecast-controls { flex-wrap: wrap; } .page-heading h1 { letter-spacing: -.7px; }
   .app-footer { padding: 18px; gap: 15px; }
 }
+/* The chat fills its own card while retaining the workbench's cream theme. */
+.analysis-chat-card { padding: 0; overflow: hidden; }
+.analysis-chat-card .shiny-chat-container { background: var(--bs-body-bg); }

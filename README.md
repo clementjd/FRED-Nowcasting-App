@@ -1,6 +1,6 @@
 # Nowcast / FRED lab
 
-A local R Shiny workbench for comparing univariate forecasts of curated FRED series. It includes tidyverts Auto-ARIMA, Prophet, Peter Cotton's Laplace (`skaters-r`), naive/seasonal-naive/drift benchmarks, and an optional Chronos-Bolt foundation model served by Modal. The agent tab is planned for a later iteration.
+A local R Shiny workbench for comparing univariate forecasts of curated FRED series. It includes tidyverts Auto-ARIMA, Prophet, Peter Cotton's Laplace (`skaters-r`), naive/seasonal-naive/drift benchmarks, an optional Chronos-Bolt foundation model served by Modal, and natural language analysis through shinychat and Posit's commons harness.
 
 ## Run locally
 
@@ -29,6 +29,48 @@ To enable **Chronos-Bolt · Modal**, add `CHRONOS_SERVICE_URL`, `MODAL_KEY`, and
 6. Reload results under **Saved experiments**. Every origin’s model objects (or exact Chronos responses), training inputs, raw holdout observations, imputation logs, forecasts, scores, failures, and the slice plan are retained. Reopening results does not refit or call Modal.
 
 Changing controls never overwrites an existing evaluation. Each new evaluation gets its own ID. Aggregate validation may make many Modal requests when Chronos is selected—one per successful slice request, plus any final refresh. Frozen pretrained weights may have seen periods in the evaluation range; this is not a training-cutoff-controlled foundation-model backtest. Refits are append-only artifacts, and the original holdout fits remain intact.
+
+## Ask the series
+
+Set `OPENAI_API_KEY` in the ignored `.Renviron` file and restart the app. On Connect Cloud, add it as a secret environment variable. `NOWCAST_CHAT_MODEL` selects `gpt-6.1-terra` (default) or `gpt-6-luna`; other models are rejected until their budget accounting is reviewed. Standard service tier is requested explicitly. Without a key, forecasting still works and the chat tab explains that it is unavailable.
+
+Load a series and select a historical window, open **Ask the series**, and click **Use current series & window**. This captures the original observations and any matching saved evaluation and latest final forecast. Each session gets its own commons agent and conversation. Changing the series, window, evaluation, or forecast displays a notice; click the button again to capture the new context and clear the old conversation. Saved evaluations attach only when the snapshot hash (including vintage) and historical dates match.
+
+Try questions such as:
+
+- What is the latest observed value, and how much data is missing?
+- What were the largest year-over-year increases and decreases?
+- Plot the series from 1955 through 1960. (For the offline demo.)
+- Which evaluated models beat the naive benchmark, and were all slices completed?
+- What does the latest saved final forecast say?
+
+`R/analysis.R` defines the commons semantic layer. Its tools compute descriptive statistics, exact-period changes, observation excerpts, and plots, or read existing model scores and forecasts. Missing values are never silently filled; zero denominators produce unavailable percentage changes. Scores retain each experiment's original median/mean and interval conventions. The agent uses commons' **trusted only** mode: it has no arbitrary R/SQL execution, file access, external fetching, model-fitting, or write tools. Analyses requiring another calculation are outside this first module's tool set. Model interpretation remains probabilistic and should be checked against displayed tool results.
+
+OpenAI receives the questions and the observations/results returned by the selected tools. Keys, model objects and R session environments are excluded from the context. Chat histories are not written to disk or added to saved experiments; they last only for the current Shiny session. commons trajectory logging and shinychat's shared filesystem history are disabled. No embedding service or context-index download is needed for these trusted measures.
+
+### Anonymous demo usage controls
+
+The controls run on the server before every model request, including tool-loop follow-ups. The browser cannot choose a more expensive model, lift token limits, or reset the shared budget. The defaults are:
+
+| Control | Default |
+| --- | --- |
+| Shared daily chat budget | $2 in conservative usage accounting, resetting at midnight America/Chicago |
+| Questions per session | 20, retained when starting a fresh conversation |
+| Questions per conversation | 10; start fresh to clear accumulated context |
+| Session rate | 4 questions in a rolling minute, at least 5 seconds apart |
+| Shared question rate | 40/hour and 100/day |
+| Shared model-request rate | 30/minute and 400/day |
+| Message length | 2,000 characters; text only |
+| Output tokens | 1,500 per model request, including reasoning |
+| Model/tool loop | At most 5 model requests and 8 tool calls per question |
+| Context size | 120,000 serialized bytes, including system prompt, schemas, history and tool results |
+| Request timeout/retries | 30 seconds per request; automatic retries disabled |
+
+After 60 seconds, a question cannot begin another model step; an already-running request remains subject to its own 30-second timeout. Limit messages explain when to wait, simplify a question, or start a new conversation. The tab shows the remaining session allowance. These controls apply to chat; forecasting and the optional Modal service have their existing controls.
+
+The locked `.chat-usage/usage.rds` ledger contains only aggregate counts, timestamps and conservative cost charges. It is shared by R workers using the same directory and survives their restarts while that filesystem persists. Each model request reserves its maximum estimated cost **before** being sent. Completed responses with known token usage return the unused reservation; errors, cancellations, missing usage, and crashes keep it charged. Corrupt or unavailable counters stop chat requests rather than resetting the allowance. Pricing is checked against the supported models' published standard rates on 2026-12-04; the accounting charges all input at the higher cache-write rate and counts UTF-8 bytes conservatively when reserving input. It is an app-side cutoff, not an OpenAI billing or account-wide spending guarantee.
+
+Set `NOWCAST_CHAT_DAILY_USD` to change the daily allowance; zero pauses chat. `NOWCAST_CHAT_ENABLED=false` is an emergency kill switch. `NOWCAST_CHAT_USAGE_DIR` can select an absolute **shared, durable** directory for the ledger. Anonymous session limits are friction, not identity: reopening the app can create another session, but it cannot reset a shared ledger. Independent replicas with separate filesystems each get their own allowance. Connect Cloud's ephemeral filesystem can reset the ledger on redeploy/recreation, so a ceiling across those events needs durable shared storage or separately enforced provider-side spend controls. Never commit or bundle the usage directory.
 
 ## What the results mean
 
@@ -66,7 +108,7 @@ storage/run-.../
 
 RDS model files require compatible package versions; the deployment versions are recorded in `manifest.json`. Restore only app-created trusted artifacts, not downloaded or user-uploaded RDS files. Saved experiments in this local app are workspace-wide, not user-isolated.
 
-The modeling code is independent of Shiny. `R/data.R` handles data snapshots and validation; `R/models.R` implements model adapters; `R/evaluation.R` computes runs and scores; `R/rolling.R` plans and evaluates expanding windows; `R/storage.R` saves/loads bundles. These functions and normalized outputs are the foundation for the later `commons` integration.
+The modeling code is independent of Shiny. `R/data.R` handles data snapshots and validation; `R/models.R` implements model adapters; `R/evaluation.R` computes runs and scores; `R/rolling.R` plans and evaluates expanding windows; `R/storage.R` saves/loads bundles. `R/analysis.R` exposes the selected data and matching results through commons; `R/chat-module.R` connects that agent to shinychat.
 
 `R/chronos.R` handles the authenticated Modal request and validates the response against the pinned model revision and expected context/horizon. The saved Chronos fit contains the exact JSON response and data hash, including the service request ID and runtime versions. Replaying or reopening a saved forecast makes no network call and needs no credentials. Generating a new final forecast makes a new request. Requests/headers/tokens are never stored in fit artifacts. Redirects are disabled, transport errors are sanitized, and POSTs are not automatically retried, to avoid duplicate inference charges. Request timing includes network/startup; the separate service inference timing is shown in fit details.
 
@@ -83,6 +125,9 @@ The project deliberately uses `.library/` directly rather than auto-activating r
 ```sh
 # After changing runtime files or installed dependencies, regenerate with rsconnect installed:
 Rscript scripts/write-manifest.R
+# Static checks when the local engine binary versions differ from deployment:
+Rscript scripts/check-deployment.R --metadata-only
+# Full check in a library restored to the manifest's versions:
 Rscript scripts/check-deployment.R
 Rscript scripts/test.R
 Rscript scripts/smoke.R
@@ -93,13 +138,17 @@ Rscript scripts/smoke-chronos.R
 
 Checks include known-answer pooled metrics, training-imputation leakage, missing holdout targets, partial-fit failures, per-origin restoration, and monthly/quarterly slice boundaries. They also exercise missing credentials, invalid windows, monthly/quarterly calendars, holdout leakage, model serialization and restoration, final refits, undefined metrics, the Chronos HTTP contract, redacted authentication, shared scoring, unavailable intervals, and offline response replay. `scripts/smoke.R` exercises the local R models without network access. Chronos unit tests use a known-answer HTTP fixture. The rolling smoke evaluates all local R models across multiple overlapping origins and restores their fits before a final forecast. Chronos rolling tests use mocked HTTP responses. The optional live smoke exercises all seven models and a full-history Chronos refresh. A live FRED request requires your key and is separate from offline verification.
 
+Chat tests run without live API requests. They check known-answer monthly/quarterly changes, missingness and zero denominators, bounds, saved-result matching, context isolation, actual commons measure calls, the absence of code-execution tools, and conversation resets. Usage-control tests exercise real ellmer async tool loops with mocked HTTP responses, blocked requests before HTTP, session limits across resets, tool-batch rejection, budget reservation/settlement, midnight rollover, corrupt counters and concurrent reservations from independent R processes. To run one live chat smoke conversation with the configured key and these limits, run `Rscript scripts/smoke-chat.R`; it may make multiple model calls and prints only the answer and tool names.
+
 ## Deployment boundary
 
 Connect Cloud uses `manifest.json` to determine the runtime files and package versions. This experimental manifest uses the earlier CRAN repository and RcppParallel 5.1.11-2. The old RcppParallel version caused an undefined TBB symbol when loaded with current Linux RStan binaries in CI, so a successful build must also be checked with a Prophet forecast. `scripts/check-deployment.R` verifies file checksums, installed package versions and dependency closure, then loads a temporary copy of only the bundled app files and runs a Prophet forecast in a background R process. GitHub CI runs this check and the model tests on Ubuntu 22.04 with R 4.5.1 to match Connect Cloud’s documented OS.
 
-This iteration is local-only. Before publishing, validate Linux dependency restoration (especially Prophet), resource limits, and the process pool; replace local storage with durable external storage and add access controls. Connect Cloud runtime files are not durable. No Python, foundation-model checkpoint, or agent credentials are required in the R application. The optional Chronos method calls the separately deployed Modal inference service.
+`scripts/write-manifest.R` refreshes the chat dependency closure together while preserving the existing deployment records for other engine packages, including the Stan stack. Changing engine pins requires the explicit `--refresh-engine` option and renewed Linux/Prophet validation. Chat adds commons, shinychat, ellmer and their dependencies, including DuckDB; a Connect Cloud build must verify their binary availability and memory use before publishing this branch. The existing GitHub TBB mismatch remains a separate restore issue.
 
-Next iterations: sliding training windows, historical ALFRED information sets, and `commons` exploration with golden/adversarial evaluations.
+Before publishing this branch, validate Linux dependency restoration (especially Prophet and DuckDB), resource limits, and the process pool; replace local storage with durable external storage and add access controls for shared use. Connect Cloud runtime files are not durable. No Python or foundation-model checkpoint is required in the R application. OpenAI credentials are required only for chat. The optional Chronos method calls the separately deployed Modal inference service.
+
+Next iterations: sliding training windows, historical ALFRED information sets, and broader commons tools with golden/adversarial evaluations.
 
 ## Standalone Chronos service
 
