@@ -1,8 +1,8 @@
 # Chat evaluation MVP
 
 This branch adds an evaluation harness, not a validated quality benchmark.
-The nine questions and grading rules below are **drafts for review**. No paid
-pilot has been run. A passing check means that the specified deterministic facts
+The nine questions and grading rules below are **drafts for review**. Pilot
+and human grading review are still required. A passing check means that the specified deterministic facts
 and tool-evidence checks passed. It does not establish that every sentence,
 causal interpretation, or extra claim in an answer is correct.
 

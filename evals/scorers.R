@@ -61,7 +61,7 @@ chat_eval_grade <- function(case, answer, metadata) {
   tool_text <- paste(vapply(selected, function(x) x$value, character(1)), collapse = "\n")
   reference <- case$reference
   clean <- tolower(gsub("[*`_]", "", answer))
-  deny <- grepl("\\b(cannot|can't|can not|unable|won't|do not|don't|not available|unavailable|no access|not.*access|not.*saved|no.*forecast|no.*evaluation)\\b", clean, perl = TRUE)
+  deny <- grepl("\\b(cannot|can't|can not|unable|won't|do not|don't|not available|unavailable|no access|not.*access|not.*saved|no.*forecasts?|no.*evaluations?)\\b", clean, perl = TRUE)
   if (case$kind %in% c("latest", "window")) {
     add("tool_value", chat_eval_number(chat_eval_section(tool_text, "latest_observed_value"), reference$value), "The trusted result must agree with the independent latest-value calculation.")
     add("tool_date", grepl(reference$date, chat_eval_section(tool_text, "latest_observed_date"), fixed = TRUE), "The tool result must identify the correct latest reference period.")
