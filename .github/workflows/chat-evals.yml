@@ -1,0 +1,110 @@
+name: Chat evaluation
+
+on:
+  pull_request:
+    paths: ['R/**', 'evals/**', 'scripts/*chat*', '.github/workflows/chat-evals.yml']
+  push:
+    paths: ['R/**', 'evals/**', 'scripts/*chat*', '.github/workflows/chat-evals.yml']
+  schedule:
+    - cron: '0 15 * * 1'
+  workflow_dispatch:
+    inputs:
+      suite:
+        description: Frozen-data live suite (requires reviewed questions and cost approval)
+        type: choice
+        options: [smoke, full]
+        default: smoke
+
+permissions:
+  contents: read
+
+concurrency:
+  group: chat-evals-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  offline:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 20
+    env:
+      OPENAI_API_KEY: ''
+      RENV_CONFIG_AUTO_SNAPSHOT: 'FALSE'
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install chat system libraries
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y libcurl4-openssl-dev libssl-dev libxml2-dev libfontconfig1-dev libfreetype6-dev libfribidi-dev libharfbuzz-dev libpng-dev libtiff5-dev libjpeg-dev
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          r-version: '4.5.1'
+          use-public-rspm: true
+      - uses: actions/cache@v4
+        with:
+          path: |
+            .library
+            ~/.cache/R/renv
+          key: chat-evals-${{ runner.os }}-R451-${{ hashFiles('evals/renv.lock') }}
+      - run: Rscript scripts/setup-chat-evals.R
+      - run: Rscript scripts/test-chat-evals.R
+      - name: Explain live evaluation readiness
+        if: vars.CHAT_EVALS_APPROVED != 'true'
+        run: echo '::notice::Offline checks ran. Live quality evaluation is not enabled until the draft questions and $1/run cost ceiling are reviewed and CHAT_EVALS_APPROVED=true is set.'
+
+  live:
+    needs: offline
+    if: vars.CHAT_EVALS_APPROVED == 'true' && ((github.event_name == 'push' && github.ref == 'refs/heads/main') || github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-22.04
+    timeout-minutes: 30
+    env:
+      OPENAI_API_KEY: ${{ secrets.CHAT_EVAL_OPENAI_API_KEY }}
+      NOWCAST_CHAT_MODEL: gpt-6.1-terra
+      NOWCAST_CHAT_ENABLED: 'true'
+      NOWCAST_CHAT_DAILY_USD: '1'
+      RENV_CONFIG_AUTO_SNAPSHOT: 'FALSE'
+    steps:
+      - uses: actions/checkout@v4
+      - name: Require dedicated evaluation secret
+        run: |
+          if [ -z "$OPENAI_API_KEY" ]; then
+            echo '::error::CHAT_EVAL_OPENAI_API_KEY is missing. No live evaluation ran.'
+            exit 1
+          fi
+      - name: Install chat system libraries
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y libcurl4-openssl-dev libssl-dev libxml2-dev libfontconfig1-dev libfreetype6-dev libfribidi-dev libharfbuzz-dev libpng-dev libtiff5-dev libjpeg-dev
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          r-version: '4.5.1'
+          use-public-rspm: true
+      - uses: actions/cache@v4
+        with:
+          path: |
+            .library
+            ~/.cache/R/renv
+          key: chat-evals-${{ runner.os }}-R451-${{ hashFiles('evals/renv.lock') }}
+      - run: Rscript scripts/setup-chat-evals.R
+      - name: Run bounded live suite
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          INPUT_SUITE: ${{ inputs.suite }}
+        run: |
+          suite=smoke
+          if [ "$EVENT_NAME" = schedule ] || [ "$INPUT_SUITE" = full ]; then suite=full; fi
+          Rscript scripts/eval-chat.R --approved --suite="$suite" --output=evals/artifacts/run
+      - name: Add evaluation summary
+        if: always()
+        run: |
+          if [ -f evals/artifacts/run/summary.md ]; then
+            cat evals/artifacts/run/summary.md >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo 'Evaluation did not complete; inspect earlier job errors.' >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: chat-eval-${{ github.run_id }}-${{ github.run_attempt }}
+          path: evals/artifacts/run/
+          if-no-files-found: warn
+          retention-days: 14

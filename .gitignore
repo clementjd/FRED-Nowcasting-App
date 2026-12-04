@@ -4,6 +4,7 @@
 .Rproj.user/
 .library/
 .chat-usage/
+evals/artifacts/
 storage/
 renv/library/
 renv/staging/
