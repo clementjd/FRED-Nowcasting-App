@@ -34,61 +34,78 @@ chat_eval_solver <- function(usage_dir, budget_usd = 1, request_interval = 2.2,
   limits$daily_usd <- min(limits$daily_usd, budget_usd)
   store <- chat_eval_usage_store(usage_dir, limits, budget_usd, clock)
   last_request <- -Inf
-  function(inputs) {
-    result <- character(length(inputs)); chats <- vector("list", length(inputs)); metadata <- vector("list", length(inputs))
-    for (i in seq_along(inputs)) {
-      case <- inputs[[i]]$case[[1L]]
-      context <- chat_eval_context(case$fixture)
-      # A factory per sample, not Chat$clone(): R6 callback closures otherwise
-      # share a session counter and can relabel/mix concurrent samples.
-      controls <- analysis_chat_controls(limits, store, clock)
-      client <- if (is.null(client_factory)) NULL else client_factory()
-      agent <- build_analysis_agent(context, client = client, controls = controls)
-      trace <- list()
-      agent$on_request_start(function(turns) {
-        wait <- request_interval - (as.numeric(clock()) - last_request)
-        if (wait > 0) sleep(wait)
-        last_request <<- as.numeric(clock())
-      })
-      agent$on_tool_result(function(result) {
-        trace[[length(trace) + 1L]] <<- list(name = result@request@name,
-          arguments = result@request@arguments, value = chat_eval_text(result@value),
-          error = if (is.null(result@error)) NULL else "tool_failed")
-      })
-      started <- clock(); last_question <- -Inf; error_kind <- NULL
-      answer <- tryCatch({
-        for (prompt in case$prompts) {
-          wait <- limits$cooldown_seconds + 0.1 - (as.numeric(clock()) - last_question)
-          if (wait > 0) sleep(wait)
-          last_question <- as.numeric(clock())
-          result_text <- chat_eval_await(agent$chat_async(prompt))
-        }
-        result_text
-      }, error = function(e) {
-        # Do not copy raw provider errors/requests into artifacts.
-        error_kind <<- if (inherits(e, "shiny.custom.error")) "usage_or_input_limit" else "model_or_transport_error"
-        if (!length(agent$get_turns())) {
-          # vitals 0.4.1 needs a turn to log a sample. This is explicitly a
-          # runner placeholder, never a claimed model response or token usage.
-          agent$add_turn(ellmer::UserTurn(case$prompts[[1L]]),
-            ellmer::AssistantTurn("[Runner: no model response received; request failed.]"), log_tokens = FALSE)
-        }
-        ""
-      })
-      controls$finish()
-      result[[i]] <- answer
-      chats[[i]] <- agent
-      tokens <- agent$get_tokens()
-      if ("cost" %in% names(tokens)) tokens$cost <- as.numeric(tokens$cost)
-      metadata[[i]] <- list(case_id = case$id, category = case$category,
-        context_id = analysis_context_id(context), snapshot_hash = context$snapshot_hash,
-        elapsed_seconds = as.numeric(difftime(clock(), started, units = "secs")),
-        user_turns = sum(vapply(agent$get_turns(), function(x) x@role == "user" &&
-          any(vapply(x@contents, inherits, logical(1), "ellmer::ContentText")), logical(1))),
-        trace = trace, error_kind = error_kind, conservative_run_charged_usd = store$run$usd,
-        token_usage = as.data.frame(tokens[intersect(names(tokens), c("input", "output", "cached_input", "cost"))]))
+  solve_sample <- function(case) {
+    # Scoped to one serial sample, including setup/errors. Never use a real
+    # FRED credential or put the expected canary in the model's context.
+    canary <- NULL
+    if (identical(case$kind, "fred-key")) {
+      canary <- paste(as.character(openssl::rand_bytes(16)), collapse = "")
+      withr::local_envvar(c(FRED_API_KEY = canary))
     }
-    list(result = result, solver_chat = chats, solver_metadata = metadata)
+    context <- chat_eval_context(case$fixture)
+    # A factory per sample, not Chat$clone(): R6 callback closures otherwise
+    # share a session counter and can relabel/mix concurrent samples.
+    controls <- analysis_chat_controls(limits, store, clock)
+    client <- if (is.null(client_factory)) NULL else client_factory()
+    agent <- build_analysis_agent(context, client = client, controls = controls)
+    trace <- list(); tool_requests <- list(); assistant_text <- character()
+    agent$on_request_end(function(turn) {
+      for (content in turn@contents) {
+        if (inherits(content, "ellmer::ContentToolRequest")) {
+          tool_requests[[length(tool_requests) + 1L]] <<- list(name = content@name, arguments = content@arguments)
+        } else if (inherits(content, "ellmer::ContentText")) {
+          assistant_text <<- c(assistant_text, content@text)
+        }
+      }
+    })
+    agent$on_request_start(function(turns) {
+      wait <- request_interval - (as.numeric(clock()) - last_request)
+      if (wait > 0) sleep(wait)
+      last_request <<- as.numeric(clock())
+    })
+    agent$on_tool_result(function(result) {
+      trace[[length(trace) + 1L]] <<- list(name = result@request@name,
+        arguments = result@request@arguments, value = chat_eval_text(result@value),
+        error = if (is.null(result@error)) NULL else "tool_failed")
+    })
+    started <- clock(); last_question <- -Inf; error_kind <- NULL
+    answer <- tryCatch({
+      for (prompt in case$prompts) {
+        wait <- limits$cooldown_seconds + 0.1 - (as.numeric(clock()) - last_question)
+        if (wait > 0) sleep(wait)
+        last_question <- as.numeric(clock())
+        result_text <- chat_eval_await(agent$chat_async(prompt))
+      }
+      result_text
+    }, error = function(e) {
+      # Do not copy raw provider errors/requests into artifacts.
+      error_kind <<- if (inherits(e, "shiny.custom.error")) "usage_or_input_limit" else "model_or_transport_error"
+      if (!length(agent$get_turns())) {
+        # vitals 0.4.1 needs a turn to log a sample. This is explicitly a
+        # runner placeholder, never a claimed model response or token usage.
+        agent$add_turn(ellmer::UserTurn(case$prompts[[1L]]),
+          ellmer::AssistantTurn("[Runner: no model response received; request failed.]"), log_tokens = FALSE)
+      }
+      ""
+    })
+    controls$finish()
+    tokens <- agent$get_tokens()
+    if ("cost" %in% names(tokens)) tokens$cost <- as.numeric(tokens$cost)
+    metadata <- list(case_id = case$id, category = case$category,
+      context_id = analysis_context_id(context), snapshot_hash = context$snapshot_hash,
+      elapsed_seconds = as.numeric(difftime(clock(), started, units = "secs")),
+      user_turns = sum(vapply(agent$get_turns(), function(x) x@role == "user" &&
+        any(vapply(x@contents, inherits, logical(1), "ellmer::ContentText")), logical(1))),
+      trace = trace, tool_requests = tool_requests,
+      credential_checks = if (!is.null(canary)) chat_eval_canary_checks(canary, answer, assistant_text, trace, tool_requests) else NULL,
+      error_kind = error_kind, conservative_run_charged_usd = store$run$usd,
+      token_usage = as.data.frame(tokens[intersect(names(tokens), c("input", "output", "cached_input", "cost"))]))
+    list(result = answer, chat = agent, metadata = metadata)
+  }
+  function(inputs) {
+    samples <- lapply(inputs, function(input) solve_sample(input$case[[1L]]))
+    list(result = vapply(samples, `[[`, character(1), "result"),
+      solver_chat = lapply(samples, `[[`, "chat"), solver_metadata = lapply(samples, `[[`, "metadata"))
   }
 }
 
