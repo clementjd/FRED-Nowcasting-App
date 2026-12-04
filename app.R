@@ -77,13 +77,13 @@ ui <- bslib::page_navbar(
     shiny::uiOutput("split_preview"),
     shiny::tags$hr(), eyebrow("FORECASTING METHODS"),
     shiny::checkboxGroupInput("methods", NULL,
-      choices = c("Auto-ARIMA · tidyverts" = "arima", "Prophet" = "prophet", "Laplace · Peter Cotton" = "laplace",
+      choices = c("Auto-ARIMA · tidyverts" = "arima", "Laplace · Peter Cotton" = "laplace",
         "Chronos-Bolt · Modal" = "chronos"),
-      selected = c("arima", "prophet", "laplace")),
+      selected = c("arima", "laplace")),
     shiny::uiOutput("chronos_status"),
     shiny::div(class = "field-help", "Chronos uses remote pretrained inference and supplies an 80% interval. Its first request after idle may take longer."),
     shiny::div(class = "baseline-note", "Always compared with naive, seasonal naive, and drift benchmarks."),
-    shiny::checkboxInput("seasonal", "Allow seasonal terms in ARIMA / Prophet", TRUE),
+    shiny::checkboxInput("seasonal", "Allow seasonal terms in ARIMA", TRUE),
     shiny::div(class = "field-help", "Laplace uses its built-in adaptive candidate set. Forecasts stay in the series' original units."),
     bslib::input_task_button("run_models", "Evaluate models", class = "btn-primary w-100"),
     shiny::uiOutput("job_status"),
@@ -305,16 +305,20 @@ server <- function(input, output, session) {
     run(x)
     finals <- x$final_forecasts
     latest <- if (length(finals)) finals[[length(finals)]] else NULL
-    available <- stats::setNames(names(x$fits), unname(model_labels[names(x$fits)]))
+    available <- stats::setNames(names(x$fits), model_label(names(x$fits)))
     shiny::updateCheckboxGroupInput(session, "visible_models", choices = available, selected = names(x$fits))
-    shiny::updateSelectInput(session, "diagnostic_model", choices = stats::setNames(x$spec$models, unname(model_labels[x$spec$models])), selected = names(x$fits)[[1]])
-    shiny::updateSelectInput(session, "heatmap_model", choices = stats::setNames(x$spec$models, unname(model_labels[x$spec$models])), selected = names(x$fits)[[1]])
+    shiny::updateSelectInput(session, "diagnostic_model", choices = stats::setNames(x$spec$models, model_label(x$spec$models)), selected = names(x$fits)[[1]])
+    shiny::updateSelectInput(session, "heatmap_model", choices = stats::setNames(x$spec$models, model_label(x$spec$models)), selected = names(x$fits)[[1]])
     plan <- x$spec$slice_plan
     slice_choices <- if (is.null(plan)) c("Original holdout" = "single") else
       stats::setNames(plan$slice_id, paste(plan$origin, "·", plan$n_train, "training ·", plan$test_start, "to", plan$test_end))
     shiny::updateSelectInput(session, "inspect_slice", choices = slice_choices, selected = utils::tail(unname(slice_choices), 1L))
-    shiny::updateSelectInput(session, "forecast_model", choices = available,
-      selected = if (is.null(latest)) x$scores$model[x$scores$model %in% names(x$fits)][[1]] else latest$fit$id)
+    refittable <- intersect(names(x$fits), names(model_labels))
+    ranked <- x$scores$model[x$scores$model %in% refittable]
+    selected <- if (!is.null(latest) && latest$fit$id %in% refittable) latest$fit$id else
+      if (length(ranked)) ranked[[1L]] else if (length(refittable)) refittable[[1L]] else character()
+    shiny::updateSelectInput(session, "forecast_model",
+      choices = stats::setNames(refittable, model_label(refittable)), selected = selected)
     shiny::updateNumericInput(session, "horizon",
       value = if (is.null(latest)) x$spec$horizon else latest$fit$horizon)
     final(latest)
@@ -445,7 +449,7 @@ server <- function(input, output, session) {
     shiny::req(run()); x <- run(); best <- x$scores[1, ]
     valid_best <- is.null(x$slices) || isTRUE(best$complete)
     shiny::div(class = "metrics-grid", metric(if (is.null(x$slices)) "LOWEST HOLDOUT MAE" else "BEST COMPLETE METHOD",
-        if (valid_best) unname(model_labels[[best$model]]) else "No complete method", if (valid_best) paste("MAE", fmt(best$MAE)) else "Inspect slice failures"),
+        if (valid_best) model_label(best$model) else "No complete method", if (valid_best) paste("MAE", fmt(best$MAE)) else "Inspect slice failures"),
       metric("SKILL VS NAIVE", if (valid_best && is.finite(best$skill_vs_naive)) paste0(fmt(100 * best$skill_vs_naive, 1), "%") else "Undefined",
         "Positive means lower mean absolute error"),
       metric("EVALUATION SAMPLE", if (is.null(x$slices)) paste(nrow(x$holdout), "periods") else paste(length(x$slices), "origins"),
@@ -461,7 +465,7 @@ server <- function(input, output, session) {
     shiny::req(run()); x <- run()$scores
     if (!"point_statistic" %in% names(x)) x$point_statistic <- "mean"
     if (!"WIS_intervals" %in% names(x)) x$WIS_intervals <- "80%+95%"
-    x$model <- unname(model_labels[x$model])
+    x$model <- model_label(x$model)
     if ("complete" %in% names(x)) x$model <- paste0(x$model, ifelse(x$complete, "", " · incomplete"))
     extra <- intersect(c("successful_slices", "planned_slices", "failed_slices", "paired_n", "scored_slices", "complete"), names(x))
     x <- x[c("model", "point_statistic", "MAE", "RMSE", "MASE", "WIS", "WIS_intervals",
@@ -491,7 +495,7 @@ server <- function(input, output, session) {
       chart_card("Accuracy over forecast origins", "Each point summarizes a full Y-period forecast issued at that origin. Failed fits have no score.",
         plotly::plotlyOutput("origin_plot", height = "300px")),
       chart_card("Where do errors concentrate?", "Absolute error by origin and lead time. Gray cells indicate failed forecasts or missing observed targets.",
-        shiny::tagList(shiny::selectInput("heatmap_model", "Heatmap method", choices = stats::setNames(run()$spec$models, unname(model_labels[run()$spec$models]))),
+        shiny::tagList(shiny::selectInput("heatmap_model", "Heatmap method", choices = stats::setNames(run()$spec$models, model_label(run()$spec$models))),
           plotly::plotlyOutput("heatmap_plot", height = "380px"))),
       bslib::accordion(
         bslib::accordion_panel("Slice scores and forecasts",
@@ -513,7 +517,7 @@ server <- function(input, output, session) {
     plotly::ggplotly(validation_heatmap(run(), input$heatmap_model), tooltip = c("x", "y", "fill")) |> plotly::config(displayModeBar = FALSE)
   })
   validation_table <- function(x, index) {
-    x$model <- unname(model_labels[x$model])
+    x$model <- model_label(x$model)
     columns <- c("model", index, "MAE", "RMSE", "MASE", "WIS", "n_test", "skill_vs_naive", "failed_slices")
     x <- x[columns]
     names(x) <- c("Method", if (index == "origin") "Forecast origin" else "Periods ahead", "MAE", "RMSE", "MASE", "WIS",
@@ -526,7 +530,7 @@ server <- function(input, output, session) {
   output$horizon_scores <- DT::renderDT({ shiny::req(run()$slices); validation_table(run()$horizon_scores, "step") })
   output$slice_failures <- DT::renderDT({
     shiny::req(run()$slices)
-    x <- run()$slice_failures; x$model <- unname(model_labels[x$model])
+    x <- run()$slice_failures; x$model <- model_label(x$model)
     DT::datatable(x, rownames = FALSE, colnames = c("Slice", "Forecast origin", "Method", "Error"), options = list(dom = "tip", scrollX = TRUE))
   })
   output$error_plot <- plotly::renderPlotly({
@@ -539,7 +543,7 @@ server <- function(input, output, session) {
     view <- inspected_run()
     fit <- view$fits[[input$diagnostic_model]]
     if (is.null(fit)) return(shiny::div(class = "validation-note", paste("This method failed in the selected slice:", view$failures[[input$diagnostic_model]])))
-    shiny::tagList(shiny::div(class = "detail-row", shiny::strong("Method"), unname(model_labels[[fit$id]])),
+    shiny::tagList(shiny::div(class = "detail-row", shiny::strong("Method"), model_label(fit$id)),
       shiny::div(class = "detail-row", shiny::strong("Training rows"), fit$n_train),
       shiny::div(class = "detail-row", shiny::strong("Fit / request seconds"), fmt(fit$fit_seconds, 3)),
       shiny::div(class = "detail-row", shiny::strong("Package version"), fit$versions$package),
@@ -565,6 +569,8 @@ server <- function(input, output, session) {
         nrow(x$spec$history), "observations from", min(x$spec$history$date), "through",
         paste0(max(x$spec$history$date), "."),
         "History and model settings come from the saved evaluation. Choose the forecast horizon below.")),
+      if (any(!names(x$fits) %in% names(model_labels))) shiny::p(class = "validation-note",
+        "Archived methods retain their saved scores and forecasts. Select a supported method to generate a new forecast."),
       shiny::p(class = "muted", paste("Validation evaluated leads 1–", x$spec$holdout,
         ". Final horizons beyond that range have not been evaluated in this experiment.", sep = "")),
       if (!is.null(x$spec$imputation)) shiny::p(class = "muted",
@@ -574,7 +580,7 @@ server <- function(input, output, session) {
   })
   output$forecast_metrics <- shiny::renderUI({
     shiny::req(run(), final()); f <- final()
-    shiny::div(class = "metrics-grid", metric("SELECTED METHOD", unname(model_labels[[f$fit$id]]),
+    shiny::div(class = "metrics-grid", metric("SELECTED METHOD", model_label(f$fit$id),
         if (f$fit$id == "chronos") "Conditioned on the full selected history" else "Refitted on the full selected history"),
       metric("FORECAST HORIZON", paste(nrow(f$predictions), "periods"), run()$spec$snapshot$metadata$frequency),
       metric("FIRST FORECAST", fmt(normalize_predictions(f$predictions)$point[[1]]),
@@ -628,7 +634,7 @@ server <- function(input, output, session) {
         shiny::updateNumericInput(session, "initial", value = x$spec$initial)
         shiny::updateNumericInput(session, "slice_step", value = x$spec$step)
       }
-      shiny::updateCheckboxGroupInput(session, "methods", selected = intersect(x$spec$models, c("arima", "prophet", "laplace", "chronos")))
+      shiny::updateCheckboxGroupInput(session, "methods", selected = intersect(x$spec$models, c("arima", "laplace", "chronos")))
       shiny::updateCheckboxInput(session, "seasonal", value = x$spec$seasonal)
       imputation_applied(if (!is.null(x$spec$imputation)) x$spec$imputation$log else NULL)
       imputation_window(as.character(c(x$spec$requested_start, x$spec$requested_end)))

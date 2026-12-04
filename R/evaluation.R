@@ -1,5 +1,5 @@
 new_run_spec <- function(snapshot, start, end, holdout = 12L, horizon = 12L,
-    models = c("arima", "prophet", "laplace"), seasonal = TRUE, seed = 2026L,
+    models = c("arima", "laplace"), seasonal = TRUE, seed = 2026L,
     imputation = NULL, validation = "single", initial = NULL, step = 1L) {
   integer_input <- function(x, name, upper) {
     if (length(x) != 1L || !is.numeric(x) || is.na(x) || !is.finite(x) ||
@@ -114,6 +114,7 @@ evaluate_experiment <- function(spec, storage_dir = experiment_dir()) {
 }
 
 refit_experiment <- function(run, model_id, storage_dir = experiment_dir(), horizon = run$spec$horizon) {
+  validate_model_id(model_id)
   if (!model_id %in% names(run$fits)) stop("Select a successfully evaluated model.", call. = FALSE)
   if (length(horizon) != 1L || !is.numeric(horizon) || is.na(horizon) ||
       !is.finite(horizon) || horizon != floor(horizon) || horizon < 1L || horizon > 60L) {

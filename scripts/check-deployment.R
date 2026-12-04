@@ -12,8 +12,8 @@ local({
   for (f in files) if (!identical(unname(tools::md5sum(f)), manifest$files[[f]]$checksum))
     stop('Stale deployment checksum: ', f)
   packages <- names(manifest$packages)
-  required <- c(required_packages, 'rstan', 'rstantools', 'StanHeaders', 'RcppParallel')
-  stopifnot(all(required %in% packages), !'cmdstanr' %in% packages)
+  retired <- c('prophet', 'rstan', 'rstantools', 'StanHeaders', 'RcppParallel', 'cmdstanr')
+  stopifnot(all(required_packages %in% packages), !any(retired %in% packages))
   supplied <- c('R', rownames(installed.packages(priority=c('base','recommended'))))
   for (p in packages) {
     record <- manifest$packages[[p]]
@@ -48,11 +48,14 @@ local({
   job <- future::future({
     setwd(bundle); source('R/bootstrap.R')
     x <- demo_snapshot()
-    fit <- fit_model('prophet', utils::head(x$data,48L), 'Monthly', 3L, seasonal=FALSE)
-    stopifnot(identical(fit$engine$backend,'rstan'), all(is.finite(predict_model(fit)$point)))
-    list(backend=fit$engine$backend, rstan=as.character(utils::packageVersion('rstan')))
+    methods <- c('naive', 'snaive', 'drift', 'arima', 'laplace')
+    for (id in methods) {
+      fit <- fit_model(id, utils::head(x$data,48L), 'Monthly', 3L, seasonal=FALSE)
+      stopifnot(all(is.finite(predict_model(fit)$point)))
+    }
+    methods
   }, globals=list(bundle=bundle), seed=TRUE)
   result <- future::value(job)
-  cat('Deployment manifest, dependency closure, bundled Shiny startup, and background Prophet forecast passed.\n')
-  cat('Prophet backend:', result$backend, '| rstan:', result$rstan, '\n')
+  cat('Deployment manifest, dependency closure, bundled Shiny startup, and background local forecasts passed.\n')
+  cat('Methods:', paste(result, collapse=', '), '\n')
 })

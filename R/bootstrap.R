@@ -2,7 +2,7 @@
 local_library <- file.path(getwd(), ".library")
 if (dir.exists(local_library)) .libPaths(c(local_library, .libPaths()))
 required_packages <- c("shiny", "bslib", "httr2", "jsonlite", "digest", "dplyr",
-  "tibble", "tsibble", "fable", "fabletools", "feasts", "urca", "distributional", "prophet",
+  "tibble", "tsibble", "fable", "fabletools", "feasts", "urca", "distributional",
   "skaters", "ggplot2", "plotly", "DT", "future", "promises", "htmltools", "commons", "shinychat", "ellmer", "filelock", "S7")
 minimum_packages <- c(bslib = "0.12.0", commons = "0.2.0", shinychat = "0.5.0", ellmer = "0.5.2")
 missing_packages <- required_packages[!vapply(required_packages, function(p) {

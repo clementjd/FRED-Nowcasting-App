@@ -3,7 +3,7 @@ dir.create(".library", showWarnings = FALSE)
 .libPaths(c(normalizePath(".library"), .libPaths()))
 options(repos = c(CRAN = "https://cloud.r-project.org"))
 packages <- c("shiny", "bslib", "httr2", "jsonlite", "digest", "dplyr", "tibble",
-  "tsibble", "fable", "fabletools", "feasts", "urca", "distributional", "prophet", "ggplot2", "plotly",
+  "tsibble", "fable", "fabletools", "feasts", "urca", "distributional", "ggplot2", "plotly",
   "DT", "future", "promises", "htmltools", "renv", "remotes", "testthat", "commons", "shinychat", "ellmer", "filelock", "S7")
 minimum <- c(bslib = "0.12.0", commons = "0.2.0", shinychat = "0.5.0", ellmer = "0.5.2")
 missing <- packages[!vapply(packages, function(p) {

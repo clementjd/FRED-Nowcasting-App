@@ -5,7 +5,7 @@ source("R/bootstrap.R")
 chronos_configuration()
 snapshot <- demo_snapshot()
 spec <- new_run_spec(snapshot, min(snapshot$data$date), max(snapshot$data$date),
-  models = c("arima", "prophet", "laplace", "chronos"))
+  models = c("arima", "laplace", "chronos"))
 root <- tempfile("chronos-integration-"); on.exit(unlink(root, recursive = TRUE))
 run <- evaluate_experiment(spec, root)
 if (length(run$failures)) stop(paste(names(run$failures), run$failures, collapse = "; "))

@@ -5,6 +5,7 @@ as_model_tsibble <- function(data, frequency) {
 }
 
 fit_model <- function(model_id, data, frequency, horizon, seasonal = TRUE, seed = 2026L) {
+  validate_model_id(model_id)
   set.seed(seed)
   t0 <- proc.time()[["elapsed"]]
   warnings <- character()
@@ -22,15 +23,6 @@ fit_model <- function(model_id, data, frequency, horizon, seasonal = TRUE, seed 
         state <- out$state
       }
       list(state = state, distributions = out$dists)
-    } else if (model_id == "prophet") {
-      # Monthly / quarterly data have no estimable daily or weekly seasonality.
-      # Low Fourier order avoids overparameterizing quarter-of-year effects.
-      m <- prophet::prophet(df = NULL, backend = "rstan", yearly.seasonality = FALSE,
-        weekly.seasonality = FALSE, daily.seasonality = FALSE,
-        uncertainty.samples = 1000L, mcmc.samples = 0L)
-      if (seasonal) m <- prophet::add_seasonality(m, name = "annual", period = 365.25,
-        fourier.order = if (frequency == "Monthly") 5L else 2L)
-      prophet::fit.prophet(m, data.frame(ds = data$date, y = data$value), seed = seed)
     } else {
       x <- as_model_tsibble(data, frequency)
       spec <- switch(model_id,
@@ -57,12 +49,12 @@ fit_model <- function(model_id, data, frequency, horizon, seasonal = TRUE, seed 
     versions = list(R = as.character(getRversion()), package = switch(model_id,
       chronos = result$response$service_version,
       laplace = as.character(utils::packageVersion("skaters")),
-      prophet = as.character(utils::packageVersion("prophet")),
       as.character(utils::packageVersion("fable"))))), class = "nowcast_fit")
 }
 
 predict_model <- function(fit, horizon = fit$horizon) {
   if (!inherits(fit, "nowcast_fit")) stop("Not a saved forecasting model.", call. = FALSE)
+  validate_model_id(fit$id)
   horizon <- as.integer(horizon)
   if (length(horizon) != 1L || is.na(horizon) || horizon < 1L) stop("Invalid forecast horizon.", call. = FALSE)
   dates <- future_dates(fit$train_end, horizon, fit$frequency)
@@ -80,11 +72,6 @@ predict_model <- function(fit, horizon = fit$horizon) {
     point <- vapply(ds, skaters::dist_mean, numeric(1))
     qs <- t(vapply(ds, function(d) vapply(probs, function(p)
       skaters::dist_quantile(d, p), numeric(1)), numeric(5)))
-  } else if (fit$id == "prophet") {
-    future <- data.frame(ds = dates)
-    point <- as.numeric(stats::predict(fit$engine, future)$yhat)
-    draws <- prophet::predictive_samples(fit$engine, future)$yhat
-    qs <- t(apply(draws, 1L, stats::quantile, probs = probs, names = FALSE))
   } else {
     fc <- fabletools::forecast(fit$engine, h = horizon)
     point <- as.numeric(fc$.mean)

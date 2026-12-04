@@ -40,7 +40,7 @@ history_plot <- function(snapshot, history = snapshot$data, holdout = NULL,
 
 evaluation_plot <- function(run, models = names(run$fits)) {
   pred <- normalize_predictions(run$predictions[run$predictions$model %in% models, , drop = FALSE])
-  pred$method <- unname(model_labels[pred$model])
+  pred$method <- model_label(pred$model)
   history <- utils::tail(run$spec$history, max(4L * run$spec$holdout, 48L))
   ggplot2::ggplot() +
     ggplot2::geom_line(data = history, ggplot2::aes(date, value), colour = "#26374d", linewidth = 0.7) +
@@ -48,14 +48,13 @@ evaluation_plot <- function(run, models = names(run$fits)) {
       linetype = "dashed", colour = "#9aa7b8") +
     ggplot2::geom_line(data = pred, ggplot2::aes(date, point, colour = method,
       group = model), linewidth = 0.8) +
-    ggplot2::scale_colour_manual(values = stats::setNames(unname(model_colors),
-      unname(model_labels[names(model_colors)]))) + lab_theme()
+    ggplot2::scale_colour_manual(values = stats::setNames(model_colour(unique(pred$model)), model_label(unique(pred$model)))) + lab_theme()
 }
 
 forecast_plot <- function(run, final) {
   pred <- normalize_predictions(final$predictions)
   history <- utils::tail(if (is.null(final$training)) run$spec$history else final$training, max(48L, 4L * nrow(pred)))
-  colour <- model_colors[[final$fit$id]]
+  colour <- model_colour(final$fit$id)
   p <- ggplot2::ggplot()
   if (all(is.finite(c(pred$lo95, pred$hi95)))) p <- p +
     ggplot2::geom_ribbon(data = pred, ggplot2::aes(date, ymin = lo95, ymax = hi95), fill = colour, alpha = 0.10)
@@ -73,26 +72,26 @@ residual_plot <- function(run, model) {
   pred$error <- run$holdout$value - pred$point
   ggplot2::ggplot(pred, ggplot2::aes(date, error)) +
     ggplot2::geom_hline(yintercept = 0, colour = "#9aa7b8") +
-    ggplot2::geom_col(fill = model_colors[[model]], width = if (run$spec$snapshot$metadata$frequency == "Monthly") 18 else 55) +
+    ggplot2::geom_col(fill = model_colour(model), width = if (run$spec$snapshot$metadata$frequency == "Monthly") 18 else 55) +
     lab_theme()
 }
 
 validation_horizon_plot <- function(run) {
   d <- run$horizon_scores
-  d$method <- unname(model_labels[d$model])
+  d$method <- model_label(d$model)
   ggplot2::ggplot(d, ggplot2::aes(step, MAE, colour = method, group = model)) +
     ggplot2::geom_line(linewidth = 0.8, na.rm = TRUE) + ggplot2::geom_point(size = 1.5, na.rm = TRUE) +
-    ggplot2::scale_colour_manual(values = stats::setNames(unname(model_colors), unname(model_labels[names(model_colors)]))) +
+    ggplot2::scale_colour_manual(values = stats::setNames(model_colour(unique(d$model)), model_label(unique(d$model)))) +
     lab_theme() + ggplot2::labs(x = "Periods ahead", y = "MAE") +
     ggplot2::theme(axis.title = ggplot2::element_text())
 }
 
 validation_origin_plot <- function(run) {
   d <- run$slice_scores
-  d$method <- unname(model_labels[d$model])
+  d$method <- model_label(d$model)
   ggplot2::ggplot(d, ggplot2::aes(origin, MAE, colour = method, group = model)) +
     ggplot2::geom_line(linewidth = 0.8, na.rm = TRUE) + ggplot2::geom_point(size = 1.5, na.rm = TRUE) +
-    ggplot2::scale_colour_manual(values = stats::setNames(unname(model_colors), unname(model_labels[names(model_colors)]))) + lab_theme()
+    ggplot2::scale_colour_manual(values = stats::setNames(model_colour(unique(d$model)), model_label(unique(d$model)))) + lab_theme()
 }
 
 validation_heatmap <- function(run, model) {

@@ -7,7 +7,7 @@ Description: A Shiny workbench for reproducible univariate FRED forecasting,
 Encoding: UTF-8
 Depends: R (>= 4.4.0)
 Imports: shiny, bslib (>= 0.12.0), httr2, jsonlite, digest, dplyr, tibble,
-    tsibble, fable, fabletools, feasts, urca, distributional, prophet, skaters,
+    tsibble, fable, fabletools, feasts, urca, distributional, skaters,
     ggplot2, plotly, DT, future, future.apply, promises, htmltools, renv,
     commons (>= 0.2.0), shinychat (>= 0.5.0), ellmer (>= 0.5.2), filelock, S7
 Suggests: testthat, remotes

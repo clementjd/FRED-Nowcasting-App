@@ -130,35 +130,6 @@
         "Built": "R 4.5.1; aarch64-apple-darwin20; 2025-06-14 01:29:52 UTC; unix"
       }
     },
-    "QuickJSR": {
-      "Source": "CRAN",
-      "Repository": "https://cloud.r-project.org",
-      "description": {
-        "Package": "QuickJSR",
-        "Title": "Interface for the 'QuickJS-NG' Lightweight 'JavaScript' Engine",
-        "Version": "1.9.0",
-        "Authors@R": "c(\n    person(c(\"Andrew\", \"R.\"), \"Johnson\", , \"andrew.johnson@arjohnsonau.com\", role = c(\"aut\", \"cre\"),\n           comment = c(ORCID = \"0000-0001-7000-8065\")),\n    person(\"QuickJS\", \"Authors\", role = c(\"cph\"),\n           comment = \"QuickJS sources and headers\"),\n    person(\"QuickJS-NG\", \"Authors\", role = c(\"cph\"),\n           comment = \"QuickJS-NG sources and headers\")\n  )",
-        "Description": "An 'R' interface to the 'QuickJS' portable 'JavaScript'\n    engine.  The engine and all 'R' to 'JavaScript' interoperability is bundled\n    within the package, requiring no dependencies beyond a 'C' compiler.",
-        "License": "MIT + file LICENSE",
-        "URL": "https://github.com/andrjohns/QuickJSR,\nhttps://github.com/quickjs-ng/quickjs",
-        "BugReports": "https://github.com/andrjohns/QuickJSR/issues",
-        "Suggests": "knitr, rmarkdown, tinytest",
-        "Encoding": "UTF-8",
-        "Language": "en-AU",
-        "NeedsCompilation": "yes",
-        "RoxygenNote": "7.3.3",
-        "SystemRequirements": "GNU make",
-        "VignetteBuilder": "knitr",
-        "Config/build/compilation-database": "true",
-        "Packaged": "2026-01-25 08:07:09 UTC; andrew",
-        "Author": "Andrew R. Johnson [aut, cre] (ORCID:\n    <https://orcid.org/0000-0001-7000-8065>),\n  QuickJS Authors [cph] (QuickJS sources and headers),\n  QuickJS-NG Authors [cph] (QuickJS-NG sources and headers)",
-        "Maintainer": "Andrew R. Johnson <andrew.johnson@arjohnsonau.com>",
-        "Repository": "CRAN",
-        "Date/Publication": "2026-01-25 08:50:02 UTC",
-        "Built": "R 4.5.2; aarch64-apple-darwin20; 2026-01-25 12:14:08 UTC; unix",
-        "Archs": "QuickJSR.so.dSYM"
-      }
-    },
     "R6": {
       "Source": "CRAN",
       "Repository": "https://cloud.r-project.org",
@@ -235,94 +206,6 @@
         "Archs": "Rcpp.so.dSYM"
       }
     },
-    "RcppArmadillo": {
-      "Source": "CRAN",
-      "Repository": "https://cloud.r-project.org",
-      "description": {
-        "Package": "RcppArmadillo",
-        "Type": "Package",
-        "Title": "'Rcpp' Integration for the 'Armadillo' Templated Linear Algebra\nLibrary",
-        "Version": "14.6.0-1",
-        "Date": "2025-07-02",
-        "Authors@R": "c(person(\"Dirk\", \"Eddelbuettel\", role = c(\"aut\", \"cre\"), email = \"edd@debian.org\",\n                    comment = c(ORCID = \"0000-0001-6419-907X\")),\n             person(\"Romain\", \"Francois\", role = \"aut\",\n                    comment = c(ORCID = \"0000-0002-2444-4226\")),\n             person(\"Doug\", \"Bates\", role = \"aut\",\n                    comment = c(ORCID = \"0000-0001-8316-9503\")),\n             person(\"Binxiang\", \"Ni\", role = \"aut\"),\n             person(\"Conrad\", \"Sanderson\", role = \"aut\",\n                    comment = c(ORCID = \"0000-0002-0049-4501\")))",
-        "Description": "'Armadillo' is a templated C++ linear algebra library (by Conrad\n Sanderson) that aims towards a good balance between speed and ease of\n use. Integer, floating point and complex numbers are supported, as\n well as a subset of trigonometric and statistics functions. Various\n matrix decompositions are provided through optional integration with\n LAPACK and ATLAS libraries.  The 'RcppArmadillo' package includes the\n header files from the templated 'Armadillo' library. Thus users do\n not need to install 'Armadillo' itself in order to use\n 'RcppArmadillo'. From release 7.800.0 on, 'Armadillo' is licensed\n under Apache License 2; previous releases were under licensed as MPL\n 2.0 from version 3.800.0 onwards and LGPL-3 prior to that;\n 'RcppArmadillo' (the 'Rcpp' bindings/bridge to Armadillo) is licensed\n under the GNU GPL version 2 or later, as is the rest of 'Rcpp'.",
-        "License": "GPL (>= 2)",
-        "LazyLoad": "yes",
-        "Depends": "R (>= 3.3.0)",
-        "LinkingTo": "Rcpp",
-        "Imports": "Rcpp (>= 1.0.12), stats, utils, methods",
-        "Suggests": "tinytest, Matrix (>= 1.3.0), pkgKitten, reticulate, slam",
-        "URL": "https://github.com/RcppCore/RcppArmadillo,\nhttps://dirk.eddelbuettel.com/code/rcpp.armadillo.html",
-        "BugReports": "https://github.com/RcppCore/RcppArmadillo/issues",
-        "RoxygenNote": "6.0.1",
-        "NeedsCompilation": "yes",
-        "Packaged": "2025-07-02 13:16:08 UTC; edd",
-        "Author": "Dirk Eddelbuettel [aut, cre] (ORCID:\n    <https://orcid.org/0000-0001-6419-907X>),\n  Romain Francois [aut] (ORCID: <https://orcid.org/0000-0002-2444-4226>),\n  Doug Bates [aut] (ORCID: <https://orcid.org/0000-0001-8316-9503>),\n  Binxiang Ni [aut],\n  Conrad Sanderson [aut] (ORCID: <https://orcid.org/0000-0002-0049-4501>)",
-        "Maintainer": "Dirk Eddelbuettel <edd@debian.org>",
-        "Repository": "CRAN",
-        "Date/Publication": "2025-07-02 20:10:06 UTC",
-        "Built": "R 4.5.0; aarch64-apple-darwin20; 2025-07-04 07:34:11 UTC; unix",
-        "Archs": "RcppArmadillo.so.dSYM"
-      }
-    },
-    "RcppEigen": {
-      "Source": "CRAN",
-      "Repository": "https://cloud.r-project.org",
-      "description": {
-        "Package": "RcppEigen",
-        "Type": "Package",
-        "Title": "'Rcpp' Integration for the 'Eigen' Templated Linear Algebra\nLibrary",
-        "Version": "0.3.4.0.2",
-        "Date": "2024-08-23",
-        "Authors@R": "c(person(\"Doug\", \"Bates\", role = \"aut\",\n                    comment = c(ORCID = \"0000-0001-8316-9503\")),\n             person(\"Dirk\", \"Eddelbuettel\", role = c(\"aut\", \"cre\"), email = \"edd@debian.org\",\n                    comment = c(ORCID = \"0000-0001-6419-907X\")),\n             person(\"Romain\", \"Francois\", role = \"aut\",\n                    comment = c(ORCID = \"0000-0002-2444-4226\")),\n             person(\"Yixuan\", \"Qiu\", role = \"aut\",\n                    comment = c(ORCID = \"0000-0003-0109-6692\")),\n             person(\"Authors of\", \"Eigen\", role = \"cph\",\n                    comment = \"Authorship and copyright in included Eigen library as detailed in inst/COPYRIGHTS\"))",
-        "Copyright": "See the file COPYRIGHTS for various Eigen copyright details",
-        "Description": "R and 'Eigen' integration using 'Rcpp'.\n 'Eigen' is a C++ template library for linear algebra: matrices, vectors,\n numerical solvers and related algorithms.  It supports dense and sparse\n matrices on integer, floating point and complex numbers, decompositions of\n such matrices, and solutions of linear systems. Its performance on many\n algorithms is comparable with some of the best implementations based on\n 'Lapack' and level-3 'BLAS'. The 'RcppEigen' package includes the header\n files from the 'Eigen' C++ template library. Thus users do not need to\n install 'Eigen' itself in order to use 'RcppEigen'. Since version 3.1.1,\n 'Eigen' is licensed under the Mozilla Public License (version 2); earlier\n version were licensed under the GNU LGPL version 3 or later. 'RcppEigen'\n (the 'Rcpp' bindings/bridge to 'Eigen') is licensed under the GNU GPL\n version 2 or later, as is the rest of 'Rcpp'.",
-        "License": "GPL (>= 2) | file LICENSE",
-        "LazyLoad": "yes",
-        "Depends": "R (>= 3.6.0)",
-        "LinkingTo": "Rcpp",
-        "Imports": "Rcpp (>= 0.11.0), stats, utils",
-        "Suggests": "Matrix, inline, tinytest, pkgKitten, microbenchmark",
-        "URL": "https://github.com/RcppCore/RcppEigen,\nhttps://dirk.eddelbuettel.com/code/rcpp.eigen.html",
-        "BugReports": "https://github.com/RcppCore/RcppEigen/issues",
-        "NeedsCompilation": "yes",
-        "Packaged": "2024-08-23 18:11:22 UTC; edd",
-        "Author": "Doug Bates [aut] (<https://orcid.org/0000-0001-8316-9503>),\n  Dirk Eddelbuettel [aut, cre] (<https://orcid.org/0000-0001-6419-907X>),\n  Romain Francois [aut] (<https://orcid.org/0000-0002-2444-4226>),\n  Yixuan Qiu [aut] (<https://orcid.org/0000-0003-0109-6692>),\n  Authors of Eigen [cph] (Authorship and copyright in included Eigen\n    library as detailed in inst/COPYRIGHTS)",
-        "Maintainer": "Dirk Eddelbuettel <edd@debian.org>",
-        "Repository": "CRAN",
-        "Date/Publication": "2024-08-24 06:30:02 UTC",
-        "Built": "R 4.5.0; aarch64-apple-darwin20; 2025-03-31 21:46:11 UTC; unix",
-        "Archs": "RcppEigen.so.dSYM"
-      }
-    },
-    "RcppParallel": {
-      "Source": "CRAN",
-      "Repository": "https://cloud.r-project.org",
-      "description": {
-        "Package": "RcppParallel",
-        "Type": "Package",
-        "Title": "Parallel Programming Tools for 'Rcpp'",
-        "Version": "5.1.11-2",
-        "Authors@R": "c(\n    person(\"JJ\", \"Allaire\", role = c(\"aut\"), email = \"jj@rstudio.com\"),\n    person(\"Romain\", \"Francois\", role = c(\"aut\", \"cph\")),\n    person(\"Kevin\", \"Ushey\", role = c(\"aut\", \"cre\"), email = \"kevin@rstudio.com\"),\n    person(\"Gregory\", \"Vandenbrouck\", role = \"aut\"),\n    person(\"Marcus\", \"Geelnard\", role = c(\"aut\", \"cph\"),\n       comment = \"TinyThread library, https://tinythreadpp.bitsnbites.eu/\"),\n    person(\"Hamada S.\", \"Badr\",\n       email = \"badr@jhu.edu\",\n       role = c(\"ctb\"),\n       comment = c(ORCID = \"0000-0002-9808-2344\")),\n    person(family = \"Posit, PBC\", role = \"cph\"),\n    person(family = \"Intel\", role = c(\"aut\", \"cph\"),\n       comment = \"Intel TBB library, https://www.threadingbuildingblocks.org/\"),\n    person(family = \"Microsoft\", role = \"cph\")\n    )",
-        "Description": "High level functions for parallel programming with 'Rcpp'.\n    For example, the 'parallelFor()' function can be used to convert the work of\n    a standard serial \"for\" loop into a parallel one and the 'parallelReduce()'\n    function can be used for accumulating aggregate or other values.",
-        "Depends": "R (>= 3.0.2)",
-        "Suggests": "Rcpp, RUnit, knitr, rmarkdown",
-        "SystemRequirements": "GNU make, Intel TBB, Windows: cmd.exe and\ncscript.exe, Solaris: g++ is required",
-        "License": "GPL (>= 3)",
-        "URL": "https://rcppcore.github.io/RcppParallel/,\nhttps://github.com/RcppCore/RcppParallel",
-        "BugReports": "https://github.com/RcppCore/RcppParallel/issues",
-        "Biarch": "TRUE",
-        "RoxygenNote": "7.1.1",
-        "Encoding": "UTF-8",
-        "NeedsCompilation": "yes",
-        "Packaged": "2026-03-03 18:36:15 UTC; kevin",
-        "Maintainer": "Kevin Ushey <kevin@rstudio.com>",
-        "Author": "JJ Allaire [aut],\n  Romain Francois [aut, cph],\n  Kevin Ushey [aut, cre],\n  Gregory Vandenbrouck [aut],\n  Marcus Geelnard [aut, cph] (TinyThread library,\n    https://tinythreadpp.bitsnbites.eu/),\n  Hamada S. Badr [ctb] (ORCID: <https://orcid.org/0000-0002-9808-2344>),\n  Posit, PBC [cph],\n  Intel [aut, cph] (Intel TBB library,\n    https://www.threadingbuildingblocks.org/),\n  Microsoft [cph]",
-        "Repository": "CRAN",
-        "Date/Publication": "2026-03-05 12:20:09 UTC",
-        "Built": "R 4.5.2; aarch64-apple-darwin20; 2026-03-05 13:43:44 UTC; unix"
-      }
-    },
     "RcppTOML": {
       "Source": "CRAN",
       "Repository": "https://cloud.r-project.org",
@@ -385,56 +268,6 @@
         "Archs": "S7.so.dSYM"
       }
     },
-    "StanHeaders": {
-      "Source": "CRAN",
-      "Repository": "https://cloud.r-project.org",
-      "description": {
-        "Package": "StanHeaders",
-        "Title": "C++ Header Files for Stan",
-        "Version": "2.32.10",
-        "Authors@R": "c(person(\"Ben\",family=\"Goodrich\", email=\"benjamin.goodrich@columbia.edu\", role=c('cre','aut')),\n             person(\"Joshua\", \"Pritikin\", role = \"ctb\"),\n             person(\"Andrew\", \"Gelman\", role = \"aut\"),\n             person(\"Bob\", \"Carpenter\",  role = \"aut\"),\n             person(\"Matt\", \"Hoffman\", role = \"aut\"),\n             person(\"Daniel\", \"Lee\", role = \"aut\"),\n             person(\"Michael\", \"Betancourt\", role = \"aut\"),\n             person(\"Marcus\", \"Brubaker\", role = \"aut\"),\n             person(\"Jiqiang\", \"Guo\", role = \"aut\"),\n             person(\"Peter\", \"Li\", role = \"aut\"),\n             person(\"Allen\", \"Riddell\", role = \"aut\"),\n             person(\"Marco\", \"Inacio\", role = \"aut\"),\n             person(\"Mitzi\", \"Morris\", role = \"aut\"),\n             person(\"Jeffrey\", \"Arnold\", role = \"aut\"),\n             person(\"Rob\", \"Goedman\", role = \"aut\"),\n             person(\"Brian\", \"Lau\", role = \"aut\"),\n             person(\"Rob\", \"Trangucci\", role = \"aut\"),\n             person(\"Jonah\", \"Gabry\", role = \"aut\"),\n             person(\"Alp\", \"Kucukelbir\", role = \"aut\"),\n             person(\"Robert\", \"Grant\", role = \"aut\"),\n             person(\"Dustin\", \"Tran\", role = \"aut\"),\n             person(\"Michael\", \"Malecki\", role = \"aut\"),\n             person(\"Yuanjun\", \"Gao\", role = \"aut\"),\n             person(\"Hamada S.\", \"Badr\", role = c(\"aut\"),\n                    email = \"badr@jhu.edu\",\n                    comment = c(ORCID = \"0000-0002-9808-2344\")),\n             person(\"Trustees of\", \"Columbia University\", role = \"cph\"),\n             person(\"Lawrence Livermore\", \"National Security\", role = \"cph\", comment = \"CVODES\"),\n             person(\"The Regents of the\", \"University of California\", role = \"cph\", comment = \"CVODES\"),\n             person(\"Southern Methodist\", \"University\", role = \"cph\", comment = \"CVODES\"))",
-        "URL": "https://mc-stan.org/",
-        "Description": "The C++ header files of the Stan project are provided by this package, but it contains little R code or documentation. The main reference is the vignette. There is a shared object containing part of the 'CVODES' library, but its functionality is not accessible from R. 'StanHeaders' is primarily useful for developers who want to utilize the 'LinkingTo' directive of their package's DESCRIPTION file to build on the Stan library without incurring unnecessary dependencies. The Stan project develops a probabilistic programming language that implements full or approximate Bayesian statistical inference via Markov Chain Monte Carlo or 'variational' methods and implements (optionally penalized) maximum likelihood estimation via optimization. The Stan library includes an advanced automatic differentiation scheme, 'templated' statistical and linear algebra functions that can handle the automatically 'differentiable' scalar types (and doubles, 'ints', etc.), and a parser for the Stan language. The 'rstan' package provides user-facing R functions to parse, compile, test, estimate, and analyze Stan models.",
-        "Imports": "RcppParallel (>= 5.1.4)",
-        "Suggests": "Rcpp, BH (>= 1.75.0-0), knitr (>= 1.36), rmarkdown, Matrix,\nmethods, rstan, withr",
-        "LinkingTo": "RcppEigen (>= 0.3.4.0.0), RcppParallel (>= 5.1.4)",
-        "VignetteBuilder": "knitr",
-        "SystemRequirements": "GNU make, pandoc",
-        "Depends": "R (>= 3.4.0)",
-        "License": "BSD_3_clause + file LICENSE",
-        "Encoding": "UTF-8",
-        "RoxygenNote": "7.1.2",
-        "NeedsCompilation": "yes",
-        "Packaged": "2024-07-15 06:14:33 UTC; ben",
-        "Author": "Ben Goodrich [cre, aut],\n  Joshua Pritikin [ctb],\n  Andrew Gelman [aut],\n  Bob Carpenter [aut],\n  Matt Hoffman [aut],\n  Daniel Lee [aut],\n  Michael Betancourt [aut],\n  Marcus Brubaker [aut],\n  Jiqiang Guo [aut],\n  Peter Li [aut],\n  Allen Riddell [aut],\n  Marco Inacio [aut],\n  Mitzi Morris [aut],\n  Jeffrey Arnold [aut],\n  Rob Goedman [aut],\n  Brian Lau [aut],\n  Rob Trangucci [aut],\n  Jonah Gabry [aut],\n  Alp Kucukelbir [aut],\n  Robert Grant [aut],\n  Dustin Tran [aut],\n  Michael Malecki [aut],\n  Yuanjun Gao [aut],\n  Hamada S. Badr [aut] (<https://orcid.org/0000-0002-9808-2344>),\n  Trustees of Columbia University [cph],\n  Lawrence Livermore National Security [cph] (CVODES),\n  The Regents of the University of California [cph] (CVODES),\n  Southern Methodist University [cph] (CVODES)",
-        "Maintainer": "Ben Goodrich <benjamin.goodrich@columbia.edu>",
-        "Repository": "CRAN",
-        "Date/Publication": "2024-07-15 08:50:02 UTC",
-        "Built": "R 4.5.0; aarch64-apple-darwin20; 2025-04-01 06:39:46 UTC; unix"
-      }
-    },
-    "abind": {
-      "Source": "CRAN",
-      "Repository": "https://cloud.r-project.org",
-      "description": {
-        "Package": "abind",
-        "Version": "1.4-8",
-        "Date": "2024-09-08",
-        "Title": "Combine Multidimensional Arrays",
-        "Authors@R": "c(person(\"Tony\", \"Plate\", email = \"tplate@acm.org\", role = c(\"aut\", \"cre\")), person(\"Richard\", \"Heiberger\", role = c(\"aut\")))",
-        "Maintainer": "Tony Plate <tplate@acm.org>",
-        "Description": "Combine multidimensional arrays into a single array.\n  This is a generalization of 'cbind' and 'rbind'.  Works with\n  vectors, matrices, and higher-dimensional arrays (aka tensors).\n  Also provides functions 'adrop', 'asub', and 'afill' for\n  manipulating, extracting and replacing data in arrays.",
-        "Depends": "R (>= 1.5.0)",
-        "Imports": "methods, utils",
-        "License": "MIT + file LICENSE",
-        "NeedsCompilation": "no",
-        "Packaged": "2024-09-11 21:58:20 UTC; tap",
-        "Author": "Tony Plate [aut, cre],\n  Richard Heiberger [aut]",
-        "Repository": "CRAN",
-        "Date/Publication": "2024-09-12 17:40:54 UTC",
-        "Built": "R 4.5.0; ; 2025-03-31 21:45:01 UTC; unix"
-      }
-    },
     "anytime": {
       "Source": "CRAN",
       "Repository": "https://cloud.r-project.org",
@@ -491,33 +324,6 @@
         "Date/Publication": "2024-10-04 07:20:03 UTC",
         "Built": "R 4.5.0; aarch64-apple-darwin20; 2025-04-01 06:33:14 UTC; unix",
         "Archs": "askpass.so.dSYM"
-      }
-    },
-    "backports": {
-      "Source": "CRAN",
-      "Repository": "https://cloud.r-project.org",
-      "description": {
-        "Package": "backports",
-        "Type": "Package",
-        "Title": "Reimplementations of Functions Introduced Since R-3.0.0",
-        "Version": "1.5.0",
-        "Authors@R": "c(\n    person(\"Michel\", \"Lang\", NULL, \"michellang@gmail.com\",\n      role = c(\"cre\", \"aut\"), comment = c(ORCID = \"0000-0001-9754-0393\")),\n    person(\"Duncan\", \"Murdoch\", NULL, \"murdoch.duncan@gmail.com\",\n      role = c(\"aut\")),\n    person(\"R Core Team\", role = \"aut\"))",
-        "Maintainer": "Michel Lang <michellang@gmail.com>",
-        "Description": "\n    Functions introduced or changed since R v3.0.0 are re-implemented in this\n    package. The backports are conditionally exported in order to let R resolve\n    the function name to either the implemented backport, or the respective base\n    version, if available. Package developers can make use of new functions or\n    arguments by selectively importing specific backports to\n    support older installations.",
-        "URL": "https://github.com/r-lib/backports",
-        "BugReports": "https://github.com/r-lib/backports/issues",
-        "License": "GPL-2 | GPL-3",
-        "NeedsCompilation": "yes",
-        "ByteCompile": "yes",
-        "Depends": "R (>= 3.0.0)",
-        "Encoding": "UTF-8",
-        "RoxygenNote": "7.3.1",
-        "Packaged": "2024-05-23 11:56:25 UTC; michel",
-        "Author": "Michel Lang [cre, aut] (<https://orcid.org/0000-0001-9754-0393>),\n  Duncan Murdoch [aut],\n  R Core Team [aut]",
-        "Repository": "CRAN",
-        "Date/Publication": "2024-05-23 12:30:02 UTC",
-        "Built": "R 4.5.0; aarch64-apple-darwin20; 2025-03-31 21:47:05 UTC; unix",
-        "Archs": "backports.so.dSYM"
       }
     },
     "base64enc": {
@@ -711,38 +517,6 @@
         "Repository": "CRAN",
         "Date/Publication": "2026-06-05 11:40:13 UTC",
         "Built": "R 4.5.2; ; 2026-06-05 14:49:37 UTC; unix"
-      }
-    },
-    "checkmate": {
-      "Source": "CRAN",
-      "Repository": "https://cloud.r-project.org",
-      "description": {
-        "Package": "checkmate",
-        "Type": "Package",
-        "Title": "Fast and Versatile Argument Checks",
-        "Description": "Tests and assertions to perform frequent argument checks. A\n    substantial part of the package was written in C to minimize any worries\n    about execution time overhead.",
-        "Version": "2.3.2",
-        "Authors@R": "c(\n    person(\"Michel\", \"Lang\", NULL, \"michellang@gmail.com\",\n      role = c(\"cre\", \"aut\"), comment = c(ORCID = \"0000-0001-9754-0393\")),\n    person(\"Bernd\", \"Bischl\", NULL, \"bernd_bischl@gmx.net\", role = \"ctb\"),\n    person(\"Dénes\", \"Tóth\", NULL, \"toth.denes@kogentum.hu\", role = \"ctb\",\n      comment = c(ORCID = \"0000-0003-4262-3217\"))\n    )",
-        "URL": "https://mllg.github.io/checkmate/,\nhttps://github.com/mllg/checkmate",
-        "URLNote": "https://github.com/mllg/checkmate",
-        "BugReports": "https://github.com/mllg/checkmate/issues",
-        "NeedsCompilation": "yes",
-        "ByteCompile": "yes",
-        "Encoding": "UTF-8",
-        "Depends": "R (>= 3.0.0)",
-        "Imports": "backports (>= 1.1.0), utils",
-        "Suggests": "R6, fastmatch, data.table (>= 1.9.8), devtools, ggplot2,\nknitr, magrittr, microbenchmark, rmarkdown, testthat (>=\n3.0.4), tinytest (>= 1.1.0), tibble",
-        "License": "BSD_3_clause + file LICENSE",
-        "VignetteBuilder": "knitr",
-        "RoxygenNote": "7.3.2",
-        "Collate": "'AssertCollection.R' 'allMissing.R' 'anyInfinite.R'\n'anyMissing.R' 'anyNaN.R' 'asInteger.R' 'assert.R' 'helper.R'\n'makeExpectation.R' 'makeTest.R' 'makeAssertion.R'\n'checkAccess.R' 'checkArray.R' 'checkAtomic.R'\n'checkAtomicVector.R' 'checkCharacter.R' 'checkChoice.R'\n'checkClass.R' 'checkComplex.R' 'checkCount.R'\n'checkDataFrame.R' 'checkDataTable.R' 'checkDate.R'\n'checkDirectoryExists.R' 'checkDisjunct.R' 'checkDouble.R'\n'checkEnvironment.R' 'checkFALSE.R' 'checkFactor.R'\n'checkFileExists.R' 'checkFlag.R' 'checkFormula.R'\n'checkFunction.R' 'checkInt.R' 'checkInteger.R'\n'checkIntegerish.R' 'checkList.R' 'checkLogical.R'\n'checkMatrix.R' 'checkMultiClass.R' 'checkNamed.R'\n'checkNames.R' 'checkNull.R' 'checkNumber.R' 'checkNumeric.R'\n'checkOS.R' 'checkPOSIXct.R' 'checkPathForOutput.R'\n'checkPermutation.R' 'checkR6.R' 'checkRaw.R' 'checkScalar.R'\n'checkScalarNA.R' 'checkSetEqual.R' 'checkString.R'\n'checkSubset.R' 'checkTRUE.R' 'checkTibble.R' 'checkVector.R'\n'coalesce.R' 'isIntegerish.R' 'matchArg.R' 'qassert.R'\n'qassertr.R' 'vname.R' 'wfwl.R' 'zzz.R'",
-        "Packaged": "2024-07-29 09:26:26 UTC; michel",
-        "Author": "Michel Lang [cre, aut] (<https://orcid.org/0000-0001-9754-0393>),\n  Bernd Bischl [ctb],\n  Dénes Tóth [ctb] (<https://orcid.org/0000-0003-4262-3217>)",
-        "Maintainer": "Michel Lang <michellang@gmail.com>",
-        "Repository": "CRAN",
-        "Date/Publication": "2024-07-29 12:30:06 UTC",
-        "Built": "R 4.5.0; aarch64-apple-darwin20; 2025-04-01 06:33:37 UTC; unix",
-        "Archs": "checkmate.so.dSYM"
       }
     },
     "cli": {
@@ -1181,33 +955,6 @@
         "Built": "R 4.5.2; aarch64-apple-darwin20; 2026-11-23 09:54:58 UTC; unix"
       }
     },
-    "dygraphs": {
-      "Source": "CRAN",
-      "Repository": "https://cloud.r-project.org",
-      "description": {
-        "Package": "dygraphs",
-        "Type": "Package",
-        "Title": "Interface to 'Dygraphs' Interactive Time Series Charting Library",
-        "Version": "1.1.1.6",
-        "Authors@R": "c(\n    person(\"Dan\", \"Vanderkam\", role = c(\"aut\", \"cph\"),\n       comment = \"dygraphs library in htmlwidgets/lib, http://dygraphs.com/\"),\n    person(\"Petr\", \"Shevtsov\", role = c(\"cre\", \"cph\"),\n       email = \"petr.shevtsov@gmail.com\"),\n    person(\"JJ\", \"Allaire\", role = c(\"aut\")),\n    person(family = \"RStudio\", role = \"cph\"),\n    person(\"Jonathan\", \"Owen\", role = c(\"aut\", \"cph\")),\n    person(\"Daniel\", \"Gromer\", role = c(\"aut\", \"cph\")),\n    person(\"Benoit\", \"Thieurmel\", role = c(\"aut\", \"cph\")),\n    person(\"Kent\", \"Laukhuf\", role = \"ctb\"),\n    person(family = \"jQuery Foundation\", role = \"cph\",\n           comment = \"jQuery library\"),\n    person(family = \"jQuery contributors\", role = c(\"ctb\", \"cph\"),\n           comment = \"jQuery library; authors listed in inst/htmlwidgets/lib/jquery/AUTHORS.txt\")\n    )",
-        "URL": "https://github.com/rstudio/dygraphs",
-        "BugReports": "https://github.com/rstudio/dygraphs/issues",
-        "Description": "An R interface to the 'dygraphs' JavaScript charting library\n    (a copy of which is included in the package). Provides rich facilities\n    for charting time-series data in R, including highly configurable\n    series- and axis-display and interactive features like zoom/pan and\n    series/point highlighting.",
-        "License": "MIT + file LICENSE",
-        "Depends": "R (>= 3.0)",
-        "Imports": "magrittr, htmlwidgets (>= 0.6), htmltools (>= 0.3.5), zoo (>=\n1.7-10), xts (>= 0.9-7)",
-        "Suggests": "testthat",
-        "Enhances": "rmarkdown (>= 0.3.3), shiny (>= 0.10.2.1)",
-        "RoxygenNote": "6.0.1",
-        "NeedsCompilation": "no",
-        "Packaged": "2018-07-11 21:29:28 UTC; petr",
-        "Author": "Dan Vanderkam [aut, cph] (dygraphs library in htmlwidgets/lib,\n    http://dygraphs.com/),\n  Petr Shevtsov [cre, cph],\n  JJ Allaire [aut],\n  RStudio [cph],\n  Jonathan Owen [aut, cph],\n  Daniel Gromer [aut, cph],\n  Benoit Thieurmel [aut, cph],\n  Kent Laukhuf [ctb],\n  jQuery Foundation [cph] (jQuery library),\n  jQuery contributors [ctb, cph] (jQuery library; authors listed in\n    inst/htmlwidgets/lib/jquery/AUTHORS.txt)",
-        "Maintainer": "Petr Shevtsov <petr.shevtsov@gmail.com>",
-        "Repository": "CRAN",
-        "Date/Publication": "2018-07-11 22:00:03 UTC",
-        "Built": "R 4.5.0; ; 2025-04-01 23:42:42 UTC; unix"
-      }
-    },
     "ellipsis": {
       "Source": "CRAN",
       "Repository": "https://cloud.r-project.org",
@@ -1294,35 +1041,6 @@
         "Repository": "CRAN",
         "Date/Publication": "2025-06-18 04:40:16 UTC",
         "Built": "R 4.5.0; ; 2025-06-18 04:57:11 UTC; unix"
-      }
-    },
-    "extraDistr": {
-      "Source": "CRAN",
-      "Repository": "https://cloud.r-project.org",
-      "description": {
-        "Package": "extraDistr",
-        "Type": "Package",
-        "Title": "Additional Univariate and Multivariate Distributions",
-        "Version": "1.10.0.2",
-        "Date": "2026-01-19",
-        "Authors@R": "c(person(given  = \"Tymoteusz\",\n                    family = \"Wolodzko\",\n                    role   = \"aut\",\n                    email  = \"twolodzko+extradistr@gmail.com\"),\n             person(given  = \"Sigbert\",\n                    family = \"Klinke\",\n                    role   = \"cre\",\n                    email  = \"sigbert@wiwi.hu-berlin.de\"))",
-        "Description": "Density, distribution function, quantile function\n    and random generation for a number of univariate\n    and multivariate distributions. This package implements the\n    following distributions: Bernoulli, beta-binomial, beta-negative\n    binomial, beta prime, Bhattacharjee, Birnbaum-Saunders,\n    bivariate normal, bivariate Poisson, categorical, Dirichlet,\n    Dirichlet-multinomial, discrete gamma, discrete Laplace,\n    discrete normal, discrete uniform, discrete Weibull, Frechet,\n    gamma-Poisson, generalized extreme value, Gompertz,\n    generalized Pareto, Gumbel, half-Cauchy, half-normal, half-t,\n    Huber density, inverse chi-squared, inverse-gamma, Kumaraswamy,\n    Laplace, location-scale t, logarithmic, Lomax, multivariate\n    hypergeometric, multinomial, negative hypergeometric,\n    non-standard beta, normal mixture, Poisson mixture, Pareto,\n    power, reparametrized beta, Rayleigh, shifted Gompertz, Skellam,\n    slash, triangular, truncated binomial, truncated normal,\n    truncated Poisson, Tukey lambda, Wald, zero-inflated binomial,\n    zero-inflated negative binomial, zero-inflated Poisson.",
-        "License": "GPL-2",
-        "URL": "https://github.com/sigbertklinke/extraDistr",
-        "Encoding": "UTF-8",
-        "Depends": "R (>= 3.1.0)",
-        "LinkingTo": "Rcpp, RcppArmadillo",
-        "Imports": "Rcpp",
-        "Suggests": "testthat, LaplacesDemon, VGAM, evd, skellam, triangle, actuar",
-        "RoxygenNote": "7.3.3",
-        "NeedsCompilation": "yes",
-        "Packaged": "2026-01-18 11:48:20 UTC; sk",
-        "Author": "Tymoteusz Wolodzko [aut],\n  Sigbert Klinke [cre]",
-        "Maintainer": "Sigbert Klinke <sigbert@wiwi.hu-berlin.de>",
-        "Repository": "CRAN",
-        "Date/Publication": "2026-01-18 17:20:02 UTC",
-        "Built": "R 4.5.2; aarch64-apple-darwin20; 2026-01-18 20:45:35 UTC; unix",
-        "Archs": "extraDistr.so.dSYM"
       }
     },
     "fable": {
@@ -1773,30 +1491,6 @@
         "Archs": "glue.so.dSYM"
       }
     },
-    "gridExtra": {
-      "Source": "CRAN",
-      "Repository": "https://cloud.r-project.org",
-      "description": {
-        "Package": "gridExtra",
-        "Authors@R": "c(person(\"Baptiste\", \"Auguie\",\n    email = \"baptiste.auguie@gmail.com\",\n    role = c(\"aut\", \"cre\")), person(\"Anton\", \"Antonov\",\n    email = \"tonytonov@gmail.com\",\n    role = c(\"ctb\")))",
-        "License": "GPL (>= 2)",
-        "Title": "Miscellaneous Functions for \"Grid\" Graphics",
-        "Type": "Package",
-        "Description": "Provides a number of user-level functions to work with \"grid\"\n    graphics, notably to arrange multiple grid-based plots on a page, and draw\n    tables.",
-        "Version": "2.3",
-        "VignetteBuilder": "knitr",
-        "Imports": "gtable, grid, grDevices, graphics, utils",
-        "Suggests": "ggplot2, egg, lattice, knitr, testthat",
-        "RoxygenNote": "6.0.1",
-        "NeedsCompilation": "no",
-        "Packaged": "2017-09-08 22:52:09 UTC; baptiste",
-        "Author": "Baptiste Auguie [aut, cre],\n  Anton Antonov [ctb]",
-        "Maintainer": "Baptiste Auguie <baptiste.auguie@gmail.com>",
-        "Repository": "CRAN",
-        "Date/Publication": "2017-09-09 14:12:08 UTC",
-        "Built": "R 4.5.0; ; 2025-01-26 09:04:20 UTC; unix"
-      }
-    },
     "gtable": {
       "Source": "CRAN",
       "Repository": "https://cloud.r-project.org",
@@ -2032,32 +1726,6 @@
         "Repository": "CRAN",
         "Date/Publication": "2026-07-13 21:50:06 UTC",
         "Built": "R 4.5.2; ; 2026-07-13 23:27:58 UTC; unix"
-      }
-    },
-    "inline": {
-      "Source": "CRAN",
-      "Repository": "https://cloud.r-project.org",
-      "description": {
-        "Package": "inline",
-        "Version": "0.3.21",
-        "Date": "2025-01-08",
-        "Title": "Functions to Inline C, C++, Fortran Function Calls from R",
-        "Authors@R": "c(person(\"Oleg\", \"Sklyar\", role = \"aut\"),\n             person(\"Dirk\", \"Eddelbuettel\", role = c(\"aut\", \"cre\"), email = \"edd@debian.org\",\n                    comment = c(ORCID = \"0000-0001-6419-907X\")),\n             person(\"Romain\", \"Francois\", role = \"aut\",\n                    comment = c(ORCID = \"0000-0002-2444-4226\")),\n             person(\"Mike\", \"Smith\", role = \"ctb\"),\n             person(\"Duncan\", \"Murdoch\", role = \"ctb\"),\n             person(\"Karline\", \"Soetaert\", role = \"ctb\",\n                    comment = c(ORCID = \"0000-0003-4603-7100\")),\n             person(\"Johannes\", \"Ranke\", role = \"ctb\",\n                    comment = c(ORCID = \"0000-0003-4371-6538\")))",
-        "Imports": "methods",
-        "Suggests": "Rcpp, tinytest",
-        "Description": "Functionality to dynamically define R functions and S4 methods\n with 'inlined' C, C++ or Fortran code supporting the .C and .Call calling\n conventions.",
-        "License": "LGPL",
-        "Copyright": "Oleg Sklyar, 2005-2010 and other authors per their commits",
-        "LazyLoad": "yes",
-        "URL": "https://github.com/eddelbuettel/inline,\nhttps://dirk.eddelbuettel.com/code/inline.html",
-        "BugReports": "https://github.com/eddelbuettel/inline/issues",
-        "NeedsCompilation": "no",
-        "Packaged": "2025-01-08 22:04:33 UTC; edd",
-        "Author": "Oleg Sklyar [aut],\n  Dirk Eddelbuettel [aut, cre] (<https://orcid.org/0000-0001-6419-907X>),\n  Romain Francois [aut] (<https://orcid.org/0000-0002-2444-4226>),\n  Mike Smith [ctb],\n  Duncan Murdoch [ctb],\n  Karline Soetaert [ctb] (<https://orcid.org/0000-0003-4603-7100>),\n  Johannes Ranke [ctb] (<https://orcid.org/0000-0003-4371-6538>)",
-        "Maintainer": "Dirk Eddelbuettel <edd@debian.org>",
-        "Repository": "CRAN",
-        "Date/Publication": "2025-01-09 13:00:02 UTC",
-        "Built": "R 4.5.0; ; 2025-03-31 21:57:15 UTC; unix"
       }
     },
     "isoband": {
@@ -2331,40 +1999,6 @@
         "Built": "R 4.5.0; ; 2025-03-31 22:00:50 UTC; unix"
       }
     },
-    "loo": {
-      "Source": "CRAN",
-      "Repository": "https://cloud.r-project.org",
-      "description": {
-        "Type": "Package",
-        "Package": "loo",
-        "Title": "Efficient Leave-One-Out Cross-Validation and WAIC for Bayesian\nModels",
-        "Version": "2.9.0",
-        "Date": "2025-12-22",
-        "Authors@R": "c(\n    person(\"Aki\", \"Vehtari\", email = \"Aki.Vehtari@aalto.fi\", role = \"aut\"),\n    person(\"Jonah\", \"Gabry\", email = \"jgabry@gmail.com\", role = c(\"cre\", \"aut\")),\n    person(\"Måns\", \"Magnusson\", role = \"aut\"),\n    person(\"Yuling\", \"Yao\", role = \"aut\"),\n    person(\"Paul-Christian\", \"Bürkner\", role = \"aut\"),\n    person(\"Topi\", \"Paananen\", role = \"aut\"),\n    person(\"Andrew\", \"Gelman\", role = \"aut\"),\n    person(\"Ben\", \"Goodrich\", role = \"ctb\"),\n    person(\"Juho\", \"Piironen\", role = \"ctb\"),\n    person(\"Bruno\", \"Nicenboim\", role = \"ctb\"),\n    person(\"Leevi\", \"Lindgren\", role = \"ctb\"),\n    person(\"Visruth\", \"Srimath Kandali\", role = \"ctb\")\n  )",
-        "Maintainer": "Jonah Gabry <jgabry@gmail.com>",
-        "Description": "Efficient approximate leave-one-out cross-validation (LOO)\n    for Bayesian models fit using Markov chain Monte Carlo, as described\n    in Vehtari, Gelman, and Gabry (2017) <doi:10.1007/s11222-016-9696-4>.\n    The approximation uses Pareto smoothed importance sampling (PSIS), a\n    new procedure for regularizing importance weights.  As a byproduct of\n    the calculations, we also obtain approximate standard errors for\n    estimated predictive errors and for the comparison of predictive\n    errors between models. The package also provides methods for using\n    stacking and other model weighting techniques to average Bayesian\n    predictive distributions.",
-        "License": "GPL (>= 3)",
-        "URL": "https://mc-stan.org/loo/, https://discourse.mc-stan.org",
-        "BugReports": "https://github.com/stan-dev/loo/issues",
-        "Depends": "R (>= 3.1.2)",
-        "Imports": "checkmate, matrixStats (>= 0.52), parallel, posterior (>=\n1.5.0), stats",
-        "Suggests": "bayesplot (>= 1.7.0), brms (>= 2.10.0), ggplot2, graphics,\nknitr, rmarkdown, rstan, rstanarm (>= 2.19.0), rstantools,\nspdep, testthat (>= 3.0)",
-        "VignetteBuilder": "knitr",
-        "Config/testthat/edition": "3",
-        "Config/testthat/parallel": "true",
-        "Config/testthat/start-first": "loo_subsampling_cases, loo_subsampling",
-        "Encoding": "UTF-8",
-        "LazyData": "TRUE",
-        "RoxygenNote": "7.3.3",
-        "SystemRequirements": "pandoc (>= 1.12.3), pandoc-citeproc",
-        "NeedsCompilation": "no",
-        "Packaged": "2025-12-22 18:20:57 UTC; jgabry",
-        "Author": "Aki Vehtari [aut],\n  Jonah Gabry [cre, aut],\n  Måns Magnusson [aut],\n  Yuling Yao [aut],\n  Paul-Christian Bürkner [aut],\n  Topi Paananen [aut],\n  Andrew Gelman [aut],\n  Ben Goodrich [ctb],\n  Juho Piironen [ctb],\n  Bruno Nicenboim [ctb],\n  Leevi Lindgren [ctb],\n  Visruth Srimath Kandali [ctb]",
-        "Repository": "CRAN",
-        "Date/Publication": "2025-12-23 07:50:02 UTC",
-        "Built": "R 4.5.2; ; 2025-12-23 09:52:57 UTC; unix"
-      }
-    },
     "lubridate": {
       "Source": "CRAN",
       "Repository": "https://cloud.r-project.org",
@@ -2428,34 +2062,6 @@
         "Date/Publication": "2022-03-30 07:30:09 UTC",
         "Built": "R 4.5.0; aarch64-apple-darwin20; 2025-03-31 21:41:33 UTC; unix",
         "Archs": "magrittr.so.dSYM"
-      }
-    },
-    "matrixStats": {
-      "Source": "CRAN",
-      "Repository": "https://cloud.r-project.org",
-      "description": {
-        "Package": "matrixStats",
-        "Version": "1.5.0",
-        "Depends": "R (>= 3.4.0)",
-        "Suggests": "utils, base64enc, ggplot2, knitr, markdown, microbenchmark,\nR.devices, R.rsp",
-        "VignetteBuilder": "R.rsp",
-        "Title": "Functions that Apply to Rows and Columns of Matrices (and to\nVectors)",
-        "Authors@R": "c(\n  person(\"Henrik\", \"Bengtsson\", role=c(\"aut\", \"cre\", \"cph\"),\n                                 email=\"henrikb@braju.com\"),\n  person(\"Constantin\", \"Ahlmann-Eltze\", role = \"ctb\"),\n  person(\"Hector\", \"Corrada Bravo\", role=\"ctb\"),\n  person(\"Robert\", \"Gentleman\", role=\"ctb\"),\n  person(\"Jan\", \"Gleixner\", role=\"ctb\"),\n  person(\"Peter\", \"Hickey\", role=\"ctb\"),\n  person(\"Ola\", \"Hossjer\", role=\"ctb\"),\n  person(\"Harris\", \"Jaffee\", role=\"ctb\"),\n  person(\"Dongcan\", \"Jiang\", role=\"ctb\"),\n  person(\"Peter\", \"Langfelder\", role=\"ctb\"),\n  person(\"Brian\", \"Montgomery\", role=\"ctb\"),\n  person(\"Angelina\", \"Panagopoulou\", role=\"ctb\"),\n  person(\"Hugh\", \"Parsonage\", role=\"ctb\"),\n  person(\"Jakob Peder\", \"Pettersen\", role=\"ctb\"))",
-        "Author": "Henrik Bengtsson [aut, cre, cph],\n  Constantin Ahlmann-Eltze [ctb],\n  Hector Corrada Bravo [ctb],\n  Robert Gentleman [ctb],\n  Jan Gleixner [ctb],\n  Peter Hickey [ctb],\n  Ola Hossjer [ctb],\n  Harris Jaffee [ctb],\n  Dongcan Jiang [ctb],\n  Peter Langfelder [ctb],\n  Brian Montgomery [ctb],\n  Angelina Panagopoulou [ctb],\n  Hugh Parsonage [ctb],\n  Jakob Peder Pettersen [ctb]",
-        "Maintainer": "Henrik Bengtsson <henrikb@braju.com>",
-        "Description": "High-performing functions operating on rows and columns of matrices, e.g. col / rowMedians(), col / rowRanks(), and col / rowSds().  Functions optimized per data type and for subsetted calculations such that both memory usage and processing time is minimized.  There are also optimized vector-based methods, e.g. binMeans(), madDiff() and weightedMedian().",
-        "License": "Artistic-2.0",
-        "LazyLoad": "TRUE",
-        "NeedsCompilation": "yes",
-        "ByteCompile": "TRUE",
-        "URL": "https://github.com/HenrikBengtsson/matrixStats",
-        "BugReports": "https://github.com/HenrikBengtsson/matrixStats/issues",
-        "RoxygenNote": "7.3.2",
-        "Packaged": "2025-01-07 17:25:20 UTC; henrik",
-        "Repository": "CRAN",
-        "Date/Publication": "2025-01-07 19:50:02 UTC",
-        "Built": "R 4.5.0; aarch64-apple-darwin20; 2025-03-31 21:46:24 UTC; unix",
-        "Archs": "matrixStats.so.dSYM"
       }
     },
     "memoise": {
@@ -2882,34 +2488,6 @@
         "Archs": "png.so.dSYM"
       }
     },
-    "posterior": {
-      "Source": "CRAN",
-      "Repository": "https://cloud.r-project.org",
-      "description": {
-        "Package": "posterior",
-        "Title": "Tools for Working with Posterior Distributions",
-        "Version": "1.6.1",
-        "Date": "2025-02-27",
-        "Authors@R": "c(person(\"Paul-Christian\", \"Bürkner\", email = \"paul.buerkner@gmail.com\", role = c(\"aut\", \"cre\")),\n             person(\"Jonah\", \"Gabry\", email = \"jsg2201@columbia.edu\", role = c(\"aut\")),\n             person(\"Matthew\", \"Kay\", email = \"mjskay@northwestern.edu\", role = c(\"aut\")),\n             person(\"Aki\", \"Vehtari\", email = \"Aki.Vehtari@aalto.fi\", role = c(\"aut\")),\n             person(\"Måns\", \"Magnusson\", role = c(\"ctb\")),\n             person(\"Rok\", \"Češnovar\", role = c(\"ctb\")),\n             person(\"Ben\", \"Lambert\", role = c(\"ctb\")),\n             person(\"Ozan\", \"Adıgüzel\", role = c(\"ctb\")), \n             person(\"Jacob\", \"Socolar\", role = c(\"ctb\")),\n             person(\"Noa\", \"Kallioinen\", role = c(\"ctb\")))",
-        "Description": "Provides useful tools for both users and developers of packages \n  for fitting Bayesian models or working with output from Bayesian models. \n  The primary goals of the package are to: \n  (a) Efficiently convert between many different useful formats of\n  draws (samples) from posterior or prior distributions.\n  (b) Provide consistent methods for operations commonly performed on draws, \n  for example, subsetting, binding, or mutating draws.\n  (c) Provide various summaries of draws in convenient formats.\n  (d) Provide lightweight implementations of state of the art posterior \n  inference diagnostics. References: Vehtari et al. (2021) \n  <doi:10.1214/20-BA1221>.",
-        "Depends": "R (>= 3.2.0)",
-        "Imports": "methods, abind, checkmate, rlang (>= 1.0.6), stats, tibble (>=\n3.1.0), vctrs (>= 0.5.0), tensorA, pillar, distributional,\nparallel, matrixStats",
-        "Suggests": "testthat (>= 2.1.0), caret (>= 6.0-84), gbm (>= 2.1.8),\nrandomForest (>= 4.6.14), e1071 (>= 1.7-3), dplyr, tidyr,\nknitr, ggplot2, ggdist, rmarkdown",
-        "License": "BSD_3_clause + file LICENSE",
-        "Encoding": "UTF-8",
-        "URL": "https://mc-stan.org/posterior/, https://discourse.mc-stan.org/",
-        "BugReports": "https://github.com/stan-dev/posterior/issues",
-        "RoxygenNote": "7.3.2",
-        "VignetteBuilder": "knitr",
-        "NeedsCompilation": "no",
-        "Packaged": "2025-02-27 13:23:52 UTC; paul-buerkner",
-        "Author": "Paul-Christian Bürkner [aut, cre],\n  Jonah Gabry [aut],\n  Matthew Kay [aut],\n  Aki Vehtari [aut],\n  Måns Magnusson [ctb],\n  Rok Češnovar [ctb],\n  Ben Lambert [ctb],\n  Ozan Adıgüzel [ctb],\n  Jacob Socolar [ctb],\n  Noa Kallioinen [ctb]",
-        "Maintainer": "Paul-Christian Bürkner <paul.buerkner@gmail.com>",
-        "Repository": "CRAN",
-        "Date/Publication": "2025-02-27 14:30:02 UTC",
-        "Built": "R 4.5.0; ; 2025-04-01 20:34:06 UTC; unix"
-      }
-    },
     "processx": {
       "Source": "CRAN",
       "Repository": "https://cloud.r-project.org",
@@ -2994,39 +2572,6 @@
         "Repository": "CRAN",
         "Date/Publication": "2025-11-01 06:30:02 UTC",
         "Built": "R 4.5.0; ; 2025-11-01 08:07:07 UTC; unix"
-      }
-    },
-    "prophet": {
-      "Source": "CRAN",
-      "Repository": "https://cloud.r-project.org",
-      "description": {
-        "Package": "prophet",
-        "Title": "Automatic Forecasting Procedure",
-        "Version": "1.1.7",
-        "Date": "2026-01-22",
-        "Authors@R": "c(\n  person(\"Cuong\", \"Duong\", email = \"cuong.duong242@gmail.com\", role = c(\"cre\", \"aut\")),\n  person(\"Sean\", \"Taylor\", email = \"sjtz@pm.me\", role = \"aut\"),\n  person(\"Ben\", \"Letham\", email = \"bletham@fb.com\", role = \"aut\")\n  )",
-        "Description": "Implements a procedure for forecasting time series data based on\n    an additive model where non-linear trends are fit with yearly, weekly, and\n    daily seasonality, plus holiday effects. It works best with time series\n    that have strong seasonal effects and several seasons of historical data.\n    Prophet is robust to missing data and shifts in the trend, and typically\n    handles outliers well.",
-        "URL": "https://github.com/facebook/prophet",
-        "BugReports": "https://github.com/facebook/prophet/issues",
-        "Depends": "R (>= 3.4.0), Rcpp (>= 0.12.0), rlang (>= 0.3.0.1)",
-        "Imports": "dplyr (>= 0.7.7), dygraphs (>= 1.1.1.4), extraDistr, ggplot2,\ngrid, lubridate, methods, RcppParallel (>= 5.0.1), rstan (>=\n2.18.1), rstantools (>= 2.0.0), scales, StanHeaders, stats,\ntidyr (>= 0.6.1), xts",
-        "Suggests": "cmdstanr, posterior, knitr, testthat, readr, rmarkdown",
-        "Additional_repositories": "https://stan-dev.r-universe.dev",
-        "SystemRequirements": "GNU make, C++17",
-        "Biarch": "true",
-        "License": "MIT + file LICENSE",
-        "LinkingTo": "BH (>= 1.66.0), Rcpp (>= 0.12.0), RcppParallel (>= 5.0.1),\nRcppEigen (>= 0.3.3.3.0), rstan (>= 2.18.1), StanHeaders (>=\n2.18.0)",
-        "VignetteBuilder": "knitr",
-        "Encoding": "UTF-8",
-        "RoxygenNote": "7.2.0",
-        "NeedsCompilation": "yes",
-        "Packaged": "2026-01-22 01:40:13 UTC; runner",
-        "Author": "Cuong Duong [cre, aut],\n  Sean Taylor [aut],\n  Ben Letham [aut]",
-        "Maintainer": "Cuong Duong <cuong.duong242@gmail.com>",
-        "Repository": "CRAN",
-        "Date/Publication": "2026-01-22 08:20:02 UTC",
-        "Built": "R 4.5.2; aarch64-apple-darwin20; 2026-01-22 08:41:52 UTC; unix",
-        "Archs": "prophet.so.dSYM"
       }
     },
     "ps": {
@@ -3395,67 +2940,6 @@
         "Repository": "CRAN",
         "Date/Publication": "2025-08-26 16:20:02 UTC",
         "Built": "R 4.5.0; ; 2025-08-26 16:42:40 UTC; unix"
-      }
-    },
-    "rstan": {
-      "Source": "CRAN",
-      "Repository": "https://cloud.r-project.org",
-      "description": {
-        "Package": "rstan",
-        "Type": "Package",
-        "Title": "R Interface to Stan",
-        "Version": "2.32.7",
-        "Authors@R": "c(person(\"Jiqiang\", \"Guo\", email = \"guojq28@gmail.com\", role = \"aut\"),\n             person(\"Jonah\", \"Gabry\", email = \"jsg2201@columbia.edu\", role = \"aut\"),\n             person(\"Ben\", \"Goodrich\", email = \"benjamin.goodrich@columbia.edu\", role = c(\"cre\", \"aut\")),\n             person(\"Andrew\", \"Johnson\", email = \"andrew.johnson@arjohnsonau.com\", role = \"aut\"),\n             person(\"Sebastian\", \"Weber\", email = \"sdw.post@waebers.de\", role = \"aut\"),\n             person(\"Hamada S.\", \"Badr\", role = c(\"aut\"),\n                    email = \"badr@jhu.edu\",\n                    comment = c(ORCID = \"0000-0002-9808-2344\")),\n             person(\"Daniel\", \"Lee\", role = \"ctb\"),\n             person(\"Krzysztof\", \"Sakrejda\", role = \"ctb\"),\n             person(\"Modrak\", \"Martin\", role = \"ctb\"),\n             person(\"Trustees of\", \"Columbia University\", role = \"cph\"),\n             person(\"Oleg\", \"Sklyar\", role = \"cph\", comment = \"R/cxxfunplus.R\"),\n             person(\"The R\", \"Core Team\", role = \"cph\", comment = \"R/pairs.R, R/dynGet.R\"),\n             person(\"Jens\", \"Oehlschlaegel-Akiyoshi\", role = \"cph\", comment = \"R/pairs.R\"),\n             person(\"John\", \"Maddock\", role = \"cph\", comment = \"gamma.hpp\"),\n             person(\"Paul\", \"Bristow\", role = \"cph\", comment = \"gamma.hpp\"),\n             person(\"Nikhar\", \"Agrawal\", role = \"cph\", comment = \"gamma.hpp\"),\n             person(\"Christopher\", \"Kormanyos\", role = \"cph\", comment = \"gamma.hpp\"),\n             person(\"Bronder\", \"Steve\", role = \"ctb\"))",
-        "Description": "User-facing R functions are provided to parse, compile, test,\n    estimate, and analyze Stan models by accessing the header-only Stan library\n    provided by the 'StanHeaders' package. The Stan project develops a probabilistic\n    programming language that implements full Bayesian statistical inference\n    via Markov Chain Monte Carlo, rough Bayesian inference via 'variational'\n    approximation, and (optionally penalized) maximum likelihood estimation via\n    optimization. In all three cases, automatic differentiation is used to quickly\n    and accurately evaluate gradients without burdening the user with the need to\n    derive the partial derivatives.",
-        "License": "GPL (>= 3)",
-        "NeedsCompilation": "yes",
-        "Imports": "methods, stats4, inline (>= 0.3.19), gridExtra (>= 2.3), Rcpp\n(>= 1.0.7), RcppParallel (>= 5.1.4), loo (>= 2.4.1), pkgbuild\n(>= 1.2.0), QuickJSR, ggplot2 (>= 3.3.5)",
-        "Depends": "R (>= 3.4.0), StanHeaders (>= 2.32.0)",
-        "LinkingTo": "Rcpp (>= 1.0.7), RcppEigen (>= 0.3.4.0.0), BH (>= 1.75.0-0),\nStanHeaders (>= 2.32.0), RcppParallel (>= 5.1.4)",
-        "Suggests": "testthat (>= 3.0.4), parallel, KernSmooth, shinystan,\nbayesplot, rmarkdown, rstantools, rstudioapi, Matrix, knitr,\ncoda, V8",
-        "URL": "https://mc-stan.org/rstan/, https://discourse.mc-stan.org",
-        "BugReports": "https://github.com/stan-dev/rstan/issues/",
-        "VignetteBuilder": "knitr",
-        "SystemRequirements": "GNU make, pandoc",
-        "Encoding": "UTF-8",
-        "RoxygenNote": "7.1.2",
-        "Config/testthat/edition": "3",
-        "Packaged": "2025-03-10 04:53:43 UTC; ben",
-        "Author": "Jiqiang Guo [aut],\n  Jonah Gabry [aut],\n  Ben Goodrich [cre, aut],\n  Andrew Johnson [aut],\n  Sebastian Weber [aut],\n  Hamada S. Badr [aut] (<https://orcid.org/0000-0002-9808-2344>),\n  Daniel Lee [ctb],\n  Krzysztof Sakrejda [ctb],\n  Modrak Martin [ctb],\n  Trustees of Columbia University [cph],\n  Oleg Sklyar [cph] (R/cxxfunplus.R),\n  The R Core Team [cph] (R/pairs.R, R/dynGet.R),\n  Jens Oehlschlaegel-Akiyoshi [cph] (R/pairs.R),\n  John Maddock [cph] (gamma.hpp),\n  Paul Bristow [cph] (gamma.hpp),\n  Nikhar Agrawal [cph] (gamma.hpp),\n  Christopher Kormanyos [cph] (gamma.hpp),\n  Bronder Steve [ctb]",
-        "Maintainer": "Ben Goodrich <benjamin.goodrich@columbia.edu>",
-        "Repository": "CRAN",
-        "Date/Publication": "2025-03-10 08:50:02 UTC",
-        "Built": "R 4.5.0; aarch64-apple-darwin20; 2025-04-02 08:29:03 UTC; unix",
-        "Archs": "rstan.so.dSYM"
-      }
-    },
-    "rstantools": {
-      "Source": "CRAN",
-      "Repository": "https://cloud.r-project.org",
-      "description": {
-        "Package": "rstantools",
-        "Type": "Package",
-        "Title": "Tools for Developing R Packages Interfacing with 'Stan'",
-        "Version": "2.6.0",
-        "Date": "2026-01-08",
-        "Authors@R": "\n    c(person(given = \"Jonah\",\n             family = \"Gabry\",\n             role = c(\"aut\", \"cre\"),\n             email = \"jgabry@gmail.com\"),\n      person(given = \"Ben\",\n             family = \"Goodrich\",\n             role = \"aut\",\n             email = \"benjamin.goodrich@columbia.edu\"),\n      person(given = \"Martin\",\n             family = \"Lysy\",\n             role = \"aut\",\n             email = \"mlysy@uwaterloo.ca\"),\n      person(given = \"Andrew\",\n             family = \"Johnson\",\n             role = \"aut\"),\n      person(given = \"Hamada S.\",\n             family = \"Badr\",\n             role = \"ctb\"),\n      person(given = \"Marco\",\n             family = \"Colombo\",\n             role = \"ctb\"),\n      person(given = \"Stefan\",\n             family = \"Siegert\",\n             role = \"ctb\"),\n      person(given = \"Visruth\", \n             family = \"Srimath Kandali\", \n             role = \"ctb\"),       \n      person(given = \"Trustees of\",\n             family = \"Columbia University\",\n             role = \"cph\"))",
-        "Description": "Provides various tools for developers of R packages interfacing\n    with 'Stan' <https://mc-stan.org>, including functions to set up the required\n    package structure, S3 generics and default methods to unify function naming\n    across 'Stan'-based R packages, and vignettes with recommendations for\n    developers.",
-        "License": "GPL (>= 3)",
-        "URL": "https://mc-stan.org/rstantools/, https://discourse.mc-stan.org/",
-        "BugReports": "https://github.com/stan-dev/rstantools/issues",
-        "Encoding": "UTF-8",
-        "SystemRequirements": "pandoc",
-        "Imports": "desc, stats, utils, Rcpp (>= 0.12.16), RcppParallel (>= 5.0.1)",
-        "Suggests": "rstan (>= 2.17.2), usethis (>= 1.5.1), testthat (>= 2.0.0),\nknitr, pkgbuild, pkgload, roxygen2 (>= 6.0.1), rmarkdown,\nrstudioapi",
-        "RoxygenNote": "7.3.3",
-        "VignetteBuilder": "knitr",
-        "NeedsCompilation": "no",
-        "Packaged": "2026-01-08 21:17:49 UTC; jgabry",
-        "Author": "Jonah Gabry [aut, cre],\n  Ben Goodrich [aut],\n  Martin Lysy [aut],\n  Andrew Johnson [aut],\n  Hamada S. Badr [ctb],\n  Marco Colombo [ctb],\n  Stefan Siegert [ctb],\n  Visruth Srimath Kandali [ctb],\n  Trustees of Columbia University [cph]",
-        "Maintainer": "Jonah Gabry <jgabry@gmail.com>",
-        "Repository": "CRAN",
-        "Date/Publication": "2026-01-10 11:30:02 UTC",
-        "Built": "R 4.5.2; ; 2026-01-10 11:51:08 UTC; unix"
       }
     },
     "rvest": {
@@ -3841,28 +3325,6 @@
         "Date/Publication": "2025-04-30 17:50:02 UTC",
         "Built": "R 4.5.0; aarch64-apple-darwin20; 2025-04-30 19:17:24 UTC; unix",
         "Archs": "systemfonts.so.dSYM"
-      }
-    },
-    "tensorA": {
-      "Source": "CRAN",
-      "Repository": "https://cloud.r-project.org",
-      "description": {
-        "Package": "tensorA",
-        "Version": "0.36.2.1",
-        "Date": "2020-11-13",
-        "Title": "Advanced Tensor Arithmetic with Named Indices",
-        "Author": "K. Gerald van den Boogaart <boogaart@uni-greifswald.de>",
-        "Maintainer": "K. Gerald van den Boogaart <boogaart@math.tu-freiberg.de>",
-        "Depends": "R (>= 2.2.0), stats",
-        "Description": "Provides convenience functions for advanced\n        linear algebra with tensors and computation with data sets of\n        tensors on a higher level abstraction. It includes Einstein and\n        Riemann summing conventions, dragging, co- and contravariate\n        indices, parallel computations on sequences of tensors.",
-        "License": "GPL (>= 2)",
-        "URL": "http://www.stat.boogaart.de/tensorA/",
-        "NeedsCompilation": "yes",
-        "Packaged": "2023-12-13 17:01:17 UTC; hornik",
-        "Repository": "CRAN",
-        "Date/Publication": "2023-12-13 17:28:05 UTC",
-        "Built": "R 4.5.0; aarch64-apple-darwin20; 2025-03-31 21:57:05 UTC; unix",
-        "Archs": "tensorA.so.dSYM"
       }
     },
     "textshaping": {
@@ -4337,35 +3799,6 @@
         "Built": "R 4.5.0; ; 2025-03-31 21:41:48 UTC; unix"
       }
     },
-    "xts": {
-      "Source": "CRAN",
-      "Repository": "https://cloud.r-project.org",
-      "description": {
-        "Package": "xts",
-        "Type": "Package",
-        "Title": "eXtensible Time Series",
-        "Version": "0.14.1",
-        "Authors@R": "c(\n  person(given=c(\"Jeffrey\",\"A.\"), family=\"Ryan\", role=c(\"aut\",\"cph\")),\n  person(given=c(\"Joshua\",\"M.\"), family=\"Ulrich\", role=c(\"cre\",\"aut\"), email=\"josh.m.ulrich@gmail.com\"),\n  person(given=\"Ross\", family=\"Bennett\", role=\"ctb\"),\n  person(given=\"Corwin\", family=\"Joy\", role=\"ctb\")\n  )",
-        "Depends": "R (>= 3.6.0), zoo (>= 1.7-12)",
-        "Imports": "methods",
-        "LinkingTo": "zoo",
-        "Suggests": "timeSeries, timeDate, tseries, chron, tinytest",
-        "LazyLoad": "yes",
-        "Description": "Provide for uniform handling of R's different time-based data classes by extending zoo, maximizing native format information preservation and allowing for user level customization and extension, while simplifying cross-class interoperability.",
-        "License": "GPL (>= 2)",
-        "URL": "https://joshuaulrich.github.io/xts/,\nhttps://github.com/joshuaulrich/xts",
-        "BugReports": "https://github.com/joshuaulrich/xts/issues",
-        "Encoding": "UTF-8",
-        "NeedsCompilation": "yes",
-        "Packaged": "2024-10-15 15:25:09 UTC; josh",
-        "Author": "Jeffrey A. Ryan [aut, cph],\n  Joshua M. Ulrich [cre, aut],\n  Ross Bennett [ctb],\n  Corwin Joy [ctb]",
-        "Maintainer": "Joshua M. Ulrich <josh.m.ulrich@gmail.com>",
-        "Repository": "CRAN",
-        "Date/Publication": "2024-10-15 17:30:02 UTC",
-        "Built": "R 4.5.0; aarch64-apple-darwin20; 2025-04-01 06:35:15 UTC; unix",
-        "Archs": "xts.so.dSYM"
-      }
-    },
     "yaml": {
       "Source": "CRAN",
       "Repository": "https://cloud.r-project.org",
@@ -4389,51 +3822,23 @@
         "Built": "R 4.5.0; aarch64-apple-darwin20; 2025-03-31 21:46:35 UTC; unix",
         "Archs": "yaml.so.dSYM"
       }
-    },
-    "zoo": {
-      "Source": "CRAN",
-      "Repository": "https://cloud.r-project.org",
-      "description": {
-        "Package": "zoo",
-        "Version": "1.8-14",
-        "Date": "2025-04-09",
-        "Title": "S3 Infrastructure for Regular and Irregular Time Series (Z's\nOrdered Observations)",
-        "Authors@R": "c(person(given = \"Achim\", family = \"Zeileis\", role = c(\"aut\", \"cre\"), email = \"Achim.Zeileis@R-project.org\",\n                    comment = c(ORCID = \"0000-0003-0918-3766\")),\n             person(given = \"Gabor\", family = \"Grothendieck\", role = \"aut\", email = \"ggrothendieck@gmail.com\"),\n             person(given = c(\"Jeffrey\", \"A.\"), family = \"Ryan\", role = \"aut\", email = \"jeff.a.ryan@gmail.com\"),\n             person(given = c(\"Joshua\", \"M.\"), family = \"Ulrich\", role = \"ctb\", email = \"josh.m.ulrich@gmail.com\"),\n             person(given = \"Felix\", family = \"Andrews\", role = \"ctb\", email = \"felix@nfrac.org\"))",
-        "Description": "An S3 class with methods for totally ordered indexed\n             observations. It is particularly aimed at irregular time series\n             of numeric vectors/matrices and factors. zoo's key design goals\n             are independence of a particular index/date/time class and\n             consistency with ts and base R by providing methods to extend\n             standard generics.",
-        "Depends": "R (>= 3.1.0), stats",
-        "Suggests": "AER, coda, chron, ggplot2 (>= 3.5.0), mondate, scales,\nstinepack, strucchange, timeDate, timeSeries, tinyplot, tis,\ntseries, xts",
-        "Imports": "utils, graphics, grDevices, lattice (>= 0.20-27)",
-        "License": "GPL-2 | GPL-3",
-        "URL": "https://zoo.R-Forge.R-project.org/",
-        "NeedsCompilation": "yes",
-        "Packaged": "2025-04-09 16:51:51 UTC; zeileis",
-        "Author": "Achim Zeileis [aut, cre] (<https://orcid.org/0000-0003-0918-3766>),\n  Gabor Grothendieck [aut],\n  Jeffrey A. Ryan [aut],\n  Joshua M. Ulrich [ctb],\n  Felix Andrews [ctb]",
-        "Maintainer": "Achim Zeileis <Achim.Zeileis@R-project.org>",
-        "Repository": "CRAN",
-        "Date/Publication": "2025-04-10 06:40:02 UTC",
-        "Built": "R 4.5.0; aarch64-apple-darwin20; 2025-04-10 07:17:46 UTC; unix",
-        "Archs": "zoo.so.dSYM"
-      }
     }
   },
   "files": {
-    ".Rbuildignore": {
-      "checksum": "87f9d4ec0ffedff42d9aa1a7e04c6c96"
-    },
     "app.R": {
-      "checksum": "13e7961d5d1ab22b7dec9c7c37ae2018"
+      "checksum": "b4fe5a6ccdf4c1b7ebf8a930f28f2632"
     },
     "DESCRIPTION": {
-      "checksum": "29ae3e1388880aca609c6fdef60ccbb7"
+      "checksum": "c6dc5de17750c25c43eae47ba584f0d1"
     },
     "R/analysis.R": {
       "checksum": "be4def79329be9ffde524f37d995798a"
     },
     "R/bootstrap.R": {
-      "checksum": "bae0b95555361b171ec17e463306e852"
+      "checksum": "bbec92b92cbb09ebe4399e00e9769534"
     },
     "R/catalog.R": {
-      "checksum": "739e4b8bfae5d881c16200bf778698f4"
+      "checksum": "e0ca45aed6e380470701bae5ca0be822"
     },
     "R/chat-controls.R": {
       "checksum": "f6dc7d372fcf7736289c5f409948d080"
@@ -4448,16 +3853,16 @@
       "checksum": "a97f3a7d0b34d7919f0017f59d7cd46c"
     },
     "R/evaluation.R": {
-      "checksum": "7b58c411033e571057452888622c74ca"
+      "checksum": "3b46670101ec035681220fdec854d1ad"
     },
     "R/imputation.R": {
       "checksum": "4d102f12ace761d1d24fac5b6fdc2ad0"
     },
     "R/models.R": {
-      "checksum": "d7c4ab4f194efaea7a13c881cec67a68"
+      "checksum": "c313ce5388d4bdab301fbc327914a61e"
     },
     "R/plots.R": {
-      "checksum": "f58d2b6f7f6ce9d2a2413e77b7569705"
+      "checksum": "939928630ea395452f8df09eda51b120"
     },
     "R/rolling.R": {
       "checksum": "16109fea5ae46c30400de516b39973b7"

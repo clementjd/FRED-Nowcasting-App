@@ -21,5 +21,7 @@ models, paid built-in tools, retries, or alternative providers without updating
 the accounting and tests. The filesystem ledger covers only workers sharing its
 directory; replicas/recreated ephemeral filesystems need an external shared cap.
 
-Preserve the deployed Stan dependency versions when updating chat dependencies.
-GitHub's current binary restore has a known TBB mismatch; see README.md.
+Prophet is retired. Keep Prophet and its Stan stack out of runtime imports,
+deployment dependencies, and choices for new evaluations/refits. Archived score
+and prediction tables may retain Prophet IDs and their original conventions;
+display them as archived and never silently route a retired fit to another engine.
