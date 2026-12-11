@@ -1,4 +1,9 @@
-Nowl app design exploration
+FRED Nowcasting Lab design exploration
+
+These images are historical visual references. Use brief.md and
+implementation-plan.md for current naming, copy, and layout decisions.
+The app is named FRED Nowcasting Lab. Nowl appears in introductions and app
+states; headlines and navigation labels describe the app's functions.
 
 These are visual proposals for review, not implemented app screens.
 Generated with the built-in image_gen tool from the approved Nowl character.

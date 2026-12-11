@@ -1,0 +1,215 @@
+# FRED Nowcasting Lab implementation plan
+
+**Status: planning only. Start implementation after agreement on the brief.**
+
+This plan implements the [layout and copy brief](brief.md) on `look-and-feel`.
+The agreed direction combines A's research notebook with C's numbered sidebar.
+The app name is FRED Nowcasting Lab. Nowl appears in introductions and app states;
+page headlines and navigation labels describe the app's functions.
+
+## 1. Confirm the remaining design decisions
+
+Review the brief's page headlines, sidebar organization, helper copy, typography,
+and proposed welcome panel. Record changes in the brief and mark the reviewed
+items as agreed. The existing sketches establish the visual direction; their
+illustrative values, old branding, and simplified controls are not specifications
+for runtime data or behavior.
+
+Before implementation, create a short inventory of the existing UI inputs,
+outputs, actions, and conditional controls. Use it to check that every current
+function remains reachable after the layout changes.
+
+**Completion condition:** the brief contains the agreed copy and layout, with any
+remaining choices explicitly resolved.
+
+## 2. Apply the identity and visual foundation
+
+**Main files:** `app.R`, `www/app.css`, and `README.md`.
+
+- Set navigation, browser title, footer, and README product title to
+  **FRED Nowcasting Lab**. Preserve internal IDs, artifact classes, storage paths,
+  environment variable names, and setup commands.
+- Use the brief's cream paper and surface colors, warm ink, Welsh red actions,
+  ochre accents, and steel blue plot emphasis. Define reusable CSS colors and
+  spacing so cards, forms, status messages, and tables stay consistent.
+- Use Georgia headings and system sans-serif body/control text. Keep the actual
+  Shiny widgets and make their focus and disabled states readable.
+- Replace the current dark navigation with a cream header. Keep the owl mark
+  small enough to leave room for the full app name and five tabs.
+- Retain responsive navigation and the collapsible settings sidebar. At narrow
+  widths, stack cards and controls and contain scrolling inside wide tables.
+
+Use the current packages and local fonts for this foundation. Any runtime
+dependency change should have an explicit reason.
+
+**Completion condition:** the app shell renders with the new identity and theme
+on desktop and narrow screens, with readable text and visible keyboard focus.
+
+## 3. Reorganize the sidebar
+
+**Main file:** `app.R`; shared styling in `www/app.css`.
+
+Group existing controls into three independently collapsible sections. Preserve
+input names, task-button bindings, values, limits, and conditional visibility.
+
+| Section | Existing controls and information |
+| --- | --- |
+| 01 / Find your series | Data source, series search, FRED configuration status, observation request dates, vintage mode/date, demo information, Load series action. |
+| 02 / Set your window | Historical dates, gap/imputation controls, validation approach, initial training length, evaluation horizon, origin step, workload preview. |
+| 03 / Choose your methods | Model choices, Chronos status/help, automatic benchmark explanation, ARIMA seasonal option, Evaluate models action, job status. |
+
+Start all sections open on desktop. Collapsing a section must retain its values
+and must not submit a task. Keep full labels available when controls wrap onto
+multiple lines. Apply the brief's copy to static controls and dynamically rendered
+imputation and workload content.
+
+**Completion condition:** all current settings are accessible, both validation
+approaches work, and source/vintage/window controls retain their distinct roles.
+
+## 4. Update the five workspace tabs
+
+**Main files:** `app.R` and `R/chat-module.R`.
+
+| Tab | Implementation work |
+| --- | --- |
+| Series & setup | Apply the agreed heading and intro; retain loaded-source/vintage banner and snapshot metrics; prioritize the history chart and actual validation plan; group methodological explanations and raw observations below. |
+| Compare models | Keep saved-experiment context and changed-settings notices prominent; retain rankings, full scorecard, slice selection, rolling diagnostics, failures, provenance, and exports. Apply the agreed labels and explanations. |
+| Forecast | Place method/horizon controls above the chart; retain saved-evaluation context, evaluated-horizon warning, dynamic point-statistic/interval captions, values table, and export. |
+| Ask the series | Preserve this navigation label. Apply the agreed functional headline and introductory copy; keep context capture, disclosure, usage line, stale-context notice, and conversation area together. |
+| Saved experiments | Retain refresh, selection, open action, and experiment table; explain automatic saving and configured workspace storage; make empty and archived states clear. |
+
+Preserve the existing navigation values (`setup`, `compare`, `forecast`,
+`analysis`, `saved`) and the namespaced chat bindings. Moving a card or changing
+copy must not attach different data to its output. Keep current automatic
+navigation after evaluation and after opening a saved experiment.
+
+**Completion condition:** each tab follows the brief, and all current actions,
+downloads, disclosures, and result-context notices remain available.
+
+## 5. Integrate the mascot and application states
+
+**Main files:** `app.R`, `R/chat-module.R`, `www/app.css`, and new files under
+`www/branding/`. Keep the approved originals in `assets/branding/`.
+
+- Prepare appropriately sized transparent assets for the app. Use an owl-only
+  image for the header so older lettering in the approved sticker does not become
+  the app's wordmark. Keep the original sticker and concept art intact.
+- If agreed, add the welcome panel with “Welcome to FRED Nowcasting Lab,” the
+  greeting “Hi! I'm Nowl!,” the brief's body copy, and a Get started action.
+  Dismissal is session-local. The panel does not start requests or reset data,
+  experiments, conversations, or usage counters.
+- Use ready Nowl for relevant welcome/empty states, running Nowl while an actual
+  background job runs, and ruffled Nowl beside recoverable job errors.
+- Derive loading copy from the real fetch/evaluation/refit task state. Keep
+  previous results readable and preserve the existing busy guard.
+- End animation when the task completes or fails. For reduced motion, deliver
+  the static running image without activating the GIF. Keep visible status text
+  and accessible announcements in both cases.
+- Keep the actual safe error detail and task-specific next action alongside the
+  illustration. Do not add automatic retries, additional provider calls, or
+  invented progress estimates.
+
+**Completion condition:** success, failure, and reduced-motion transitions are
+correct, and the welcome panel behaves independently of analysis state.
+
+## 6. Restyle plots and tables
+
+**Main files:** `R/plots.R`, the color definitions in `R/catalog.R`,
+`www/app.css`, and presentation code in `app.R`.
+
+- Use steel blue for history-only plots and single-model forecast emphasis.
+  Keep observed history in warm ink on forecast and comparison charts.
+- Give comparison methods stable colors and complementary line patterns. Keep
+  legends, controls, hover text, and cross-chart identities consistent. A single
+  model forecast still identifies its selected method explicitly.
+- Use matching translucent bands for the intervals actually supplied, preserving
+  the saved mean/median distinction and the 80%/95% availability rules.
+- Apply a steel-blue heatmap scale with separate neutral missing/failed cells.
+  Preserve gaps and distinguish imputed previews from raw observations.
+- Keep backgrounds clean, grid lines light, labels legible, and units visible.
+  Retain table columns, numeric formats, export schemas, and contained scrolling.
+
+**Completion condition:** styling changes do not alter prediction, score,
+interval, or export values, and every compared method remains identifiable.
+
+## 7. Verify behavior and presentation
+
+Add focused regressions under `tests/testthat/` for the behavior affected by the
+redesign. Use offline fixtures and injected/mocked services. Important cases:
+
+- Sidebar reorganization preserves all controls, conditional settings, task
+  actions, and the observation-date/vintage/history distinction.
+- Welcome dismissal leaves snapshot, evaluation, forecast, and chat state intact
+  and does not trigger a request.
+- Job states show the correct copy and recover after success and failure;
+  starting another task while busy remains blocked.
+- Existing saved-result warnings and archived-method restrictions remain visible.
+- Chat context capture and stale-context behavior remain correct. Preserve
+  session counters across resets and exercise existing usage-control regressions.
+- Styled plots retain their observations, predictions, intervals, and missing
+  values. Color mappings cover active and archived display cases.
+
+Review the running app at representative wide desktop, tablet, and phone widths.
+Check the long app name, navigation collapse, focus order, collapsed sections,
+form labels, legends, long tables, contrast, status announcements, and reduced
+motion. Verify the UI with AirPassengers and existing synthetic test fixtures.
+Use mocked FRED and Chronos failures where necessary.
+
+Run from the repository root:
+
+```sh
+Rscript scripts/test.R
+Rscript scripts/smoke.R
+Rscript scripts/smoke-rolling.R
+```
+
+The chat evaluation harness has a separate lockfile and can change the shared
+library. Use it only if the implementation changes the evaluation harness or
+requires an additional check beyond the existing mocked chat tests. The live
+chat smoke, paid evaluations, live FRED/Chronos/OpenAI calls, cloud operations,
+and deployments require separate authorization under `AGENTS.md`.
+
+**Completion condition:** relevant regressions and offline smoke checks pass,
+visual review is complete, and any blocked checks are reported explicitly.
+
+## 8. Verify the deployment bundle and hand over
+
+Changes to `app.R`, `R/`, or `www/` require a refreshed manifest, including the new
+web assets. Run:
+
+```sh
+Rscript scripts/write-manifest.R
+Rscript scripts/check-deployment.R --metadata-only
+```
+
+Review the manifest diff for the intended files, dependency records, checksums,
+and exclusion of credentials, saved experiments, and private data. Full asset
+masters, design sketches, and development-only image tools stay outside the
+runtime bundle. Preserve the exclusion of Prophet and its Stan dependencies.
+
+In a disposable checkout of the completed commit, run:
+
+```sh
+Rscript scripts/restore-manifest.R
+Rscript scripts/check-deployment.R
+```
+
+The disposable checkout gets its own `.library/`, preserving the shared
+development library. Do not copy credentials or saved experiments into it. The
+full check verifies installed versions, bundled startup, asset inclusion, and
+local background forecasts. A metadata-only pass does not replace it.
+
+Finish with screenshots, a summary of changes, verification results, and any
+remaining limitations. Commit focused stages on `look-and-feel` so the changes
+are reviewable. Publishing or deployment remains a separate action.
+
+## Implementation boundaries
+
+Preserve training-only imputation, missing holdout targets, median/80% WIS
+conventions for new runs, archived scoring conventions, saved-artifact
+compatibility, and retired-method restrictions. Chat access remains limited to
+the frozen series/window and matching results. Keep reservation-based cost
+accounting and all request-path admission checks intact.
+
+The immediate deliverables are the revised brief and this plan. Runtime changes
+begin after agreement on the remaining brief details.

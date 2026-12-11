@@ -1,20 +1,21 @@
-# Nowl: layout, visual style, and interface copy
+# FRED Nowcasting Lab: layout, visual style, and interface copy
 
-**Draft 2: for discussion before implementation**
+**Draft 3: for discussion before implementation**
 
 The agreed direction is **A's research notebook with C's numbered setup sections**.
-The layout details and wording below are proposals for review. We will agree on
-the brief before building. This revision applies the talk-like-me skill to the
-headlines, interface copy, and design instructions.
+The app name is **FRED Nowcasting Lab**. Nowl appears in introductions and app
+states; page headlines describe the work. These decisions follow the review
+comments. Remaining layout details and wording are proposals for review before
+building. Copy follows the talk-like-me skill.
 
 References: [A: research notebook](a-research-notebook.png),
 [C: field guide](c-field-guide.png), and [palette](palette.json).
 
 ## 1. Product identity and voice
 
-**Proposed name:** Nowl / FRED lab
+**App name:** FRED Nowcasting Lab
 
-**Browser title:** Nowl / FRED forecasting lab
+**Browser title:** FRED Nowcasting Lab
 
 **Purpose:** Help researchers explore an economic series, compare forecasting
 methods, and retain the data and results behind each forecast.
@@ -24,6 +25,11 @@ pin give the app its character. The writing is direct, conversational, and
 technically precise. Explain what the user can do, what a result means, and what
 its limitations are. Keep the humor restrained and let the illustrations provide
 most of the playfulness.
+
+Use FRED Nowcasting Lab in the navigation, browser title, and footer. Keep Nowl's
+name in introductions and conversational copy where it serves a purpose. Page
+headlines, section headings, and navigation labels describe the app's functions.
+The chat tab keeps its current label, “Ask the series.”
 
 Use complete, natural sentences for explanations and short, concrete labels for
 controls. Avoid slogan-like sentence pairs, forced owl puns, and promotional
@@ -39,11 +45,12 @@ or quarter units wherever the loaded series makes them known.
 
 Desktop reading order:
 
-1. Cream navigation bar: a small Nowl mark, wordmark, and five tabs.
+1. Cream navigation bar: a small owl illustration, the FRED Nowcasting Lab name,
+   and five tabs.
 2. Persistent settings sidebar on the left, approximately 312 pixels wide.
 3. Main workspace: page heading, relevant data or experiment context, summary
    metrics, primary chart or task, and supporting detail.
-4. Footer: “Nowl / FRED lab” and “A research workbench for time-series forecasting.”
+4. Footer: “FRED Nowcasting Lab” and “A research workbench for time-series forecasting.”
 
 Use comfortable spacing and a main workspace that grows with the viewport. At
 very wide sizes, cap prose width while letting plots use the available space.
@@ -63,10 +70,10 @@ The five proposed tabs, in order:
 | Series & setup | Load observations and define an evaluation. |
 | Compare models | Inspect saved validation results and their limitations. |
 | Forecast | Generate and inspect a forecast from an evaluated method. |
-| Ask Nowl | Ask questions about a frozen series/window and matching results. |
+| Ask the series | Ask questions about a frozen series/window and matching results. |
 | Saved experiments | Reopen previous evaluations and final forecasts. |
 
-“Ask Nowl” is a proposed rename of the current “Ask the series” tab, for review.
+Keep these labels consistent in navigation, help text, and cross-tab links.
 
 ## 3. Visual language
 
@@ -116,6 +123,19 @@ The running GIF loops only while its associated task is running. Show the static
 running PNG when reduced motion is preferred. Status text remains visible and
 announced to assistive technology; duplicated decorative images have empty alt
 text. Never show invented progress percentages or time estimates.
+
+Proposed welcome introduction:
+
+- Heading: “Welcome to FRED Nowcasting Lab.”
+- Greeting: “Hi! I'm Nowl!”
+- Body: “Choose a series or try the offline demo to get started. You can then
+  compare forecasting methods and explore the results.”
+- Action: “Get started.”
+
+Present this as a dismissible welcome panel that appears once per Shiny session.
+It introduces the mascot without blocking the workspace or triggering data,
+model, or chat requests. After dismissal, switching tabs does not reopen it. The
+welcome panel is a proposed addition for review.
 
 ## 5. Sidebar: 01 / Find your series
 
@@ -324,9 +344,9 @@ inspect their holdout performance before choosing a method to forecast.”
 Evaluation exists, no final forecast: **Choose a method and forecast horizon.**
 “Choose a method and future horizon, then select Generate final forecast.”
 
-## 11. Ask Nowl
+## 11. Ask the series
 
-**Eyebrow:** ASK NOWL
+**Eyebrow:** NATURAL LANGUAGE ANALYSIS
 
 **Headline:** What would you like to understand about this series?
 
@@ -449,18 +469,16 @@ should not require dismissing a dialog. No automatic retries are introduced.
 
 ## 15. Build plan after agreement
 
-1. Apply the agreed colors, typography, spacing, navigation, and numbered sidebar.
-2. Integrate optimized mascot assets and accessible loading/error states.
-3. Apply the agreed tab layouts and copy while preserving input/output bindings.
-4. Update plot styling and legends consistently, keeping calculations and saved
-   experiment conventions intact.
-5. Review desktop and narrow-screen layouts, keyboard focus, text contrast,
-   reduced motion, empty states, gaps, failures, archived experiments, stale chat
-   context, and long tables. Validate with offline data and mocked external paths.
-6. Add/update focused regressions. Run the project R tests and relevant local
-   smoke checks. Regenerate/review the deployment manifest and run metadata-only
-   and full deployment checks in the appropriate restored library. Report any
-   check that cannot run. Live API calls and deployments require authorization.
+The [implementation plan](implementation-plan.md) maps this brief to the current
+Shiny files, the order of work, and verification. Its main stages are:
+
+1. Agree on the remaining layout and copy, including the welcome panel.
+2. Apply the app name, theme, and responsive layout.
+3. Group the existing controls into the three numbered sidebar sections.
+4. Apply the five tab layouts and copy, preserving their bindings and behavior.
+5. Integrate the welcome, loading, error, and reduced-motion illustrations.
+6. Update plot colors, legends, and table styling consistently.
+7. Complete functional, visual, and deployment-bundle verification.
 
 The existing forecasting engine, scoring conventions, storage compatibility,
 training-only imputation, chat boundaries, and usage accounting remain constraints
@@ -472,11 +490,12 @@ Review this draft in five passes, updating the brief as decisions are made:
 
 | Pass | Decisions to review | Current status |
 | --- | --- | --- |
-| 1. Identity and voice | Nowl / FRED lab; Ask Nowl tab name; five page headlines; amount of humor. | Proposed |
+| 1. Identity and voice | FRED Nowcasting Lab; functional headings and tab labels; Nowl in introductions and app states; five page headlines. | Name and mascot use agreed; remaining wording proposed |
 | 2. Layout | Persistent sidebar; three numbered sections; content order on each tab; narrow-screen behavior. | Proposed |
-| 3. Copy | Control labels, helper text, methodological explanations, loading/error/empty states. | Proposed |
+| 3. Copy | Control labels, helper text, methodological explanations, welcome/loading/error/empty states. | Proposed |
 | 4. Visual details | Exact palette, Georgia/system font pairing, mascot sizes, watercolor density, plot styles. | Proposed |
 | 5. Final read-through | Incorporate edits, resolve remaining choices, and explicitly agree to build this version. | Pending |
 
-The overall A + C visual direction is agreed. The layout details and wording
-remain open for review. Implementation starts after we agree on the final brief.
+The A + C visual direction, FRED Nowcasting Lab name, and role of Nowl are agreed.
+The remaining layout details and wording are open for review. Implementation
+starts after we agree on the final brief.
