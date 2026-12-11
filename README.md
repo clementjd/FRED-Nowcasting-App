@@ -1,4 +1,4 @@
-# Nowcast / FRED lab
+# FRED Nowcasting Lab
 
 A local R Shiny workbench for comparing univariate forecasts of curated FRED series. It includes tidyverts Auto-ARIMA, Peter Cotton's Laplace (`skaters-r`), naive/seasonal-naive/drift benchmarks, an optional Chronos-Bolt foundation model served by Modal, and natural language analysis through shinychat and Posit's commons harness.
 

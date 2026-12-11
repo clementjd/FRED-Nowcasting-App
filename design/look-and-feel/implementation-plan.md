@@ -1,6 +1,6 @@
 # FRED Nowcasting Lab implementation plan
 
-**Status: planning only. Start implementation after agreement on the brief.**
+**Status: implemented and verified on `look-and-feel`.**
 
 This plan implements the [layout and copy brief](brief.md) on `look-and-feel`.
 The agreed direction combines A's research notebook with C's numbered sidebar.
@@ -34,8 +34,8 @@ remaining choices explicitly resolved.
   spacing so cards, forms, status messages, and tables stay consistent.
 - Use Georgia headings and system sans-serif body/control text. Keep the actual
   Shiny widgets and make their focus and disabled states readable.
-- Replace the current dark navigation with a cream header. Keep the owl mark
-  small enough to leave room for the full app name and five tabs.
+- Replace the current dark navigation with a cream header. Align the app name
+  and five tabs, with mascot illustrations reserved for the workspace and states.
 - Retain responsive navigation and the collapsible settings sidebar. At narrow
   widths, stack cards and controls and contain scrolling inside wide tables.
 
@@ -91,9 +91,9 @@ downloads, disclosures, and result-context notices remain available.
 **Main files:** `app.R`, `R/chat-module.R`, `www/app.css`, and new files under
 `www/branding/`. Keep the approved originals in `assets/branding/`.
 
-- Prepare appropriately sized transparent assets for the app. Use an owl-only
-  image for the header so older lettering in the approved sticker does not become
-  the app's wordmark. Keep the original sticker and concept art intact.
+- Prepare appropriately sized transparent assets for the workspace and app
+  states. Keep the original sticker and concept art intact. The navigation
+  header contains the app name and tabs without a mascot image.
 - If agreed, add the welcome panel with “Welcome to FRED Nowcasting Lab,” the
   greeting “Hi! I'm Nowl!,” the brief's body copy, and a Get started action.
   Dismissal is session-local. The panel does not start requests or reset data,
@@ -211,5 +211,33 @@ compatibility, and retired-method restrictions. Chat access remains limited to
 the frozen series/window and matching results. Keep reservation-based cost
 accounting and all request-path admission checks intact.
 
-The immediate deliverables are the revised brief and this plan. Runtime changes
-begin after agreement on the remaining brief details.
+The user approved implementation and later requested a text-only navigation
+header. The implementation incorporates that amendment. Approved source artwork
+remains in `assets/branding/`; optimized runtime assets are in `www/branding/`.
+
+## Verification record
+
+| Check | Result |
+| --- | --- |
+| `Rscript scripts/test.R` | Passed, including UI state, plots, archived forecasts, deployment restore, and existing engine/chat regressions. |
+| `Rscript scripts/smoke.R` | Passed: local models, serialization, and final refit. |
+| `Rscript scripts/smoke-rolling.R` | Passed: overlapping origins, restoration, and independent final horizon. |
+| `Rscript scripts/check-deployment.R --metadata-only` | Passed with the regenerated manifest. |
+| Manifest restore and full deployment check | Passed in a disposable directory with its own restored library. |
+| Dependency records | Unchanged; new presentation helpers and four web assets added to the bundle. |
+| Browser workflow review | Single-origin and expanding-window evaluation, final forecast, saved-experiment reopening, welcome dismissal, chat-unavailable state, and credential-free fetch failure checked. |
+| Responsive review | Phone at 390 pixels, tablet at 820 pixels, and desktop at 1280/1440 pixels; no horizontal page overflow observed. |
+| Job feedback | Running GIF selected by the browser; persistent error illustration, escaping, dismissal, and sticky status placement checked. Static reduced-motion fallback covered by markup regression. |
+| Palette contrast | Body 10.72:1; help text 4.91:1; primary button 6.34:1; primary plot line 4.62:1 against their specified backgrounds. |
+
+Screenshots: [desktop](screenshots/desktop.jpg) and [mobile](screenshots/mobile.jpg).
+
+Verification exposed a pre-existing `renv` incompatibility when passing a raw
+manifest-derived lockfile list to restore. The helper now serializes that lockfile
+before restoring, with a regression that checks normalization and cleanup. This
+fix is committed separately from the visual changes.
+
+Live FRED, Chronos, and OpenAI calls and deployment were outside this verification
+run. Tests used built-in or synthetic data and mocked service paths. The chat
+evaluation harness and Python service were unchanged; their separate suites were
+not run. The checks emitted package build-version warnings without failing.

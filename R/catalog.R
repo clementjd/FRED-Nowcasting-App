@@ -17,8 +17,20 @@ model_labels <- c(naive = "Naive / random walk", snaive = "Seasonal naive",
   drift = "Random walk with drift", arima = "Auto-ARIMA",
   laplace = "Laplace", chronos = "Chronos-Bolt · Modal")
 
-model_colors <- c(naive = "#718096", snaive = "#a4764c", drift = "#8a8eaf",
-  arima = "#326de6", laplace = "#008f83", chronos = "#b33f68")
+lab_colors <- c(paper = "#F7F0E4", surface = "#FFFCF6", ink = "#3D342E",
+  muted = "#796D62", red = "#A33F32", ochre = "#C58B45", blue = "#4F7892",
+  blue_dark = "#355B72", blue_wash = "#DDEAF5", line = "#E3D7C8")
+
+model_colors <- c(naive = "#79716B", snaive = "#AF762F", drift = "#856281",
+  arima = "#4F7892", laplace = "#477C70", chronos = "#A33F32")
+
+model_linetype <- function(ids) {
+  types <- c(naive = "dashed", snaive = "dotdash", drift = "longdash",
+    arima = "solid", laplace = "twodash", chronos = "dotted")
+  result <- unname(types[ids])
+  result[is.na(result)] <- "dashed"
+  result
+}
 
 # Display archived results without making retired methods selectable for new fits.
 model_label <- function(ids) {
@@ -30,7 +42,7 @@ model_label <- function(ids) {
 
 model_colour <- function(ids) {
   colours <- unname(model_colors[ids])
-  colours[is.na(colours)] <- "#8957d8"
+  colours[is.na(colours)] <- "#66546F"
   colours
 }
 

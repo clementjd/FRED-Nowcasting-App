@@ -10,6 +10,6 @@ missing_packages <- required_packages[!vapply(required_packages, function(p) {
 }, logical(1))]
 if (length(missing_packages)) stop("Missing or outdated packages: ", paste(missing_packages,
   collapse = ", "), ". Run Rscript scripts/setup.R, then restart R.", call. = FALSE)
-for (file in c("catalog.R", "data.R", "imputation.R", "chronos.R", "models.R", "rolling.R", "evaluation.R", "storage.R", "plots.R", "chat-controls.R", "analysis.R", "chat-module.R")) {
+for (file in c("catalog.R", "data.R", "imputation.R", "chronos.R", "models.R", "rolling.R", "evaluation.R", "storage.R", "plots.R", "ui.R", "chat-controls.R", "analysis.R", "chat-module.R")) {
   source(file.path("R", file), local = FALSE)
 }

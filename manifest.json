@@ -3826,25 +3826,28 @@
   },
   "files": {
     "app.R": {
-      "checksum": "b4fe5a6ccdf4c1b7ebf8a930f28f2632"
+      "checksum": "2cf0f059644fa49462e8b864899fd8cb"
     },
     "DESCRIPTION": {
-      "checksum": "c6dc5de17750c25c43eae47ba584f0d1"
+      "checksum": "5622cb0f238102fdd625eea2f3a15818"
     },
     "R/analysis.R": {
       "checksum": "be4def79329be9ffde524f37d995798a"
     },
+    "R/bootstrap-chat.R": {
+      "checksum": "ed24f2a0e3b195b1ee3ed104055d3f27"
+    },
     "R/bootstrap.R": {
-      "checksum": "bbec92b92cbb09ebe4399e00e9769534"
+      "checksum": "e813e930822b066bc9c366c7ddad0652"
     },
     "R/catalog.R": {
-      "checksum": "e0ca45aed6e380470701bae5ca0be822"
+      "checksum": "17b2f897f1d1dbd964f8b68d000e52c0"
     },
     "R/chat-controls.R": {
       "checksum": "f6dc7d372fcf7736289c5f409948d080"
     },
     "R/chat-module.R": {
-      "checksum": "a3855e00005f73fe17accfde24b7bfa4"
+      "checksum": "2e94c2c8890fe0cee9f94913b4956d6a"
     },
     "R/chronos.R": {
       "checksum": "fe47b57a1095ceec5aeec3fa76fa68a7"
@@ -3862,7 +3865,7 @@
       "checksum": "c313ce5388d4bdab301fbc327914a61e"
     },
     "R/plots.R": {
-      "checksum": "939928630ea395452f8df09eda51b120"
+      "checksum": "8f1e8552939c030781f8a34f7651e96d"
     },
     "R/rolling.R": {
       "checksum": "16109fea5ae46c30400de516b39973b7"
@@ -3870,11 +3873,23 @@
     "R/storage.R": {
       "checksum": "fe63b8a01c4b1c31a981e359f2697778"
     },
-    "www/app.css": {
-      "checksum": "e38d8afb803d5619d81d92fa2f53ae68"
+    "R/ui.R": {
+      "checksum": "99472b53287ad537ccfc8d17eeddc069"
     },
-    "R/bootstrap-chat.R": {
-      "checksum": "ed24f2a0e3b195b1ee3ed104055d3f27"
+    "www/app.css": {
+      "checksum": "a672859d147e1b724482dcfe28eb0e8a"
+    },
+    "www/branding/nowl-error.png": {
+      "checksum": "487a34984a0a1c856a0207e07d9a8f57"
+    },
+    "www/branding/nowl-ready.png": {
+      "checksum": "fe58333d80e5e382a398aa33b06424d5"
+    },
+    "www/branding/nowl-running.gif": {
+      "checksum": "7344e47fed06da0b4b57a96ad815b073"
+    },
+    "www/branding/nowl-running.png": {
+      "checksum": "8a63784e9a6e27bc63cb206662b4fae7"
     }
   },
   "users": null

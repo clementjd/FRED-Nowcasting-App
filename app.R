@@ -25,94 +25,93 @@ eyebrow <- function(text) shiny::div(class = "eyebrow", text)
 metric <- function(label, value, detail = NULL) shiny::div(class = "metric",
   shiny::div(class = "metric-label", label), shiny::div(class = "metric-value", value),
   shiny::div(class = "metric-detail", detail))
-empty_state <- function(title, text) shiny::div(class = "empty-state",
-  shiny::div(class = "empty-icon", "∿"), shiny::h3(title), shiny::p(text))
 chart_card <- function(title, subtitle, output) bslib::card(
   bslib::card_header(shiny::div(class = "chart-heading", shiny::h3(title), shiny::p(subtitle))), output)
 fmt <- function(x, digits = 2L) ifelse(is.finite(x), formatC(x, format = "f", digits = digits, big.mark = ","), "—")
 
 catalog <- series_catalog()
 choices <- stats::setNames(catalog$id, paste(catalog$title, "·", catalog$id, "·", catalog$category))
-theme <- commons::commons_theme(primary = "#244e98", secondary = "#52627a",
-  bg = "#f6f1e7", fg = "#17283f", base_font = "system-ui", border_radius = "0.7rem",
+theme <- commons::commons_theme(primary = lab_colors[["red"]], secondary = lab_colors[["blue_dark"]],
+  bg = lab_colors[["paper"]], fg = lab_colors[["ink"]], base_font = "system-ui", border_radius = "0.75rem",
   "color-contrast-dark" = "#000000", "color-contrast-light" = "#ffffff")
 
 ui <- bslib::page_navbar(
-  title = shiny::div(class = "brand", shiny::span(class = "brand-mark", "N"),
-    shiny::span("Nowcast", shiny::span(class = "brand-light", " / FRED lab"))),
-  id = "workspace", selected = "setup", theme = theme, window_title = "Nowcast / FRED lab",
-  navbar_options = bslib::navbar_options(bg = "#12253f", theme = "dark"),
+  title = shiny::div(class = "brand", "FRED Nowcasting Lab"),
+  id = "workspace", selected = "setup", theme = theme, window_title = "FRED Nowcasting Lab",
+  navbar_options = bslib::navbar_options(bg = lab_colors[["surface"]], theme = "light", collapsible = TRUE),
   fillable = FALSE, padding = c(24, 30, 32, 30),
   header = shiny::tags$head(shiny::tags$link(rel = "stylesheet", href = "app.css")),
-  sidebar = bslib::sidebar(width = 316, bg = "#fffcf6", open = "desktop", title = "Experiment settings",
-    shiny::div(class = "sidebar-intro", "One series. A fair comparison. A reproducible forecast."),
-    eyebrow("DATA SOURCE"),
-    shiny::radioButtons("source", NULL, choices = c("FRED API" = "fred", "Offline demo" = "demo"),
-      selected = if (fred_key_available()) "fred" else "demo", inline = TRUE),
-    shiny::conditionalPanel("input.source == 'fred'",
-      shiny::selectizeInput("series", "Find an economic series", choices = choices, selected = "UNRATE",
-        options = list(placeholder = "Search title, ID, or category…")),
-      shiny::uiOutput("key_status"),
-      shiny::dateRangeInput("fetch_range", "Observation dates to request", start = "1900-01-01",
-        end = Sys.Date(), format = "yyyy-mm-dd", separator = "to"),
-      shiny::radioButtons("vintage_mode", "Data vintage", choices = c("Latest available" = "latest",
-        "As of a date" = "specific"), selected = "latest"),
-      shiny::conditionalPanel("input.vintage_mode == 'specific'",
-        shiny::dateInput("vintage_date", "Vintage date", value = Sys.Date(), format = "yyyy-mm-dd")),
-      shiny::div(class = "field-help", "Observation dates select periods to download. Vintage selects the version of those observations. Load again after changing these settings.")),
-    shiny::conditionalPanel("input.source == 'demo'",
-      shiny::div(class = "source-note", shiny::strong("AirPassengers · 1949–1960"),
-        shiny::br(), "Built-in R dataset. No API key needed. This is not FRED data.")),
-    bslib::input_task_button("load_data", "Load series", class = "btn-outline-primary w-100"),
-    shiny::tags$hr(), eyebrow("HISTORICAL WINDOW"),
-    shiny::dateRangeInput("history", "History available to this experiment", start = "1950-01-01",
-      end = "1960-12-01", format = "yyyy-mm-dd", separator = "to"),
-    shiny::div(class = "field-help", "Training starts at the beginning of this window and expands at each forecast origin."),
-    shiny::uiOutput("imputation_ui"),
-    shiny::radioButtons("validation", "Validation", choices = c("Expanding windows" = "expanding", "Single origin" = "single"), selected = "expanding"),
-    shiny::numericInput("holdout", "Evaluation horizon (Y)", 12, min = 1, max = 60, step = 1),
-    shiny::conditionalPanel("input.validation == 'expanding'",
-      shiny::numericInput("initial", "Initial training periods", 60, min = 12, step = 1),
-      shiny::numericInput("slice_step", "Advance origin by (X periods)", 3, min = 1, step = 1)),
-    shiny::uiOutput("split_preview"),
-    shiny::tags$hr(), eyebrow("FORECASTING METHODS"),
-    shiny::checkboxGroupInput("methods", NULL,
-      choices = c("Auto-ARIMA · tidyverts" = "arima", "Laplace · Peter Cotton" = "laplace",
-        "Chronos-Bolt · Modal" = "chronos"),
-      selected = c("arima", "laplace")),
-    shiny::uiOutput("chronos_status"),
-    shiny::div(class = "field-help", "Chronos uses remote pretrained inference and supplies an 80% interval. Its first request after idle may take longer."),
-    shiny::div(class = "baseline-note", "Always compared with naive, seasonal naive, and drift benchmarks."),
-    shiny::checkboxInput("seasonal", "Allow seasonal terms in ARIMA", TRUE),
-    shiny::div(class = "field-help", "Laplace uses its built-in adaptive candidate set. Forecasts stay in the series' original units."),
-    bslib::input_task_button("run_models", "Evaluate models", class = "btn-primary w-100"),
+  sidebar = bslib::sidebar(width = 312, bg = lab_colors[["surface"]], open = "desktop", title = "Experiment settings",
+    shiny::div(class = "sidebar-intro", "Choose your data, evaluation window, and forecasting methods."),
     shiny::uiOutput("job_status"),
-    shiny::tags$hr(), shiny::div(class = "sidebar-foot", "LOCAL RESEARCH WORKBENCH", shiny::br(),
-      "Expanding-window validation · saved model artifacts")),
+    settings_section("01", "Find your series",
+      shiny::radioButtons("source", "Data source", choices = c("FRED API" = "fred", "Offline demo" = "demo"),
+        selected = if (fred_key_available()) "fred" else "demo", inline = TRUE),
+      shiny::conditionalPanel("input.source == 'fred'",
+        shiny::selectizeInput("series", "Find an economic series", choices = choices, selected = "UNRATE",
+          options = list(placeholder = "Search by title, series ID, or category…")),
+        shiny::uiOutput("key_status"),
+        shiny::dateRangeInput("fetch_range", "Observation dates to request", start = "1900-01-01",
+          end = Sys.Date(), format = "yyyy-mm-dd", separator = "to"),
+        shiny::radioButtons("vintage_mode", "Data vintage", choices = c("Latest available" = "latest",
+          "As of a date" = "specific"), selected = "latest"),
+        shiny::conditionalPanel("input.vintage_mode == 'specific'",
+          shiny::dateInput("vintage_date", "Vintage date", value = Sys.Date(), format = "yyyy-mm-dd")),
+        shiny::div(class = "field-help", "Observation dates choose the periods to download. Vintage chooses the version of those observations. Load the series again after changing these settings.")),
+      shiny::conditionalPanel("input.source == 'demo'",
+        shiny::div(class = "source-note", shiny::strong("AirPassengers · 1949–1960"),
+          shiny::p("A built-in monthly dataset. No API key needed. This is not FRED data."))),
+      bslib::input_task_button("load_data", "Load series", class = "btn-outline-primary w-100")),
+    settings_section("02", "Set your window",
+      shiny::dateRangeInput("history", "Historical window", start = "1950-01-01",
+        end = "1960-12-01", format = "yyyy-mm-dd", separator = "to"),
+      shiny::div(class = "field-help", "Choose the observations available to this experiment."),
+      shiny::uiOutput("imputation_ui"),
+      shiny::radioButtons("validation", "Validation approach", choices = c("Expanding windows" = "expanding", "Single origin" = "single"), selected = "expanding"),
+      shiny::conditionalPanel("input.validation == 'expanding'",
+        shiny::p(class = "field-help", "Training starts at the beginning of your window. Each origin forecasts the full horizon, then training expands by the origin step.")),
+      shiny::conditionalPanel("input.validation == 'single'",
+        shiny::p(class = "field-help", "Train on the earlier observations and evaluate on the final holdout periods.")),
+      shiny::numericInput("holdout", "Evaluation horizon (periods ahead)", 12, min = 1, max = 60, step = 1),
+      shiny::conditionalPanel("input.validation == 'expanding'",
+        shiny::numericInput("initial", "Initial training periods", 60, min = 12, step = 1),
+        shiny::numericInput("slice_step", "Advance origin by (periods)", 3, min = 1, step = 1)),
+      shiny::uiOutput("split_preview")),
+    settings_section("03", "Choose your methods",
+      shiny::checkboxGroupInput("methods", "Forecasting methods",
+        choices = c("Auto-ARIMA · tidyverts" = "arima", "Laplace · Peter Cotton" = "laplace",
+          "Chronos-Bolt · Modal" = "chronos"), selected = c("arima", "laplace")),
+      shiny::uiOutput("chronos_status"),
+      shiny::p(class = "field-help", "Chronos uses remote pretrained inference and supplies an 80% interval. Evaluation may make a request for each validation slice. The first request after idle can take longer."),
+      shiny::div(class = "baseline-note", "Always compared with naive, seasonal naive, and drift benchmarks."),
+      shiny::checkboxInput("seasonal", "Allow seasonal terms in ARIMA", TRUE),
+      shiny::p(class = "field-help", "Laplace uses its built-in adaptive candidate set. Forecasts stay in the series’ original units."),
+      bslib::input_task_button("run_models", "Evaluate models", class = "btn-primary w-100")),
+    shiny::div(class = "sidebar-foot", "Monthly and quarterly series", shiny::br(),
+      "Validation results and forecasts save automatically.")),
 
   bslib::nav_panel("Series & setup", value = "setup",
-    shiny::div(class = "page-heading", eyebrow("THE FORECASTING WORKBENCH"),
-      shiny::h1("How much signal is in your series?"),
-      shiny::p("Compare familiar methods against simple benchmarks. Keep the evidence behind every forecast.")),
+    nowl_welcome_ui("welcome"),
+    page_heading("SERIES & SETUP", "Explore the data and set up your evaluation.",
+      "Load a series, choose a historical window, and decide how to evaluate the forecasting methods.", illustration = TRUE),
     shiny::uiOutput("data_banner"), shiny::uiOutput("series_metrics"),
-    chart_card("Explore the historical window", "Shading marks the evaluation region. Each forecast uses only the observations before its origin.",
+    chart_card("Explore the historical window", "Shading marks periods used for evaluation. Each forecast uses only observations before its origin.",
       plotly::plotlyOutput("history_plot", height = "350px")),
     bslib::card(bslib::card_header("Validation slice plan"), DT::DTOutput("slice_preview")),
-    bslib::layout_columns(
-      bslib::card(bslib::card_header("A comparison you can inspect"),
-        shiny::p("At each origin, every model issues a complete Y-period forecast with no holdout updates. The training start stays fixed while the origin advances X periods."),
-        shiny::div(class = "pill-row", shiny::span(class = "pill", "Same information"),
-          shiny::span(class = "pill", "No holdout updates"), shiny::span(class = "pill", "Saved fits"))),
-      bslib::card(bslib::card_header("Know what the experiment answers"),
-        shiny::p("FRED runs use one selected vintage. A single vintage does not reproduce the information available at each historical forecast origin."),
-        shiny::p(class = "muted", "This first release supports monthly and quarterly univariate series. Missing values are handled only by an imputation method you choose and apply explicitly; every imputation is recorded with the experiment."))),
-    bslib::accordion(bslib::accordion_panel("Inspect the observations", DT::DTOutput("observations")), open = FALSE)),
+    shiny::div(class = "field-note", shiny::h3("About this comparison"),
+      shiny::p("Each method gets the same training history and is compared with naive, seasonal naive, and drift forecasts.")),
+    bslib::accordion(
+      bslib::accordion_panel("What this experiment can tell you",
+        shiny::p("At each origin, every method issues a complete forecast without holdout updates. Expanding windows keep the training start fixed as the origin advances."),
+        shiny::p("A selected FRED vintage does not recreate the information available at each historical origin. Pretrained Chronos weights may also have seen periods in an evaluation window."),
+        shiny::p("Monthly and quarterly univariate series are supported. Imputation is chosen explicitly and recorded with the experiment; it is recomputed within each expanding-window training slice.")),
+      bslib::accordion_panel("Inspect the observations", DT::DTOutput("observations")), open = FALSE)),
 
   bslib::nav_panel("Compare models", value = "compare",
-    shiny::div(class = "page-heading", eyebrow("HOLDOUT EVALUATION"), shiny::h1("Let the benchmarks set the bar."),
-      shiny::p("Lower error is better. A model earns its complexity by improving on a simple forecast.")),
+    page_heading("HOLDOUT EVALUATION", "Compare methods against the benchmarks.",
+      "Compare holdout errors and prediction intervals to assess whether a method improves on the simple benchmarks."),
     shiny::uiOutput("comparison_state"), shiny::uiOutput("evaluation_metrics"),
-    chart_card("Inspect a validation slice", "Solid charcoal is observed data. Colored lines were issued at this slice's forecast origin.",
+    chart_card("Inspect a validation slice", "Charcoal shows observations. Colored lines show forecasts issued at the selected origin.",
       shiny::tagList(shiny::selectInput("inspect_slice", "Forecast origin", choices = NULL),
         shiny::checkboxGroupInput("visible_models", NULL, choices = NULL, inline = TRUE),
         plotly::plotlyOutput("evaluation_plot", height = "350px"))),
@@ -121,15 +120,15 @@ ui <- bslib::page_navbar(
       DT::DTOutput("scores"), shiny::p(class = "table-footnote", shiny::textOutput("scoring_note", inline = TRUE))),
     shiny::uiOutput("rolling_views"),
     bslib::layout_columns(
-      chart_card("Holdout forecast errors", "Observed minus predicted; these are out-of-sample errors, not fitted residuals.",
+      chart_card("Holdout forecast errors", "Observed minus predicted. These are out-of-sample errors.",
         shiny::tagList(shiny::selectInput("diagnostic_model", "Inspect a model", choices = NULL),
           plotly::plotlyOutput("error_plot", height = "250px"))),
       bslib::card(bslib::card_header("Fit details & warnings"), shiny::uiOutput("fit_details"))),
-    shiny::div(class = "section-note", "These slices are used for model selection, not an untouched final test. Overlapping holdouts contain dependent errors. FRED runs use a single vintage, not historical release-time information.")),
+    shiny::div(class = "section-note", "These evaluations are used for model selection, so their scores do not provide an independent final test. Overlapping holdouts contain dependent errors. A selected FRED vintage does not recreate historical release-time data.")),
 
   bslib::nav_panel("Forecast", value = "forecast",
-    shiny::div(class = "page-heading", eyebrow("REFIT & FORECAST"), shiny::h1("Turn a comparison into a forecast."),
-      shiny::p("Choose an evaluated method. R models are refitted on the full window; Chronos receives that full history as its forecasting context.")),
+    page_heading("REFIT & FORECAST", "Generate a forecast from your selected model.",
+      "Choose an evaluated method and a forecast horizon to generate predictions with the available uncertainty intervals."),
     shiny::uiOutput("forecast_state"),
     bslib::card(shiny::div(class = "forecast-controls",
       shiny::selectInput("forecast_model", "Forecasting method", choices = NULL),
@@ -138,7 +137,8 @@ ui <- bslib::page_navbar(
       bslib::input_task_button("refit", "Generate final forecast", class = "btn-primary")),
       shiny::p(class = "field-help", "Choose 1–60 future periods: months for monthly series or quarters for quarterly series. You can change this without repeating the holdout evaluation.")),
     shiny::uiOutput("forecast_metrics"),
-    chart_card("The next chapter", shiny::textOutput("interval_note", inline = TRUE),
+    shiny::uiOutput("forecast_preview_state"),
+    chart_card("Your forecast", shiny::textOutput("interval_note", inline = TRUE),
       plotly::plotlyOutput("forecast_plot", height = "380px")),
     bslib::card(bslib::card_header(shiny::div(class = "card-title-row", shiny::h3("Forecast values"),
       shiny::downloadButton("download_forecast", "Export forecast", class = "btn-sm btn-outline-secondary"))),
@@ -147,22 +147,30 @@ ui <- bslib::page_navbar(
   bslib::nav_panel("Ask the series", value = "analysis", analysis_chat_ui("analysis")),
 
   bslib::nav_panel("Saved experiments", value = "saved",
-    shiny::div(class = "page-heading", eyebrow("YOUR LOCAL RESEARCH RECORD"), shiny::h1("Keep the result. Keep the reasoning."),
-      shiny::p("Reload an experiment with its original data, scores, fitted models, and any final forecasts.")),
+    page_heading("SAVED EXPERIMENTS", "Return to a saved experiment.",
+      "Reopen an experiment with its original observations, scores, and saved forecasts."),
+    shiny::uiOutput("saved_empty"),
     bslib::card(bslib::card_header(shiny::div(class = "card-title-row", shiny::h3("Experiment library"),
       shiny::actionButton("refresh_saved", "Refresh", class = "btn-sm btn-outline-secondary"))),
       shiny::selectInput("saved_run", "Saved experiment", choices = NULL),
       shiny::actionButton("open_saved", "Open experiment", class = "btn-primary"),
       DT::DTOutput("saved_table")),
-    bslib::card(bslib::card_header("What is retained"),
-      shiny::p("Each experiment keeps the raw snapshot, data hash, configuration, training and holdout rows, fitted model objects, forecasts, scores, warnings, and R session information. Final refits are separate artifacts."),
-      shiny::p(class = "muted", "Saved files belong to this local workspace. External storage and access controls will be needed before a shared cloud deployment.")),
+    bslib::card(bslib::card_header("What is saved"),
+      shiny::p("Each experiment keeps its data snapshot, settings, scores, forecasts, warnings, and reproducibility details. Evaluations save automatically. Final forecasts are retained with the experiment."),
+      shiny::tags$details(shiny::tags$summary("Reproducibility details"),
+        shiny::p("Saved artifacts include the data hash, training and holdout rows, fitted model objects or Chronos responses, imputation logs, and R session information. Final refits are separate artifacts.")),
+      shiny::p(class = "muted", "Experiments are stored in this app’s configured workspace. Shared or cloud hosting needs appropriate storage and access controls.")),
     shiny::div(class = "section-note", "Chronos responses retain model revision and request provenance. Open an experiment, then use Ask the series to discuss its results.")),
-  footer = shiny::div(class = "app-footer", shiny::span("Nowcast / FRED lab"),
-    shiny::span("Research evidence, before model confidence."))
+  footer = shiny::div(class = "app-footer", shiny::span("FRED Nowcasting Lab"),
+    shiny::span("A research workbench for time-series forecasting."))
 )
 
 server <- function(input, output, session) {
+  nowl_welcome_server("welcome")
+  job_error <- shiny::reactiveVal(NULL)
+  refit_method <- shiny::reactiveVal(NULL)
+  report_job_error <- function(action, detail) job_error(list(action = action, detail = detail))
+  shiny::observeEvent(input$dismiss_job_error, job_error(NULL), ignoreInit = TRUE)
   snapshot <- shiny::reactiveVal(NULL)
   run <- shiny::reactiveVal(NULL)
   final <- shiny::reactiveVal(NULL)
@@ -201,7 +209,7 @@ server <- function(input, output, session) {
   }, once = TRUE)
 
   shiny::observeEvent(input$load_data, {
-    if (busy()) return(shiny::showNotification("Wait for the current job to finish.", type = "message"))
+    if (busy()) return(shiny::showNotification("Please wait for the current job to finish.", type = "message"))
     payload <- list(source = input$source, id = input$series)
     if (identical(input$source, "fred")) {
       if (length(input$fetch_range) != 2L || anyNA(input$fetch_range) ||
@@ -213,13 +221,14 @@ server <- function(input, output, session) {
       payload$observation_end <- input$fetch_range[[2]]
       payload$vintage_date <- if (identical(input$vintage_mode, "specific")) input$vintage_date else NULL
     }
+    job_error(NULL)
     load_task$invoke(payload)
   })
   shiny::observeEvent(load_task$result(), {
     result <- load_task$result()
-    if (!result$ok) return(shiny::showNotification(result$error, type = "error", duration = NULL))
+    if (!result$ok) return(report_job_error("fetch", result$error))
     apply_snapshot(result$value)
-    shiny::showNotification("Series loaded. Choose your window and evaluate.", type = "message")
+    shiny::showNotification("The series is loaded. Choose a historical window and evaluate the methods.", type = "message")
   })
 
   # Missing values in the currently selected window only. Gaps outside the
@@ -244,7 +253,7 @@ server <- function(input, output, session) {
     shiny::div(
       if (is.null(applied)) shiny::div(class = "validation-note",
         shiny::strong(paste(nrow(gaps), "observation(s) are missing in this window.")),
-        shiny::br(), "Choose how to handle them before evaluating. The red markers on the plot show where."),
+        shiny::br(), "Choose and apply an imputation method before evaluating. Red markers show the missing periods."),
       shiny::div(class = "imputation-controls",
         shiny::selectInput("imputation_method",
           label = shiny::tagList("Imputation method",
@@ -254,7 +263,7 @@ server <- function(input, output, session) {
           selected = if (!is.null(applied)) applied$method else ""),
         shiny::actionButton("apply_imputation", "Apply imputation", class = "btn-outline-primary")),
       if (!is.null(applied)) shiny::div(class = "imputation-log",
-        shiny::strong(paste(if (identical(input$validation, "expanding")) "Preview only:" else "Applied:", applied$method_label)),
+        shiny::strong(paste(if (identical(input$validation, "expanding")) "Imputation preview:" else "Applied:", applied$method_label)),
         if (identical(input$validation, "expanding")) shiny::p(class = "field-help",
           "Evaluation recomputes imputation inside each training slice. Missing holdout targets are excluded from scores; they are never imputed."),
         shiny::tags$pre(paste(imputation_log_lines(applied), collapse = "\n")))
@@ -289,7 +298,7 @@ server <- function(input, output, session) {
       initial = input$initial, step = input$slice_step)
   })
   shiny::observeEvent(input$run_models, {
-    if (busy()) return(shiny::showNotification("Wait for the current job to finish.", type = "message"))
+    if (busy()) return(shiny::showNotification("Please wait for the current job to finish.", type = "message"))
     if (is.null(snapshot())) return(shiny::showNotification("Load a series first.", type = "error"))
     if (nrow(window_gaps()) && is.null(imputation_applied())) {
       return(shiny::showNotification(paste("This window has", nrow(window_gaps()),
@@ -299,7 +308,10 @@ server <- function(input, output, session) {
     spec <- tryCatch(current_spec(), error = function(e) {
       shiny::showNotification(conditionMessage(e), type = "error", duration = NULL); NULL
     })
-    if (!is.null(spec)) evaluate_task$invoke(spec)
+    if (!is.null(spec)) {
+      job_error(NULL)
+      evaluate_task$invoke(spec)
+    }
   })
   set_run <- function(x) {
     run(x)
@@ -326,40 +338,48 @@ server <- function(input, output, session) {
   }
   shiny::observeEvent(evaluate_task$result(), {
     result <- evaluate_task$result()
-    if (!result$ok) return(shiny::showNotification(result$error, type = "error", duration = NULL))
+    if (!result$ok) return(report_job_error("evaluate", result$error))
     set_run(result$value)
     bslib::nav_select("workspace", "compare", session = session)
-    shiny::showNotification("Evaluation saved. Compare the results, then choose a model to refit.", type = "message")
+    shiny::showNotification("Your evaluation is saved. Compare the results before choosing a method to forecast.", type = "message")
   })
   shiny::observeEvent(input$refit, {
-    if (busy()) return(shiny::showNotification("Wait for the current job to finish.", type = "message"))
+    if (busy()) return(shiny::showNotification("Please wait for the current job to finish.", type = "message"))
     if (is.null(run())) return(shiny::showNotification("Evaluate models first.", type = "error"))
     shiny::req(input$forecast_model)
+    job_error(NULL)
+    refit_method(input$forecast_model)
     refit_task$invoke(list(run = run(), model = input$forecast_model, horizon = input$horizon))
   })
   shiny::observeEvent(refit_task$result(), {
     result <- refit_task$result()
-    if (!result$ok) return(shiny::showNotification(result$error, type = "error", duration = NULL))
+    if (!result$ok) return(report_job_error("refit", result$error))
     set_run(result$value)
-    shiny::showNotification("Full-history refit and forecast saved.", type = "message")
+    shiny::showNotification("Forecast saved with your experiment.", type = "message")
   })
   # Unexpected future/worker failures should be visible without dropping old results.
   for (task in list(load_task, evaluate_task, refit_task)) local({
     t <- task
     shiny::observe({
       if (t$status() == "error") tryCatch(t$result(), error = function(e)
-        shiny::showNotification("The background worker failed. Your existing results are unchanged; retry the job.", type = "error", duration = NULL))
+        report_job_error("worker", "The background worker failed. Retry the job when you are ready."))
     })
   })
 
-  output$key_status <- shiny::renderUI(shiny::div(class = if (fred_key_available()) "key-ready" else "key-missing",
-    if (fred_key_available()) "FRED_API_KEY is configured" else "FRED_API_KEY is not configured. Offline demo is available."))
-  output$chronos_status <- shiny::renderUI(shiny::div(class = if (chronos_configured()) "key-ready" else "key-missing",
-    if (chronos_configured()) "Chronos service credentials configured" else
-      "Chronos needs CHRONOS_SERVICE_URL, MODAL_KEY, and MODAL_SECRET in .Renviron."))
+  output$key_status <- shiny::renderUI(shiny::tagList(
+    shiny::div(class = if (fred_key_available()) "key-ready" else "key-missing",
+      if (fred_key_available()) "FRED connection configured." else "FRED is not configured here. You can explore the offline demo."),
+    if (!fred_key_available()) configuration_help("FRED setup", "Configure FRED_API_KEY on the server, or in the ignored local .Renviron file, and restart the app.")))
+  output$chronos_status <- shiny::renderUI(shiny::tagList(
+    shiny::div(class = if (chronos_configured()) "key-ready" else "key-missing",
+      if (chronos_configured()) "Chronos service configured." else "Chronos is unavailable until its service is configured."),
+    if (!chronos_configured()) configuration_help("Chronos setup", "Configure CHRONOS_SERVICE_URL, MODAL_KEY, and MODAL_SECRET on the server, or in the ignored local .Renviron file.")))
   output$job_status <- shiny::renderUI({
-    if (busy()) shiny::div(class = "job-note", "Working in the background… You can keep exploring existing results.")
+    state <- workbench_job_state(load_task$status(), evaluate_task$status(), refit_task$status(), refit_method())
+    job_status_ui(state, job_error())
   })
+  # The empty status region is hidden between jobs, but must still receive updates.
+  shiny::outputOptions(output, "job_status", suspendWhenHidden = FALSE)
   output$split_preview <- shiny::renderUI({
     if (is.null(snapshot())) return(shiny::div(class = "field-help", "Load a series to preview dates."))
     tryCatch({
@@ -397,7 +417,7 @@ server <- function(input, output, session) {
   inspected_run <- shiny::reactive({ shiny::req(run()); evaluation_slice(run(), input$inspect_slice) })
   output$data_banner <- shiny::renderUI({
     x <- snapshot()
-    if (is.null(x)) return(empty_state("Start with an economic series", "Search the catalog and load data from FRED, or select the offline demo."))
+    if (is.null(x)) return(empty_state("Load a series to get started.", "Choose a FRED series and select Load series, or start with the offline demo."))
     shiny::div(class = "data-banner", shiny::div(shiny::span(class = "source-badge", x$metadata$id),
       shiny::strong(x$metadata$title), shiny::p(paste(x$metadata$source, "·", x$metadata$seasonal_adjustment))),
       shiny::span(class = "vintage-note", if (x$metadata$id == "AIRPASSENGERS") "OFFLINE DEMO · NOT FRED" else
@@ -435,12 +455,12 @@ server <- function(input, output, session) {
   })
 
   output$comparison_state <- shiny::renderUI({
-    if (is.null(run())) return(empty_state("Your model comparison will appear here", "Load a series, choose a window, and select Evaluate models."))
+    if (is.null(run())) return(empty_state("Evaluate models to see a comparison.", "Load a series, choose your window and methods, then select Evaluate models."))
     x <- run()
     changed <- tryCatch(!identical(evaluation_signature(current_spec()), evaluation_signature(x$spec)), error = function(e) TRUE)
     shiny::div(class = "run-context", shiny::strong(paste(x$spec$snapshot$metadata$id, "·", x$id)),
       shiny::p(paste("Evaluated", x$created_at, "·", x$spec$snapshot$metadata$vintage_policy)),
-      if (changed) shiny::div(class = "validation-note", "Settings have changed. These results still belong to the saved experiment; evaluate again to apply the new settings."),
+      if (changed) shiny::div(class = "validation-note", "Settings have changed. These results belong to the saved experiment. Evaluate again to use the new settings."),
       if (length(x$failures)) shiny::div(class = "validation-note", if (is.null(x$slices))
         paste("Some methods failed:", paste(names(x$failures), unlist(x$failures), sep = ": ", collapse = "; ")) else
         paste(nrow(x$slice_failures), "slice/method fits failed. Incomplete methods are ranked after complete methods; inspect failures below.")))
@@ -523,7 +543,7 @@ server <- function(input, output, session) {
     names(x) <- c("Method", if (index == "origin") "Forecast origin" else "Periods ahead", "MAE", "RMSE", "MASE", "WIS",
       "Scored forecasts", "Skill vs naive", "Failed slices")
     DT::datatable(x, rownames = FALSE, options = list(dom = "tip", pageLength = 8, scrollX = TRUE)) |>
-      DT::formatStyle("Failed slices", color = DT::styleInterval(0, c("#52627a", "#a63636"))) |>
+      DT::formatStyle("Failed slices", color = DT::styleInterval(0, c(lab_colors[["muted"]], lab_colors[["red"]]))) |>
       DT::formatRound(c("MAE", "RMSE", "MASE", "WIS"), 3) |> DT::formatPercentage("Skill vs naive", 1)
   }
   output$slice_scores <- DT::renderDT({ shiny::req(run()$slices); validation_table(run()$slice_scores, "origin") })
@@ -562,7 +582,7 @@ server <- function(input, output, session) {
   })
 
   output$forecast_state <- shiny::renderUI({
-    if (is.null(run())) return(empty_state("Evaluate before forecasting", "Choose a model after inspecting its holdout performance."))
+    if (is.null(run())) return(empty_state("Evaluate the models before forecasting.", "Evaluate models and inspect their holdout performance before choosing a method to forecast."))
     x <- run()
     shiny::div(class = "run-context", shiny::strong(paste(x$spec$snapshot$metadata$id, "·", x$spec$snapshot$metadata$title)),
       shiny::p(paste(if (identical(input$forecast_model, "chronos")) "Chronos context uses" else "Refit uses",
@@ -577,6 +597,10 @@ server <- function(input, output, session) {
         paste("Training imputation:", imputation_methods()[[x$spec$imputation$method]]$label,
           if (!is.null(x$slices)) "· applied separately within each training slice and recomputed for the final full-history fit." else
             "· recorded in the saved evaluation.")))
+  })
+  output$forecast_preview_state <- shiny::renderUI({
+    if (!is.null(run()) && is.null(final())) empty_state("Choose a method and forecast horizon.",
+      "Choose a method and future horizon, then select Generate final forecast.")
   })
   output$forecast_metrics <- shiny::renderUI({
     shiny::req(run(), final()); f <- final()
@@ -619,11 +643,15 @@ server <- function(input, output, session) {
     shiny::updateSelectInput(session, "saved_run", choices = choices)
   })
   shiny::observeEvent(input$refresh_saved, revision(revision() + 1L))
+  output$saved_empty <- shiny::renderUI({
+    if (!nrow(saved())) empty_state("No experiments have been saved yet.",
+      "Run an evaluation to save your first experiment here.")
+  })
   output$saved_table <- DT::renderDT(DT::datatable(saved(), rownames = FALSE,
     options = list(pageLength = 8, dom = "tip", scrollX = TRUE)))
   shiny::observeEvent(input$open_saved, {
     shiny::req(input$saved_run)
-    if (busy()) return(shiny::showNotification("Wait for the current job to finish.", type = "message"))
+    if (busy()) return(shiny::showNotification("Please wait for the current job to finish.", type = "message"))
     tryCatch({
       x <- load_experiment(input$saved_run, storage)
       apply_snapshot(x$spec$snapshot)

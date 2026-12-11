@@ -1,11 +1,10 @@
 analysis_chat_ui <- function(id) {
   ns <- shiny::NS(id)
   shiny::tagList(
-    shiny::div(class = "page-heading", shiny::div(class = "eyebrow", "NATURAL LANGUAGE ANALYSIS"),
-      shiny::h1("Ask the series."),
-      shiny::p("Explore the observations and the evidence behind your model comparisons.")),
+    page_heading("NATURAL LANGUAGE ANALYSIS", "What would you like to understand about this series?",
+      "Ask about the observations, changes over time, or results from a matching saved experiment."),
     bslib::card(
-      shiny::div(class = "card-title-row", shiny::h3("Conversation data"),
+      shiny::div(class = "card-title-row", shiny::h3("This conversation’s data"),
         shiny::actionButton(ns("start"), "Use current series & window", class = "btn-primary")),
       shiny::uiOutput(ns("context")),
       shiny::p(class = "field-help", "OpenAI receives your questions and the selected observations or results used to answer them. Chat history lasts for this session.")),
@@ -40,8 +39,9 @@ analysis_chat_server <- function(id, snapshot, history, run, agent_factory = bui
       analysis_context(snapshot(), h[[1]], h[[2]], run())
     })
     output$context <- shiny::renderUI({
-      if (!configured()) return(shiny::div(class = "key-missing",
-        "Chat is unavailable. Configure OPENAI_API_KEY on the server and restart the app."))
+      if (!configured()) return(shiny::tagList(
+        shiny::p(class = "key-missing", "Chat is unavailable here. You can still explore the series, compare methods, and generate forecasts."),
+        configuration_help("Chat setup", "Configure OPENAI_API_KEY on the server, or in the ignored local .Renviron file, and restart the app.")))
       x <- context()
       if (is.null(x)) return(shiny::p(class = "muted", "Load a series, choose its historical window, then start a conversation."))
       now <- tryCatch(current_context(), error = function(e) NULL)
@@ -51,16 +51,21 @@ analysis_chat_server <- function(id, snapshot, history, run, agent_factory = bui
           paste(min(x$observations$date), "to", max(x$observations$date), "·", x$metadata$frequency, "·", x$metadata$units)),
         shiny::p(class = "field-help", x$results_note),
         if (stale) shiny::div(class = "validation-note",
-          "The series, window, or saved results have changed. This conversation still uses the data shown above. Use current series & window to start fresh."))
+          "Your settings or saved results have changed. This conversation still uses the data shown above. Use current series & window to start fresh."))
     })
     output$chat_container <- shiny::renderUI({
-      if (!ready()) return(shiny::div(class = "empty-state", shiny::h3("Start with a question."),
-        shiny::p("What are the latest value and largest year-over-year changes?"),
-        shiny::p("Plot this series. Which evaluated models beat the naive benchmark?")))
+      if (!ready()) return(shiny::tagList(
+        empty_state("Start with a question about the data.",
+          "Load a series, choose its historical window, then use it to start a conversation."),
+        shiny::tags$ul(class = "chat-examples",
+          shiny::tags$li("What is the latest value, and how much data is missing?"),
+          shiny::tags$li("What were the largest year-over-year changes?"),
+          shiny::tags$li("Which evaluated methods beat the naive benchmark?"),
+          shiny::tags$li("What does the latest saved forecast say?"))))
       bslib::card(class = "analysis-chat-card",
         shinychat::chat_ui(session$ns("chat"), height = "650px", width = "100%",
-          greeting = "Ask about this series, its changes, or matching saved model results.",
-          placeholder = "What would you like to understand about this series?",
+          greeting = "What would you like to understand about this series?",
+          placeholder = "Ask about the series or its saved results…",
           show_history = FALSE, drawer = FALSE, allow_attachments = FALSE))
     })
     shiny::observeEvent(input$start, {

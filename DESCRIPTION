@@ -1,5 +1,5 @@
 Package: frednowcast
-Title: A Local FRED Forecasting Laboratory
+Title: FRED Nowcasting Lab
 Version: 0.2.0
 Description: A Shiny workbench for reproducible univariate FRED forecasting,
     chronological holdout evaluation, saved model experiments, and natural

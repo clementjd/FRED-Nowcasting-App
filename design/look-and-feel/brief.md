@@ -1,12 +1,12 @@
 # FRED Nowcasting Lab: layout, visual style, and interface copy
 
-**Draft 3: for discussion before implementation**
+**Agreed for implementation, with the navigation amendment recorded below.**
 
 The agreed direction is **A's research notebook with C's numbered setup sections**.
 The app name is **FRED Nowcasting Lab**. Nowl appears in introductions and app
-states; page headlines describe the work. These decisions follow the review
-comments. Remaining layout details and wording are proposals for review before
-building. Copy follows the talk-like-me skill.
+states; page headlines describe the work. The user approved implementation of
+this brief and subsequently requested a text-only navigation header with aligned
+title and tabs. Copy follows the talk-like-me skill.
 
 References: [A: research notebook](a-research-notebook.png),
 [C: field guide](c-field-guide.png), and [palette](palette.json).
@@ -45,8 +45,8 @@ or quarter units wherever the loaded series makes them known.
 
 Desktop reading order:
 
-1. Cream navigation bar: a small owl illustration, the FRED Nowcasting Lab name,
-   and five tabs.
+1. Cream navigation bar: the FRED Nowcasting Lab name and five tabs, aligned on
+   one row where space permits. Keep mascot illustrations out of this bar.
 2. Persistent settings sidebar on the left, approximately 312 pixels wide.
 3. Main workspace: page heading, relevant data or experiment context, summary
    metrics, primary chart or task, and supporting detail.
@@ -109,7 +109,7 @@ states and small text.
 
 | Asset | Placement and purpose |
 | --- | --- |
-| Hex sticker | Project identity and documentation; use a simplified crop or small mark only where legible. |
+| Hex sticker | Project identity and documentation. |
 | Ready Nowl | Welcome and empty states; one modest illustration beside the setup heading. |
 | Running Nowl | Background-job status, with task-specific text. |
 | Ruffled Nowl | Recoverable job errors, alongside a clear explanation and next step. |
@@ -124,7 +124,7 @@ running PNG when reduced motion is preferred. Status text remains visible and
 announced to assistive technology; duplicated decorative images have empty alt
 text. Never show invented progress percentages or time estimates.
 
-Proposed welcome introduction:
+Welcome introduction:
 
 - Heading: “Welcome to FRED Nowcasting Lab.”
 - Greeting: “Hi! I'm Nowl!”
@@ -135,7 +135,7 @@ Proposed welcome introduction:
 Present this as a dismissible welcome panel that appears once per Shiny session.
 It introduces the mascot without blocking the workspace or triggering data,
 model, or chat requests. After dismissal, switching tabs does not reopen it. The
-welcome panel is a proposed addition for review.
+welcome panel is included in the implementation.
 
 ## 5. Sidebar: 01 / Find your series
 
@@ -486,16 +486,16 @@ on the redesign. Any functional change beyond presentation needs explicit scope.
 
 ## 16. Walkthrough and agreement
 
-Review this draft in five passes, updating the brief as decisions are made:
+The review covered these areas:
 
 | Pass | Decisions to review | Current status |
 | --- | --- | --- |
-| 1. Identity and voice | FRED Nowcasting Lab; functional headings and tab labels; Nowl in introductions and app states; five page headlines. | Name and mascot use agreed; remaining wording proposed |
-| 2. Layout | Persistent sidebar; three numbered sections; content order on each tab; narrow-screen behavior. | Proposed |
-| 3. Copy | Control labels, helper text, methodological explanations, welcome/loading/error/empty states. | Proposed |
-| 4. Visual details | Exact palette, Georgia/system font pairing, mascot sizes, watercolor density, plot styles. | Proposed |
-| 5. Final read-through | Incorporate edits, resolve remaining choices, and explicitly agree to build this version. | Pending |
+| 1. Identity and voice | FRED Nowcasting Lab; functional headings and tab labels; Nowl in introductions and app states; five page headlines. | Agreed |
+| 2. Layout | Persistent sidebar; three numbered sections; content order on each tab; narrow-screen behavior. | Agreed |
+| 3. Copy | Control labels, helper text, methodological explanations, welcome/loading/error/empty states. | Agreed |
+| 4. Visual details | Exact palette, Georgia/system font pairing, mascot sizes, watercolor density, plot styles. | Agreed |
+| 5. Final read-through | Incorporate edits and agree to build this version. | Approved for implementation |
 
-The A + C visual direction, FRED Nowcasting Lab name, and role of Nowl are agreed.
-The remaining layout details and wording are open for review. Implementation
-starts after we agree on the final brief.
+The user approved implementation of the brief. Later feedback removes Nowl from
+the navigation bar and aligns the title and tabs; that amendment is incorporated
+in sections 2 and 4.
