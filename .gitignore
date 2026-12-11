@@ -2,6 +2,7 @@
 .Rhistory
 .RData
 .Rproj.user/
+/.Rbuildignore
 .library/
 .chat-usage/
 evals/artifacts/
@@ -12,6 +13,7 @@ renv/staging/
 *.log
 tests/artifacts/
 .posit/
+/services/chronos/.agents/
 .venv*/
 __pycache__/
 .pytest_cache/
