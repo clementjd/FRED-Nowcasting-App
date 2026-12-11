@@ -1,0 +1,37 @@
+Nowl app design exploration
+
+These are visual proposals for review, not implemented app screens.
+Generated with the built-in image_gen tool from the approved Nowl character.
+Exact prompts are in prompts/; proposed color tokens are in palette.json.
+
+A / The research notebook
+Warm paper, editorial serif headings, quiet cards, Welsh red actions,
+watercolor mascot and steel blue plots. Recommended starting point.
+
+B / The steel-blue studio
+Cleaner sans-serif presentation, steel blue navigation and controls,
+restrained illustration, more space devoted to the data.
+
+C / Nowl's field guide
+More illustrated and playful, numbered setup sections, hand-drawn accents,
+watercolor margins and small notes from Nowl.
+
+Recommended combination
+A's typography and warmth with C's numbered sidebar groups. Retain crisp
+chart surfaces and readable axis labels. Keep watercolor in illustrations
+and selected page accents. Steel blue is the primary plot color; use
+distinct secondary hues and line styles when comparing several models.
+
+Mascot roles
+Ready: welcome and empty states, with a small logo in the navigation.
+Running: loading data and other background-job status; preserve task labels.
+Ruffled: recoverable error state alongside the actual error and next action.
+Use the static running PNG for reduced motion.
+
+Implementation boundaries
+The sketches simplify controls and use illustrative charts and tables;
+they are not evidence about model results or valid validation slice plans.
+Retain every required setting, including observation request dates, vintage,
+training window, initial training length, imputation, and scoring conventions.
+Preserve chat context capture, usage controls, and model admission rules.
+No application code, runtime dependencies, or deployment bundle changed here.
