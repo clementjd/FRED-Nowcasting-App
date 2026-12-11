@@ -1,27 +1,34 @@
 # Nowl: layout, visual style, and interface copy
 
-**Draft 1 — for discussion before implementation**
+**Draft 2: for discussion before implementation**
 
 The agreed direction is **A's research notebook with C's numbered setup sections**.
-The detailed layout and wording below are proposals. Building starts after we
-have reviewed and agreed on this brief. The app has not been redesigned yet.
+The layout details and wording below are proposals for review. We will agree on
+the brief before building. This revision applies the talk-like-me skill to the
+headlines, interface copy, and design instructions.
 
-References: [A — research notebook](a-research-notebook.png),
-[C — field guide](c-field-guide.png), and [palette](palette.json).
+References: [A: research notebook](a-research-notebook.png),
+[C: field guide](c-field-guide.png), and [palette](palette.json).
 
 ## 1. Product identity and voice
 
 **Proposed name:** Nowl / FRED lab
 
-**Browser title:** Nowl — FRED forecasting lab
+**Browser title:** Nowl / FRED forecasting lab
 
-**Purpose:** A welcoming research workbench for exploring an economic series,
-comparing forecasting methods, and keeping the evidence behind a forecast.
+**Purpose:** Help researchers explore an economic series, compare forecasting
+methods, and retain the data and results behind each forecast.
 
-Nowl is a curious Welsh owl who helps people investigate. His red scarf and dragon
-pin carry his Welsh identity. His voice is warm, thoughtful, and lightly playful.
-Labels and explanations use plain English; humor belongs mainly in welcome,
-loading, and recoverable error states. Statistical claims stay precise.
+Nowl is a curious Welsh owl. His watercolor illustrations, red scarf, and dragon
+pin give the app its character. The writing is direct, conversational, and
+technically precise. Explain what the user can do, what a result means, and what
+its limitations are. Keep the humor restrained and let the illustrations provide
+most of the playfulness.
+
+Use complete, natural sentences for explanations and short, concrete labels for
+controls. Avoid slogan-like sentence pairs, forced owl puns, and promotional
+claims. Use periods, commas, or parentheses instead of em dashes in prose.
+Retain qualifications and statistical terminology when they improve accuracy.
 
 Use “series,” “observations,” “historical window,” “evaluation,” and “forecast”
 consistently. A forecast origin is the last training period; a horizon is the
@@ -36,7 +43,7 @@ Desktop reading order:
 2. Persistent settings sidebar on the left, approximately 312 pixels wide.
 3. Main workspace: page heading, relevant data or experiment context, summary
    metrics, primary chart or task, and supporting detail.
-4. Quiet footer: “Nowl / FRED lab” and “Curiosity, with evidence.”
+4. Footer: “Nowl / FRED lab” and “A research workbench for time-series forecasting.”
 
 Use comfortable spacing and a main workspace that grows with the viewport. At
 very wide sizes, cap prose width while letting plots use the available space.
@@ -44,8 +51,8 @@ The navigation remains visually steady between tabs. A selected tab has a Welsh
 red underline and a clear text treatment.
 
 Each sidebar section can collapse independently. All three start open on desktop;
-their numbers identify sections rather than claiming a completed step. On narrow
-screens, settings use the existing collapsible sidebar, metric cards stack, and
+the numbers identify sections. On narrow screens, settings use the existing
+collapsible sidebar, metric cards stack, and
 tables scroll within their cards. Controls remain usable without horizontal page
 scrolling. The sidebar toggle is labeled “Experiment settings.”
 
@@ -82,8 +89,8 @@ header accents and the mascot, with light treatment around the workspace.
 
 Use Georgia for page and section headings, with a system sans-serif for controls,
 body text, tables, and plot labels. This is the proposed initial font pairing.
-Reserve serif type for headings rather than dense labels. Use tabular numerals
-for comparable values. Cards have thin warm rules, modest rounded corners, and
+Use sans-serif type for dense labels and tabular numerals for comparable values.
+Cards have thin warm rules, modest rounded corners, and
 minimal shadows. Aim for 16-pixel body copy and comfortably readable help text.
 
 Primary buttons use Welsh red with a legible light label. Secondary buttons use
@@ -102,8 +109,8 @@ states and small text.
 
 Keep illustrations out of plotting areas and give analytical content the most
 space. Desktop heading art should be about 110–150 pixels tall, subject to layout
-review. Reduce decorative art on small screens. The app should feel companionable
-through spacing, color, and copy as well as illustration.
+review. Reduce decorative art on small screens. Keep the layout readable and
+leave enough room for controls, explanations, and results.
 
 The running GIF loops only while its associated task is running. Show the static
 running PNG when reduced motion is preferred. Status text remains visible and
@@ -199,11 +206,11 @@ remote service remains opt-in. Retired methods appear only in archived results.
 
 ## 8. Series & setup
 
-**Eyebrow:** THE FORECASTING WORKBENCH
+**Eyebrow:** SERIES & SETUP
 
-**Headline:** A little curiosity. A clearer forecast.
+**Headline:** Explore the data and set up your evaluation.
 
-**Intro:** Explore a series. Compare the evidence. See what comes next.
+**Intro:** Load a series, choose a historical window, and decide how to evaluate the forecasting methods.
 
 Main content, in this order:
 
@@ -219,15 +226,16 @@ Main content, in this order:
 4. Table: **Validation slice plan.** Retain actual origin dates, training counts,
    holdout dates, and observed-target counts. Show a single holdout plan when that
    approach is selected.
-5. Compact note: **A note from Nowl.** “Every model gets the same history. Let the
-   benchmarks set the bar.”
+5. Compact note: **About this comparison.** “Each method gets the same training
+   history and is compared with naive, seasonal naive, and drift forecasts.”
 6. Disclosure: **What this experiment can tell you.** Explain that a selected FRED
    vintage does not recreate the information available at each historical origin;
    Chronos pretrained weights can also limit historical backtest interpretation.
 7. Disclosure: **Inspect the observations.** Preserve the raw observation table.
 
-No data yet: **Ready when you are.** “Choose a FRED series and select Load series,
-or start with the offline demo.” Use ready Nowl and point to the source controls.
+No data yet: **Load a series to get started.** “Choose a FRED series and select
+Load series, or start with the offline demo.” Use ready Nowl and point to the
+source controls.
 
 Do not replace the real metric cards or slice plans with the illustrative values
 drawn in the sketches. A missing latest observation displays an unavailable value,
@@ -237,9 +245,9 @@ without silently substituting an earlier observation.
 
 **Eyebrow:** HOLDOUT EVALUATION
 
-**Headline:** Let the benchmarks set the bar.
+**Headline:** Compare methods against the benchmarks.
 
-**Intro:** Compare errors, inspect uncertainty, and see which methods earn their complexity.
+**Intro:** Compare holdout errors and prediction intervals to assess whether a method improves on the simple benchmarks.
 
 Order and copy:
 
@@ -265,27 +273,29 @@ Order and copy:
    “Observed minus predicted. These are out-of-sample errors.” Retain diagnostic
    method selection, training counts, timing, provenance, imputation, and warnings.
 
-New-run scoring note: “Point errors use medians. WIS uses the shared 80% interval.
-Unavailable 95% intervals remain unavailable.” Preserve the full explanations of
-pooled origin/lead pairs, overlapping holdouts, training-only MASE scales, matched
+New-run scoring note: “Point errors use median forecasts, and WIS uses the shared
+80% interval. Methods without a 95% interval show no value for that interval.”
+Preserve the full explanations of pooled origin/lead pairs, overlapping holdouts,
+training-only MASE scales, matched
 naive comparisons, and incomplete-method ranking. Archived runs display their
-original scoring conventions rather than adopting the new-run wording.
+original scoring conventions, with copy that describes those conventions.
 
-Keep a visible methodological note: “These evaluations support model selection;
-they are not an untouched final test. Overlapping holdouts contain dependent
-errors. A selected FRED vintage does not recreate historical release-time data.”
+Keep a visible methodological note: “These evaluations are used for model
+selection, so their scores do not provide an independent final test. Overlapping
+holdouts contain dependent errors. A selected FRED vintage does not recreate
+historical release-time data.”
 
-Empty state: **A fair comparison starts here.** “Load a series, choose your window
-and methods, then select Evaluate models.” Ready Nowl appears beside this copy.
+Empty state: **Evaluate models to see a comparison.** “Load a series, choose your
+window and methods, then select Evaluate models.” Ready Nowl appears beside this copy.
 Partial failures retain their actual details and do not erase successful results.
 
 ## 10. Forecast
 
 **Eyebrow:** REFIT & FORECAST
 
-**Headline:** What might come next?
+**Headline:** Generate a forecast from your selected model.
 
-**Intro:** Use an evaluated method to look beyond your historical window. Keep uncertainty in view.
+**Intro:** Choose an evaluated method and a forecast horizon to generate predictions with the available uncertainty intervals.
 
 Order and copy:
 
@@ -308,28 +318,28 @@ horizon goes beyond it. Archived methods retain saved forecasts and scores; only
 supported methods are offered for new forecasts. Imputation/provenance notes stay
 available beside the saved context.
 
-No evaluation: **First, put the methods to the test.** “Evaluate models and inspect
-their holdout performance before choosing a method to forecast.”
+No evaluation: **Evaluate the models before forecasting.** “Evaluate models and
+inspect their holdout performance before choosing a method to forecast.”
 
-Evaluation exists, no final forecast: **Ready for the next chapter.** “Choose a
-method and future horizon, then select Generate final forecast.”
+Evaluation exists, no final forecast: **Choose a method and forecast horizon.**
+“Choose a method and future horizon, then select Generate final forecast.”
 
 ## 11. Ask Nowl
 
-**Eyebrow:** QUESTIONS & EVIDENCE
+**Eyebrow:** ASK NOWL
 
-**Headline:** What are the numbers telling us?
+**Headline:** What would you like to understand about this series?
 
-**Intro:** Ask about this series, its changes, and the evidence in matching saved results.
+**Intro:** Ask about the observations, changes over time, or results from a matching saved experiment.
 
-Keep this a dedicated tab with a large conversation area. Place a compact context
-card above it rather than adding a permanent chat panel to every plot.
+Keep this a dedicated tab with a large conversation area and a compact context
+card above it.
 
 | Element | Proposed copy |
 | --- | --- |
 | Context card | This conversation’s data |
 | Capture/reset action | Use current series & window |
-| Initial empty heading | A good question is a good start. |
+| Initial empty heading | Start with a question about the data. |
 | Initial instruction | Load a series, choose its historical window, then use it to start a conversation. |
 | Greeting | What would you like to understand about this series? |
 | Composer placeholder | Ask about the series or its saved results… |
@@ -358,15 +368,15 @@ Unavailable copy: “Chat is unavailable here. You can still explore the series,
 compare methods, and generate forecasts.” Keep configuration help separate from
 the main flow. Paused copy: “Demo chat is paused. Forecasting remains available.”
 
-Nowl's friendly interface copy does not replace the analytical instructions or
-expand the agent's data access and tools. The assistant only discusses matching
+Apply the proposed wording to the interface while preserving the analytical
+instructions and existing data access. The assistant only discusses matching
 series, vintage/hash, historical window, and saved results.
 
 ## 12. Saved experiments
 
-**Eyebrow:** YOUR RESEARCH NOTEBOOK
+**Eyebrow:** SAVED EXPERIMENTS
 
-**Headline:** Keep the result. Keep the reasoning.
+**Headline:** Return to a saved experiment.
 
 **Intro:** Reopen an experiment with its original observations, scores, and saved forecasts.
 
@@ -374,7 +384,7 @@ Main card: **Experiment library.** Controls: “Saved experiment,” “Open exp
 and “Refresh.” Retain the searchable/browsable experiment records available today.
 Opening an experiment returns to Compare models with its saved settings restored.
 
-Supporting note: **What your notebook keeps.** “Each experiment keeps its data
+Supporting note: **What is saved.** “Each experiment keeps its data
 snapshot, settings, scores, forecasts, warnings, and reproducibility details.
 Evaluations save automatically. Final forecasts are retained with the experiment.”
 Keep the fuller technical provenance in an expandable detail section.
@@ -383,8 +393,8 @@ Storage note: “Experiments are stored in this app’s configured workspace. Sh
 or cloud hosting needs appropriate storage and access controls.” Avoid implying
 that a hosted app saves files to the visitor's computer.
 
-Empty state: **Your notebook is waiting.** “Run an evaluation to save your first
-experiment here.”
+Empty state: **No experiments have been saved yet.** “Run an evaluation to save
+your first experiment here.”
 
 Archived label: “Archived method.” Help: “Saved scores and forecasts are retained.
 This method is unavailable for new evaluations and refits.”
@@ -393,20 +403,20 @@ This method is unavailable for new evaluations and refits.”
 
 Use a compact persistent job-status area near the relevant action and an
 accessible status announcement. Allow existing results to remain readable while
-a background task runs. Reflect the actual task rather than adding new work.
+a background task runs. Status messages describe the task currently running.
 
 | Situation | Proposed copy |
 | --- | --- |
 | Loading data | Fetching your data… |
-| Evaluation running | Putting the methods to the test… |
+| Evaluation running | Evaluating the forecasting methods… |
 | Final R fit/forecast running | Preparing your forecast… |
 | Chronos forecast running | Requesting your forecast… |
 | Busy helper | You can keep exploring existing results while this runs. |
 | Another action attempted while busy | Please wait for the current job to finish. |
-| Data loaded | Series loaded. Set your window and compare methods. |
-| Evaluation saved | Evaluation saved. Compare the results, then choose a method to forecast. |
+| Data loaded | The series is loaded. Choose a historical window and evaluate the methods. |
+| Evaluation saved | Your evaluation is saved. Compare the results before choosing a method to forecast. |
 | Forecast saved | Forecast saved with your experiment. |
-| Recoverable job error heading | Something ruffled the feathers. |
+| Recoverable job error heading | We couldn’t finish that request. |
 | Fetch failure body | The series could not be loaded. Check the details below and try again. |
 | Evaluation failure body | The evaluation could not finish. Check the details below before trying again. |
 | Forecast failure body | The forecast could not finish. Check the details below before trying again. |
@@ -468,5 +478,5 @@ Review this draft in five passes, updating the brief as decisions are made:
 | 4. Visual details | Exact palette, Georgia/system font pairing, mascot sizes, watercolor density, plot styles. | Proposed |
 | 5. Final read-through | Incorporate edits, resolve remaining choices, and explicitly agree to build this version. | Pending |
 
-The overall A + C visual direction is agreed. Agreement on that direction is not
-approval of every proposed sentence or an instruction to start implementation.
+The overall A + C visual direction is agreed. The layout details and wording
+remain open for review. Implementation starts after we agree on the final brief.
