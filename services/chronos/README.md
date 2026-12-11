@@ -4,12 +4,13 @@ This is a standalone CPU forecasting API for the FRED lab. The R Shiny app can u
 
 The service uses `amazon/chronos-bolt-small` at revision `772f3d25d38aec6d914c8949dab4462e2d46f5d8`. Config and weight files are checked against their pinned SHA-256 hashes before loading. It does not fetch FRED data, need a FRED key, train/fine-tune, or run an LLM.
 
-## Walkthrough on this machine
+## Modal walkthrough
 
-The Python 3.12 environment and dependencies have already been installed locally in the ignored `.venv/` directory. Start here:
+First follow [setup on a fresh checkout](#setup-on-a-fresh-checkout) if the
+Python 3.12 environment is not already installed. From the repository root:
 
 ```sh
-cd "/Users/jdc/Documents/Research/FRED Nowcasting App/services/chronos"
+cd services/chronos
 source .venv/bin/activate
 ```
 

@@ -112,6 +112,22 @@ The modeling code is independent of Shiny. `R/data.R` handles data snapshots and
 
 `R/chronos.R` handles the authenticated Modal request and validates the response against the pinned model revision and expected context/horizon. The saved Chronos fit contains the exact JSON response and data hash, including the service request ID and runtime versions. Replaying or reopening a saved forecast makes no network call and needs no credentials. Generating a new final forecast makes a new request. Requests/headers/tokens are never stored in fit artifacts. Redirects are disabled, transport errors are sanitized, and POSTs are not automatically retried, to avoid duplicate inference charges. Request timing includes network/startup; the separate service inference timing is shown in fit details.
 
+## Development and agent guidance
+
+The shared [AGENTS.md](AGENTS.md) gives coding agents the project map, safety
+boundaries, and a check-selection guide. It also applies when developing without
+an agent. Installed libraries, local artifacts, and credentials are kept outside
+version control; do not rely on machine-local agent configuration. The tracked
+Posit Publisher configuration under `.posit/publish/` selects deployment files;
+other `.posit/` state is ignored and should not be force-added without review.
+
+The commands below run from the project root. Choose checks for the code changed;
+the [R CI workflow](.github/workflows/test.yml), [chat evaluation guide](evals/README.md),
+and [Chronos service guide](services/chronos/README.md) describe their respective
+environments and checks. Local model and chat tests use fixtures or mocked HTTP;
+live FRED, OpenAI, and Modal operations require credentials and may incur costs.
+The real Chronos CPU smoke downloads a model checkpoint even when run locally.
+
 ## Reproducibility and checks
 
 `manifest.json` captures the deployment packages, including the exact `skaters-r` GitHub commit. To restore those versions into the project-local library, install `renv` and `jsonlite`, configure an appropriate CRAN repository for your platform, and run:
