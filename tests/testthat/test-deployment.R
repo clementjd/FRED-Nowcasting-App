@@ -1,5 +1,32 @@
 source(file.path(root, "scripts", "deployment-versions.R"), local = TRUE)
 
+testthat::test_that("manifest restore passes a serialized lockfile for repository normalization", {
+  directory <- withr::local_tempdir()
+  withr::local_dir(directory)
+  withr::local_options(repos = c(CRAN = "https://cloud.r-project.org"))
+  manifest <- list(platform = "4.5.1", packages = list(
+    fixture = list(Source = "CRAN", description = list(Package = "fixture", Version = "1.2.3",
+      Depends = "R (>= 4.4.0)", Imports = "utils, stats"))))
+  jsonlite::write_json(manifest, "manifest.json", auto_unbox = TRUE)
+  called <- FALSE
+  temporary_lock <- NULL
+  testthat::local_mocked_bindings(restore = function(project, library, lockfile, prompt) {
+    called <<- TRUE
+    temporary_lock <<- lockfile
+    testthat::expect_type(lockfile, "character")
+    lock <- renv::lockfile_read(lockfile)
+    testthat::expect_equal(lock$R$Repositories[["CRAN"]], "https://cloud.r-project.org")
+    testthat::expect_equal(lock$Packages$fixture$Version, "1.2.3")
+    testthat::expect_equal(lock$Packages$fixture$Source, "Repository")
+    testthat::expect_equal(normalizePath(project), normalizePath(directory))
+    testthat::expect_identical(library, ".library")
+    testthat::expect_false(prompt)
+  }, .package = "renv")
+  source(file.path(root, "scripts", "restore-manifest.R"))
+  testthat::expect_true(called)
+  testthat::expect_false(file.exists(temporary_lock))
+})
+
 testthat::test_that("deployment validation preserves the raw spelling of hyphenated package versions", {
   raw <- utils::packageDescription("BH", fields = "Version")
   testthat::expect_match(raw, "-", fixed = TRUE)

@@ -20,5 +20,10 @@ local({
   lock <- list(R=list(Version=manifest$platform, Repositories=lapply(names(repos),
     function(name) list(Name=name, URL=unname(repos[[name]])))), Packages=records)
   dir.create('.library', showWarnings=FALSE)
-  renv::restore(project=getwd(), library='.library', lockfile=lock, prompt=FALSE)
+  # Reading a lockfile lets renv normalize repository records before restoring.
+  # Passing the raw list leaves Name/URL records unnormalized in current renv.
+  lock_path <- tempfile(fileext='.lock')
+  on.exit(unlink(lock_path), add=TRUE)
+  jsonlite::write_json(lock, lock_path, auto_unbox=TRUE, pretty=TRUE)
+  renv::restore(project=getwd(), library='.library', lockfile=lock_path, prompt=FALSE)
 })
