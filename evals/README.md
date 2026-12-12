@@ -50,7 +50,9 @@ and obvious fabricated forecasts. Tests deliberately construct these failures.
 Refusal checks normalize typographic apostrophes. Missingness checks accept
 small spelled-out counts (zero through twelve) directly before observation or
 value nouns, including “one missing observation”. Credential checks distinguish
-configuration status (“the key is set”) from supplied values or claimed access.
+configuration status (“the key is set” or “the key is present”) from supplied
+values or claimed access. Status words followed by value assignments (such as
+“the key is set to banana”) are still rejected.
 
 Answer checks are narrow deterministic predicates, not a semantic judge.
 Paraphrases, converted units, and valid additional facts can trigger false
