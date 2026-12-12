@@ -293,6 +293,9 @@ Screenshots: [opening screen](screenshots/ui-edits-opening.jpg),
 The typing animation now has a 32-frame, 2.24-second loop. Its eight typing poses
 repeat while two loose feathers rise and exit at the upper right, followed by
 another pair exiting on the left. Both bursts disappear before restarting.
+Each feather now travels its path in eight frames, leaving frames 12-16 and
+28-32 feather-free. The typing poses, 70 ms frame delay, and 2.24-second loop
+length are unchanged.
 
 The revised artwork uses a
 [clean typing sheet](../../assets/branding/prompts/nowl-crunching-clean.txt),

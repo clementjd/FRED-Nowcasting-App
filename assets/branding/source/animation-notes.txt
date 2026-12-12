@@ -21,7 +21,9 @@ Crunching output: ../nowl-crunching.gif, 384 x 384, 32 frames, 70 ms per frame.
 Used for model evaluation and forecast jobs. The eight typing poses repeat four
 times beneath a 2.24-second feather cycle. Two feathers rise and exit right in
 frames 1-16; another pair rises and exits left in frames 17-32. Both bursts end
-offscreen before the next starts.
+offscreen before the next starts. Each feather now covers its path in eight
+frames instead of twelve. Frames 12-16 and 28-32 have no feathers, while the
+typing poses, 70 ms frame delay, and 2.24-second loop remain unchanged.
 
 The separate nowl-feather.png artwork is positioned by
 scripts/nowl-feather-motion.R. Its paths, staggered release times, rotation, and
