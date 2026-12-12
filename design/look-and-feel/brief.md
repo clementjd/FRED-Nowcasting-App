@@ -8,6 +8,9 @@ states; page headlines describe the work. The user approved implementation of
 this brief and subsequently requested a text-only navigation header with aligned
 title and tabs. Copy follows the talk-like-me skill.
 
+The `ui-edits` follow-up removes the welcome bar and separates the job artwork:
+running Nowl for data loading, typing Nowl for model evaluation and forecasting.
+
 References: [A: research notebook](a-research-notebook.png),
 [C: field guide](c-field-guide.png), and [palette](palette.json).
 
@@ -110,8 +113,9 @@ states and small text.
 | Asset | Placement and purpose |
 | --- | --- |
 | Hex sticker | Project identity and documentation. |
-| Ready Nowl | Welcome and empty states; one modest illustration beside the setup heading. |
-| Running Nowl | Background-job status, with task-specific text. |
+| Ready Nowl | One illustration beside the setup heading; empty states on other tabs. |
+| Running Nowl | Data loading only, with task-specific text. |
+| Typing Nowl | Model evaluation and forecast jobs, typing on a laptop with loose feathers. |
 | Ruffled Nowl | Recoverable job errors, alongside a clear explanation and next step. |
 
 Keep illustrations out of plotting areas and give analytical content the most
@@ -119,23 +123,14 @@ space. Desktop heading art should be about 110–150 pixels tall, subject to lay
 review. Reduce decorative art on small screens. Keep the layout readable and
 leave enough room for controls, explanations, and results.
 
-The running GIF loops only while its associated task is running. Show the static
-running PNG when reduced motion is preferred. Status text remains visible and
+Each GIF loops only while its associated task is running. Show its matching static
+PNG when reduced motion is preferred. Status text remains visible and
 announced to assistive technology; duplicated decorative images have empty alt
 text. Never show invented progress percentages or time estimates.
 
-Welcome introduction:
-
-- Heading: “Welcome to FRED Nowcasting Lab.”
-- Greeting: “Hi! I'm Nowl!”
-- Body: “Choose a series or try the offline demo to get started. You can then
-  compare forecasting methods and explore the results.”
-- Action: “Get started.”
-
-Present this as a dismissible welcome panel that appears once per Shiny session.
-It introduces the mascot without blocking the workspace or triggering data,
-model, or chat requests. After dismissal, switching tabs does not reopen it. The
-welcome panel is included in the implementation.
+Start directly in the workspace, with no welcome bar or Get started action. Keep
+one Nowl illustration in the setup heading. The no-data message on that page uses
+text alone so it does not repeat the same illustration.
 
 ## 5. Sidebar: 01 / Find your series
 
@@ -472,11 +467,11 @@ should not require dismissing a dialog. No automatic retries are introduced.
 The [implementation plan](implementation-plan.md) maps this brief to the current
 Shiny files, the order of work, and verification. Its main stages are:
 
-1. Agree on the remaining layout and copy, including the welcome panel.
+1. Apply the agreed layout and copy, including the opening-screen amendments.
 2. Apply the app name, theme, and responsive layout.
 3. Group the existing controls into the three numbered sidebar sections.
 4. Apply the five tab layouts and copy, preserving their bindings and behavior.
-5. Integrate the welcome, loading, error, and reduced-motion illustrations.
+5. Integrate the data-loading, model-running, error, and reduced-motion illustrations.
 6. Update plot colors, legends, and table styling consistently.
 7. Complete functional, visual, and deployment-bundle verification.
 
@@ -492,7 +487,7 @@ The review covered these areas:
 | --- | --- | --- |
 | 1. Identity and voice | FRED Nowcasting Lab; functional headings and tab labels; Nowl in introductions and app states; five page headlines. | Agreed |
 | 2. Layout | Persistent sidebar; three numbered sections; content order on each tab; narrow-screen behavior. | Agreed |
-| 3. Copy | Control labels, helper text, methodological explanations, welcome/loading/error/empty states. | Agreed |
+| 3. Copy | Control labels, helper text, methodological explanations, loading/error/empty states. | Agreed, with welcome bar removed in ui-edits |
 | 4. Visual details | Exact palette, Georgia/system font pairing, mascot sizes, watercolor density, plot styles. | Agreed |
 | 5. Final read-through | Incorporate edits and agree to build this version. | Approved for implementation |
 

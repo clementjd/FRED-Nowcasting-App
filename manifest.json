@@ -3826,7 +3826,7 @@
   },
   "files": {
     "app.R": {
-      "checksum": "2cf0f059644fa49462e8b864899fd8cb"
+      "checksum": "8c4c20c857569f5d6d6c3eaa5013c307"
     },
     "DESCRIPTION": {
       "checksum": "5622cb0f238102fdd625eea2f3a15818"
@@ -3874,10 +3874,16 @@
       "checksum": "fe63b8a01c4b1c31a981e359f2697778"
     },
     "R/ui.R": {
-      "checksum": "99472b53287ad537ccfc8d17eeddc069"
+      "checksum": "1e86d1e5b7285640cd15dccd468a30c8"
     },
     "www/app.css": {
-      "checksum": "a672859d147e1b724482dcfe28eb0e8a"
+      "checksum": "a0f46e1deb6b67d76429845672de9af7"
+    },
+    "www/branding/nowl-crunching.gif": {
+      "checksum": "466c6d9f6a8b2c092e48583c3cdd1e84"
+    },
+    "www/branding/nowl-crunching.png": {
+      "checksum": "1d2622a7f7da2e32495475e10a0af302"
     },
     "www/branding/nowl-error.png": {
       "checksum": "487a34984a0a1c856a0207e07d9a8f57"

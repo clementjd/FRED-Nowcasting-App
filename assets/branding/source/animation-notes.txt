@@ -1,19 +1,26 @@
-Nowl loading animation
+Nowl task animations
 
 Artwork: built-in image_gen, using nowl-character-reference.png.
 Exact generation prompts: ../prompts/.
-Source sheet: nowl-running-sprites.png, four columns by two rows.
+Source sheets: nowl-running-sprites.png and nowl-crunching-sprites.png.
+Each sheet has four columns by two rows.
 Order: left to right, top row followed by bottom row.
 
 Rebuild from the repository root:
   Rscript scripts/build-nowl-animation.R
+  Rscript scripts/build-nowl-animation.R crunching
 
 The developer utility needs the png and gifski R packages. It does not
 change application dependencies or make network requests.
 
-Output: ../nowl-running.gif, 384 x 384, eight frames, 90 ms per frame,
-infinite loop, transparent background. GIF uses binary transparency.
+Running output: ../nowl-running.gif, 384 x 384, eight frames, 90 ms per frame.
+Used only for data loading.
+
+Crunching output: ../nowl-crunching.gif, 384 x 384, eight frames, 70 ms per frame.
+Used for model evaluation and forecast jobs.
+
+Both loop infinitely on transparent backgrounds. GIF uses binary transparency.
 Each frame clears before the next frame, preventing trails.
 
-Static alternative: ../nowl-running.png. Use this instead of the GIF
-when integrating a reduced-motion preference into the app.
+Static alternatives: ../nowl-running.png and ../nowl-crunching.png. The app
+selects the matching static image when reduced motion is preferred.

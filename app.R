@@ -91,7 +91,6 @@ ui <- bslib::page_navbar(
       "Validation results and forecasts save automatically.")),
 
   bslib::nav_panel("Series & setup", value = "setup",
-    nowl_welcome_ui("welcome"),
     page_heading("SERIES & SETUP", "Explore the data and set up your evaluation.",
       "Load a series, choose a historical window, and decide how to evaluate the forecasting methods.", illustration = TRUE),
     shiny::uiOutput("data_banner"), shiny::uiOutput("series_metrics"),
@@ -166,7 +165,6 @@ ui <- bslib::page_navbar(
 )
 
 server <- function(input, output, session) {
-  nowl_welcome_server("welcome")
   job_error <- shiny::reactiveVal(NULL)
   refit_method <- shiny::reactiveVal(NULL)
   report_job_error <- function(action, detail) job_error(list(action = action, detail = detail))
@@ -417,7 +415,7 @@ server <- function(input, output, session) {
   inspected_run <- shiny::reactive({ shiny::req(run()); evaluation_slice(run(), input$inspect_slice) })
   output$data_banner <- shiny::renderUI({
     x <- snapshot()
-    if (is.null(x)) return(empty_state("Load a series to get started.", "Choose a FRED series and select Load series, or start with the offline demo."))
+    if (is.null(x)) return(empty_state("Load a series to get started.", "Choose a FRED series and select Load series, or start with the offline demo.", illustration = FALSE))
     shiny::div(class = "data-banner", shiny::div(shiny::span(class = "source-badge", x$metadata$id),
       shiny::strong(x$metadata$title), shiny::p(paste(x$metadata$source, "·", x$metadata$seasonal_adjustment))),
       shiny::span(class = "vintage-note", if (x$metadata$id == "AIRPASSENGERS") "OFFLINE DEMO · NOT FRED" else
