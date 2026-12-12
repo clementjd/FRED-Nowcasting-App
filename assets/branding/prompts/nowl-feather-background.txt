@@ -1,0 +1,3 @@
+Generated/edited with built-in image_gen; transparent background requested.
+
+Use case: background-extraction. Edit target image 1: a single watercolor tawny owl feather. Remove the ENTIRE brown glow, halo, haze and any shadow around the feather. Keep only the actual feather, its shaft and fine barbs, with watercolor colors and pencil detail unchanged. Everything outside the feather silhouette must be truly transparent alpha=0. No soft brown cloud, no black background, no paper, no white fill, no shadow. Preserve feather position, angle, proportions and shape. A clean isolated feather cutout on completely empty transparent surroundings.

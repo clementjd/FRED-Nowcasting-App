@@ -2,8 +2,9 @@ Nowl task animations
 
 Artwork: built-in image_gen, using nowl-character-reference.png.
 Exact generation prompts: ../prompts/.
-Source sheets: nowl-running-sprites.png and nowl-crunching-sprites.png.
-Each sheet has four columns by two rows.
+Source sheets: nowl-running-sprites.png and nowl-crunching-clean-sprites.png.
+Each sheet has four columns by two rows. The original crunching sheet is retained
+as a reference; the clean sheet has its detached feathers removed.
 Order: left to right, top row followed by bottom row.
 
 Rebuild from the repository root:
@@ -16,8 +17,16 @@ change application dependencies or make network requests.
 Running output: ../nowl-running.gif, 384 x 384, eight frames, 90 ms per frame.
 Used only for data loading.
 
-Crunching output: ../nowl-crunching.gif, 384 x 384, eight frames, 70 ms per frame.
-Used for model evaluation and forecast jobs.
+Crunching output: ../nowl-crunching.gif, 384 x 384, 32 frames, 70 ms per frame.
+Used for model evaluation and forecast jobs. The eight typing poses repeat four
+times beneath a 2.24-second feather cycle. Two feathers rise and exit right in
+frames 1-16; another pair rises and exits left in frames 17-32. Both bursts end
+offscreen before the next starts.
+
+The separate nowl-feather.png artwork is positioned by
+scripts/nowl-feather-motion.R. Its paths, staggered release times, rotation, and
+disappearance are deterministic. The frame renderer uses Quartz on macOS and
+Cairo on other systems; these are developer-only tools.
 
 Both loop infinitely on transparent backgrounds. GIF uses binary transparency.
 Each frame clears before the next frame, preventing trails.

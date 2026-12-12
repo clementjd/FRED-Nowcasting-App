@@ -115,7 +115,7 @@ states and small text.
 | Hex sticker | Project identity and documentation. |
 | Ready Nowl | One illustration beside the setup heading; empty states on other tabs. |
 | Running Nowl | Data loading only, with task-specific text. |
-| Typing Nowl | Model evaluation and forecast jobs, typing on a laptop with loose feathers. |
+| Typing Nowl | Model evaluation and forecast jobs; feathers rise and disappear on the right, followed by a burst on the left. |
 | Ruffled Nowl | Recoverable job errors, alongside a clear explanation and next step. |
 
 Keep illustrations out of plotting areas and give analytical content the most

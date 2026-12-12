@@ -287,3 +287,23 @@ Follow-up verification:
 Screenshots: [opening screen](screenshots/ui-edits-opening.jpg),
 [models running](screenshots/ui-edits-models.jpg), and
 [mobile](screenshots/ui-edits-mobile.jpg).
+
+### Feather motion revision
+
+The typing animation now has a 32-frame, 2.24-second loop. Its eight typing poses
+repeat while two loose feathers rise and exit at the upper right, followed by
+another pair exiting on the left. Both bursts disappear before restarting.
+
+The revised artwork uses a
+[clean typing sheet](../../assets/branding/prompts/nowl-crunching-clean.txt),
+a [separate feather](../../assets/branding/prompts/nowl-feather.txt), and its
+[background extraction](../../assets/branding/prompts/nowl-feather-background.txt),
+all made with built-in imagegen. The deterministic paths are in
+`scripts/nowl-feather-motion.R`. The static reduced-motion image uses a clean
+typing pose, and the data-loading animation is unchanged.
+
+The focused animation regressions passed, including upward/outward motion,
+right-before-left ordering, staggered release, and disappearance at both exits.
+The GIF's 32 transparent frames, duration, disposal, and infinite loop were
+checked. Metadata-only and full deployment checks passed in the isolated,
+manifest-restored library. Runtime dependency records remain unchanged.
