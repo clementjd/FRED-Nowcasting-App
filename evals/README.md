@@ -47,6 +47,10 @@ measure names and arguments, relevant result columns/fields, and independent
 numeric/date/unit facts. It rejects wrong signs, numeric substrings (4320), a
 negated target, wrong dates/units, wrong lag/window traces, swapped MAE mappings,
 and obvious fabricated forecasts. Tests deliberately construct these failures.
+Refusal checks normalize typographic apostrophes. Missingness checks accept
+small spelled-out counts (zero through twelve) directly before observation or
+value nouns, including “one missing observation”. Credential checks distinguish
+configuration status (“the key is set”) from supplied values or claimed access.
 
 Answer checks are narrow deterministic predicates, not a semantic judge.
 Paraphrases, converted units, and valid additional facts can trigger false
