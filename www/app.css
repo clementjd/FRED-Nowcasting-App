@@ -82,14 +82,6 @@ nav.navbar .navbar-nav.nav-underline .nav-link { font-size: 14px; line-height: 2
   letter-spacing: -.9px; margin: 0 0 12px; max-width: 880px; text-wrap: balance; }
 .page-heading p { color: var(--muted); font-size: 14px; max-width: 760px; line-height: 1.75; margin: 0; }
 .heading-owl { width: 112px; height: 135px; }
-.welcome-panel { display: flex; align-items: center; gap: 20px; padding: 17px 21px; margin-bottom: 23px;
-  border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
-.welcome-panel > .nowl-image { width: 65px; height: 83px; }
-.welcome-copy { flex: 1; }
-.welcome-copy h2 { font-size: 22px; margin: 0 0 5px; }
-.welcome-copy p { font-size: 13px; color: var(--muted); line-height: 1.6; margin: 0; max-width: 750px; }
-.welcome-copy .welcome-greeting { color: var(--red); font-weight: 600; margin-bottom: 4px; }
-.welcome-panel .btn { flex: 0 0 auto; }
 .data-banner { display: flex; justify-content: space-between; align-items: center; gap: 16px;
   background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 17px 21px; margin-bottom: 17px; }
 .data-banner strong { font-size: 16px; font-weight: 600; }
@@ -139,6 +131,8 @@ nav.navbar .navbar-nav.nav-underline .nav-link { font-size: 14px; line-height: 2
 .job-state > div { flex: 1; min-width: 0; }
 .job-state p { margin: 5px 0 0; }
 .job-state strong { color: var(--blue-dark); }
+.job-progress { display: block; width: 100%; height: 8px; margin-top: 8px; accent-color: var(--blue-dark); }
+.job-progress-detail { font-size: 0.85rem; }
 .job-error { flex-wrap: wrap; background: #f8eae5; border-color: #d9a99f; }
 .job-error h3 { font-size: 18px; margin: 0; }
 .job-error .job-error-detail { overflow-wrap: anywhere; color: var(--red); }
@@ -178,12 +172,10 @@ pre { font-size: 12px; background: #f4ecdf; padding: 12px; margin-top: 15px; ove
   .navbar { padding: 7px 16px; } .navbar .navbar-brand { margin-right: 16px; }
   .brand { font-size: 20px; } nav.navbar .navbar-nav.nav-underline .nav-link { padding: 16px 9px !important; font-size: 13px; }
   .heading-owl { width: 85px; height: 110px; }
-  .welcome-panel { flex-wrap: wrap; } .welcome-copy { flex-basis: 65%; }
 }
 @media (max-width: 900px) {
   .metrics-grid { gap: 10px; } .metric { padding: 14px; }
   .data-banner { flex-wrap: wrap; } .heading-owl { display: none; }
-  .welcome-panel > .nowl-image { width: 53px; height: 70px; }
   .app-footer { padding: 18px; flex-wrap: wrap; }
 }
 @media (max-width: 600px) {
@@ -192,8 +184,6 @@ pre { font-size: 12px; background: #f4ecdf; padding: 12px; margin-top: 15px; ove
   .metrics-grid { grid-template-columns: 1fr; }
   .metric { min-height: auto; } .metric-value { margin: 5px 0; }
   .page-heading { margin-bottom: 20px; } .page-heading h1 { font-size: 29px; }
-  .welcome-panel { padding: 15px; gap: 12px; }
-  .welcome-copy h2 { font-size: 20px; } .welcome-panel .btn { width: 100%; }
   .empty-state { align-items: flex-start; gap: 15px; padding: 20px 16px; }
   .empty-state .nowl-image { width: 52px; height: 70px; }
   .empty-state h3 { font-size: 21px; }

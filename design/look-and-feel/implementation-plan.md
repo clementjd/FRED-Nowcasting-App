@@ -217,6 +217,9 @@ remains in `assets/branding/`; optimized runtime assets are in `www/branding/`.
 
 ## Verification record
 
+This section records the original A + C implementation. The `ui-edits`
+follow-up and its verification are recorded below.
+
 | Check | Result |
 | --- | --- |
 | `Rscript scripts/test.R` | Passed, including UI state, plots, archived forecasts, deployment restore, and existing engine/chat regressions. |
@@ -241,3 +244,69 @@ Live FRED, Chronos, and OpenAI calls and deployment were outside this verificati
 run. Tests used built-in or synthetic data and mocked service paths. The chat
 evaluation harness and Python service were unchanged; their separate suites were
 not run. The checks emitted package build-version warnings without failing.
+
+## UI-edits follow-up
+
+The opening workspace now starts without a welcome bar or Get started action.
+Its header contains the single ready owl. The no-data message uses text alone
+to avoid repeating that illustration. The unused welcome module, bindings,
+styles, and dismissal tests have been removed.
+
+Job artwork now follows the task:
+
+| Task | Artwork |
+| --- | --- |
+| Fetch data | Existing running owl GIF, unchanged. |
+| Evaluate models | New typing owl GIF with laptop and flying feathers. |
+| Refit or request a forecast | New typing owl GIF. |
+| Recoverable failure | Existing ruffled owl. |
+
+Each animated state has its own static PNG for reduced motion. Both animations
+retain visible task text and use the existing job state and busy guards.
+
+The typing animation was generated with built-in imagegen. Its
+[generation prompt](../../assets/branding/prompts/nowl-crunching.txt) and
+[background-removal prompt](../../assets/branding/prompts/nowl-crunching-background.txt)
+are saved with the sources. The shared developer utility rebuilds it with
+`Rscript scripts/build-nowl-animation.R crunching`.
+
+Follow-up verification:
+
+- R tests, both local smoke checks, metadata-only deployment validation, and the
+  full deployment check in a manifest-restored isolated library passed.
+- GIF structure checked: eight transparent frames, 384 x 384 pixels, 70 ms per
+  frame, infinite loop, disposal between frames, and clear sprite margins.
+- The existing running GIF matches the version on main byte for byte.
+- Browser checks confirmed that fetch jobs select `nowl-running.gif` and model
+  jobs select `nowl-crunching.gif`. Regressions also cover both forecast paths and
+  matching reduced-motion image selection.
+- The desktop opening screen has one visible owl and no welcome bar. The
+  390-pixel mobile view has no horizontal page overflow.
+- Runtime dependency records are unchanged. No live API calls were used.
+
+Screenshots: [opening screen](screenshots/ui-edits-opening.jpg),
+[models running](screenshots/ui-edits-models.jpg), and
+[mobile](screenshots/ui-edits-mobile.jpg).
+
+### Feather motion revision
+
+The typing animation now has a 32-frame, 2.24-second loop. Its eight typing poses
+repeat while two loose feathers rise and exit at the upper right, followed by
+another pair exiting on the left. Both bursts disappear before restarting.
+Each feather now travels its path in eight frames, leaving frames 12-16 and
+28-32 feather-free. The typing poses, 70 ms frame delay, and 2.24-second loop
+length are unchanged.
+
+The revised artwork uses a
+[clean typing sheet](../../assets/branding/prompts/nowl-crunching-clean.txt),
+a [separate feather](../../assets/branding/prompts/nowl-feather.txt), and its
+[background extraction](../../assets/branding/prompts/nowl-feather-background.txt),
+all made with built-in imagegen. The deterministic paths are in
+`scripts/nowl-feather-motion.R`. The static reduced-motion image uses a clean
+typing pose, and the data-loading animation is unchanged.
+
+The focused animation regressions passed, including upward/outward motion,
+right-before-left ordering, staggered release, and disappearance at both exits.
+The GIF's 32 transparent frames, duration, disposal, and infinite loop were
+checked. Metadata-only and full deployment checks passed in the isolated,
+manifest-restored library. Runtime dependency records remain unchanged.

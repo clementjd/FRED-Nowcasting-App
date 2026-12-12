@@ -28,37 +28,27 @@ test_that("the redesigned layout preserves controls and functional navigation", 
   expect_length(headings, 5L)
   expect_false(any(grepl("Nowl", headings, fixed = TRUE)))
   expect_equal(lengths(regmatches(html, gregexpr('class="settings-section"', html, fixed = TRUE))), 3L)
+  expect_false(grepl("welcome-panel", html, fixed = TRUE))
+  expect_false(grepl("Get started", html, fixed = TRUE))
+  expect_equal(lengths(regmatches(html, gregexpr('src="branding/nowl-ready.png"', html, fixed = TRUE))), 1L)
 })
 
-test_that("welcome dismissal is session-local", {
-  shiny::testServer(nowl_welcome_server, {
-    session$flushReact()
-    expect_true(visible())
-    expect_match(output$panel$html, "Hi! I'm Nowl!", fixed = TRUE)
-    session$setInputs(dismiss = 1)
-    expect_false(visible())
-    expect_null(output$panel)
-    session$setInputs(unrelated = "tab changed")
-    expect_false(visible())
-  })
-  shiny::testServer(nowl_welcome_server, {
-    expect_true(visible())
-  })
-})
-
-test_that("welcome and error dismissal preserve workbench data and do not start jobs", {
+test_that("the opening state avoids duplicate artwork and error dismissal preserves data", {
   withr::local_envvar(c(FRED_API_KEY = "", OPENAI_API_KEY = "",
     CHRONOS_SERVICE_URL = "", MODAL_KEY = "", MODAL_SECRET = "",
     NOWCAST_STORAGE_DIR = withr::local_tempdir()))
   shiny::testServer(workbench_test_app$server, {
     session$setInputs(source = "demo", history = as.Date(c("1949-01-01", "1960-12-01")),
       validation = "single", holdout = 12, methods = character(), seasonal = FALSE)
+    snapshot(NULL)
+    session$flushReact()
+    expect_false(grepl("<img", output$data_banner$html, fixed = TRUE))
     snapshot(demo_snapshot())
     before <- snapshot()
     report_job_error("fetch", "<script>unsafe markup</script>")
     session$flushReact()
     expect_match(output$job_status$html, "&lt;script&gt;", fixed = TRUE)
-    session$setInputs(`welcome-dismiss` = 1, dismiss_job_error = 1)
+    session$setInputs(dismiss_job_error = 1)
     expect_identical(snapshot(), before)
     expect_null(run())
     expect_null(final())
@@ -86,8 +76,35 @@ test_that("job presentation follows actual task states and supports reduced moti
   expect_match(running, 'media="(prefers-reduced-motion: no-preference)"', fixed = TRUE)
   expect_match(running, 'src="branding/nowl-running.png"', fixed = TRUE)
   expect_match(running, 'srcset="branding/nowl-running.gif"', fixed = TRUE)
+  expect_false(grepl("nowl-crunching", running, fixed = TRUE))
+  for (state in list(
+    workbench_job_state("success", "running", "initial"),
+    workbench_job_state("success", "success", "running", "arima"),
+    workbench_job_state("success", "success", "running", "chronos"))) {
+    html <- as.character(job_status_ui(state))
+    expect_match(html, 'srcset="branding/nowl-crunching.gif"', fixed = TRUE)
+    expect_match(html, 'src="branding/nowl-crunching.png"', fixed = TRUE)
+    expect_match(html, 'media="(prefers-reduced-motion: no-preference)"', fixed = TRUE)
+    expect_false(grepl("nowl-running", html, fixed = TRUE))
+  }
   expect_null(job_status_ui())
-  for (asset in c("nowl-ready.png", "nowl-error.png", "nowl-running.png", "nowl-running.gif")) {
+  for (asset in c("nowl-ready.png", "nowl-error.png", "nowl-running.png", "nowl-running.gif",
+    "nowl-crunching.png", "nowl-crunching.gif")) {
     expect_true(file.exists(file.path(root, "www", "branding", asset)))
   }
+})
+
+test_that("each submitted job has its own progress file and session cleanup", {
+  directory <- NULL
+  shiny::testServer(workbench_test_app$server, {
+    first <- begin_progress("evaluate", 5L, "models")
+    directory <<- dirname(first)
+    expect_equal(read_job_progress(first)$completed, 0L)
+    second <- begin_progress("refit", 1L, "model fits")
+    expect_false(file.exists(first))
+    expect_false(identical(first, second))
+    expect_equal(active_progress()$action, "refit")
+    expect_equal(read_job_progress(second)$total, 1L)
+  })
+  expect_false(dir.exists(directory))
 })

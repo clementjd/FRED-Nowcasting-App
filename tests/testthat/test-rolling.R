@@ -82,7 +82,14 @@ testthat::test_that("failures stay visible and partial methods cannot win a comp
     original(model_id, data, ...)
   }, envir = target)
   s <- rolling_spec(); s$models <- c(s$models, 'arima')
-  root <- withr::local_tempdir(); r <- evaluate_experiment(s, root)
+  events <- list()
+  root <- withr::local_tempdir(); r <- evaluate_experiment(s, root,
+    progress = function(value) events[[length(events) + 1L]] <<- value)
+  finished <- Filter(function(e) e$stage == "finished", events)
+  testthat::expect_equal(vapply(finished, `[[`, integer(1), "completed"), 1:8)
+  testthat::expect_equal(vapply(finished, `[[`, integer(1), "origin"), rep(1:2, each = 4L))
+  testthat::expect_true(all(vapply(events, function(e) e$total == 8L && e$unit == "model fits", logical(1))))
+  testthat::expect_equal(tail(events, 1)[[1]]$failed, 1L)
   a <- r$scores[r$scores$model == 'arima', ]
   testthat::expect_false(a$complete)
   testthat::expect_equal(a$successful_slices, 1L)

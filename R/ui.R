@@ -1,10 +1,10 @@
 # Presentation helpers shared by the workbench and the analysis module.
-nowl_image <- function(state = c("ready", "running", "error"), class = "") {
+nowl_image <- function(state = c("ready", "running", "crunching", "error"), class = "") {
   state <- match.arg(state)
   path <- paste0("branding/nowl-", state)
   image <- shiny::tags$img(src = paste0(path, ".png"), alt = "",
     class = paste("nowl-image", class), width = 128, height = 144)
-  if (state != "running") return(image)
+  if (!state %in% c("running", "crunching")) return(image)
   # Static by default: browsers select the GIF only when motion is preferred.
   shiny::tags$picture(
     shiny::tags$source(media = "(prefers-reduced-motion: no-preference)",
@@ -24,29 +24,9 @@ settings_section <- function(number, title, ...) {
       shiny::span(title)), shiny::div(class = "settings-body", ...))
 }
 
-empty_state <- function(title, text) {
-  shiny::div(class = "empty-state", nowl_image("ready"),
+empty_state <- function(title, text, illustration = TRUE) {
+  shiny::div(class = "empty-state", if (illustration) nowl_image("ready"),
     shiny::div(shiny::h3(title), shiny::p(text)))
-}
-
-nowl_welcome_ui <- function(id) shiny::uiOutput(shiny::NS(id)("panel"))
-
-nowl_welcome_server <- function(id) {
-  shiny::moduleServer(id, function(input, output, session) {
-    visible <- shiny::reactiveVal(TRUE)
-    shiny::observeEvent(input$dismiss, visible(FALSE), ignoreInit = TRUE)
-    output$panel <- shiny::renderUI({
-      if (!visible()) return(NULL)
-      shiny::div(class = "welcome-panel", nowl_image("ready"),
-        shiny::div(class = "welcome-copy",
-          shiny::h2("Welcome to FRED Nowcasting Lab."),
-          shiny::p(class = "welcome-greeting", "Hi! I'm Nowl!"),
-          shiny::p("Choose a series or try the offline demo to get started. You can then compare forecasting methods and explore the results.")),
-        shiny::actionButton(session$ns("dismiss"), "Get started",
-          class = "btn-outline-primary"))
-    })
-    shiny::reactive(visible())
-  })
 }
 
 workbench_job_state <- function(fetch, evaluate, refit, model = NULL) {
@@ -55,15 +35,34 @@ workbench_job_state <- function(fetch, evaluate, refit, model = NULL) {
   if (!length(active)) return(NULL)
   action <- active[[1L]]
   label <- switch(action, fetch = "Fetching your data…",
-    evaluate = "Evaluating the forecasting methods…",
+    evaluate = "Nowl is crunching the numbers on the requested models.",
     refit = if (identical(model, "chronos")) "Requesting your forecast…" else "Preparing your forecast…")
-  list(action = action, label = label)
+  list(action = action, label = label,
+    illustration = if (action == "fetch") "running" else "crunching")
+}
+
+job_progress_ui <- function(progress) {
+  if (is.null(progress)) return(NULL)
+  unit <- if (progress$total == 1L) sub("s$", "", progress$unit) else progress$unit
+  counts <- paste0(progress$completed, " of ", progress$total, " ", unit,
+    " finished. ", progress$total - progress$completed, " remaining.",
+    if (progress$failed > 0L) paste0(" ", progress$failed, " failed.") else "")
+  detail <- switch(progress$stage,
+    starting = "Waiting for the worker…",
+    fitting = paste0("Fitting ", model_label(progress$model),
+      if (progress$origins > 1L) paste0(" (origin ", progress$origin, " of ", progress$origins, ")") else "", "."),
+    scoring = "Calculating scores…", saving = "Saving results…", NULL)
+  shiny::tagList(shiny::p(class = "job-progress-count", counts),
+    shiny::tags$progress(class = "job-progress", value = progress$completed,
+      max = progress$total, `aria-label` = counts),
+    if (!is.null(detail)) shiny::p(class = "job-progress-detail", detail))
 }
 
 job_status_ui <- function(state = NULL, error = NULL) {
   if (!is.null(state)) return(shiny::div(class = "job-state", role = "status",
-    `aria-live` = "polite", `aria-atomic` = "true", nowl_image("running"),
+    `aria-live` = "polite", `aria-atomic` = "true", nowl_image(state$illustration),
     shiny::div(shiny::strong(state$label),
+      job_progress_ui(state$progress),
       shiny::p("You can keep exploring existing results while this runs."))))
   if (is.null(error)) return(NULL)
   explanation <- switch(error$action,
