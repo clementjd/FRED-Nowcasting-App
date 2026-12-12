@@ -5,20 +5,22 @@ options(shiny.sanitize.errors = TRUE)
 future::plan(future::multisession, workers = 2L)
 project_root <- normalizePath(getwd())
 
-background_job <- function(action, payload, root, storage) {
+background_job <- function(action, payload, root, storage, progress_file = NULL) {
   promises::future_promise({
     setwd(root)
     source("R/bootstrap.R")
+    progress <- function(value) write_job_progress(progress_file, value)
     tryCatch({
       value <- switch(action,
         fetch = if (payload$source == "demo") demo_snapshot() else fetch_fred(payload$id,
           payload$observation_start, payload$observation_end, payload$vintage_date),
-        evaluate = evaluate_experiment(payload, storage),
-        refit = refit_experiment(payload$run, payload$model, storage, horizon = payload$horizon),
+        evaluate = evaluate_experiment(payload, storage, progress = progress),
+        refit = refit_experiment(payload$run, payload$model, storage, horizon = payload$horizon, progress = progress),
         stop("Unknown background job."))
       list(ok = TRUE, value = value)
     }, error = function(e) list(ok = FALSE, error = conditionMessage(e)))
-  }, seed = TRUE, globals = list(action = action, payload = payload, root = root, storage = storage))
+  }, seed = TRUE, globals = list(action = action, payload = payload, root = root,
+    storage = storage, progress_file = progress_file))
 }
 
 eyebrow <- function(text) shiny::div(class = "eyebrow", text)
@@ -176,13 +178,26 @@ server <- function(input, output, session) {
   imputation_applied <- shiny::reactiveVal(NULL)
   imputation_window <- shiny::reactiveVal(NULL)
   root <- project_root; storage <- experiment_dir()
+  progress_dir <- tempfile("nowl-progress-")
+  dir.create(progress_dir, mode = "0700")
+  session$onSessionEnded(function() unlink(progress_dir, recursive = TRUE))
+  active_progress <- shiny::reactiveVal(NULL)
+  begin_progress <- function(action, total, unit, origins = 1L) {
+    previous <- shiny::isolate(active_progress())
+    if (!is.null(previous)) unlink(previous$path)
+    path <- tempfile("job-", tmpdir = progress_dir, fileext = ".json")
+    write_job_progress(path, list(total = total, completed = 0L, failed = 0L,
+      unit = unit, stage = "starting", model = NULL, origin = NULL, origins = origins))
+    active_progress(list(action = action, path = path))
+    path
+  }
   analysis_chat_server("analysis", snapshot, shiny::reactive(input$history), run)
 
   load_task <- shiny::ExtendedTask$new(function(payload) background_job("fetch", payload, root, storage)) |>
     bslib::bind_task_button("load_data")
-  evaluate_task <- shiny::ExtendedTask$new(function(spec) background_job("evaluate", spec, root, storage)) |>
+  evaluate_task <- shiny::ExtendedTask$new(function(spec, progress_file) background_job("evaluate", spec, root, storage, progress_file)) |>
     bslib::bind_task_button("run_models")
-  refit_task <- shiny::ExtendedTask$new(function(payload) background_job("refit", payload, root, storage)) |>
+  refit_task <- shiny::ExtendedTask$new(function(payload, progress_file) background_job("refit", payload, root, storage, progress_file)) |>
     bslib::bind_task_button("refit")
   busy <- shiny::reactive(any(c(load_task$status(), evaluate_task$status(), refit_task$status()) == "running"))
 
@@ -308,7 +323,11 @@ server <- function(input, output, session) {
     })
     if (!is.null(spec)) {
       job_error(NULL)
-      evaluate_task$invoke(spec)
+      rolling <- identical(spec$validation, "expanding")
+      origins <- if (rolling) nrow(spec$slice_plan) else 1L
+      progress_file <- begin_progress("evaluate", length(spec$models) * origins,
+        if (rolling) "model fits" else "models", origins)
+      evaluate_task$invoke(spec, progress_file)
     }
   })
   set_run <- function(x) {
@@ -347,7 +366,8 @@ server <- function(input, output, session) {
     shiny::req(input$forecast_model)
     job_error(NULL)
     refit_method(input$forecast_model)
-    refit_task$invoke(list(run = run(), model = input$forecast_model, horizon = input$horizon))
+    progress_file <- begin_progress("refit", 1L, "model fits")
+    refit_task$invoke(list(run = run(), model = input$forecast_model, horizon = input$horizon), progress_file)
   })
   shiny::observeEvent(refit_task$result(), {
     result <- refit_task$result()
@@ -374,6 +394,11 @@ server <- function(input, output, session) {
     if (!chronos_configured()) configuration_help("Chronos setup", "Configure CHRONOS_SERVICE_URL, MODAL_KEY, and MODAL_SECRET on the server, or in the ignored local .Renviron file.")))
   output$job_status <- shiny::renderUI({
     state <- workbench_job_state(load_task$status(), evaluate_task$status(), refit_task$status(), refit_method())
+    active <- active_progress()
+    if (!is.null(state) && !is.null(active) && identical(state$action, active$action)) {
+      shiny::invalidateLater(300, session)
+      state$progress <- read_job_progress(active$path)
+    }
     job_status_ui(state, job_error())
   })
   # The empty status region is hidden between jobs, but must still receive updates.

@@ -76,13 +76,15 @@ score_predictions <- function(predictions, actual, training, frequency, interval
     width95 = if (has95) mean(predictions$hi95 - predictions$lo95) else NA_real_, n_test = length(y))
 }
 
-evaluate_experiment <- function(spec, storage_dir = experiment_dir()) {
-  if (identical(spec$validation, "expanding")) return(evaluate_slices(spec, storage_dir))
+evaluate_experiment <- function(spec, storage_dir = experiment_dir(), progress = NULL) {
+  if (identical(spec$validation, "expanding")) return(evaluate_slices(spec, storage_dir, progress))
+  report <- new_fit_progress(length(spec$models), progress)
   n <- nrow(spec$history)
   train <- spec$history[seq_len(n - spec$holdout), , drop = FALSE]
   test <- spec$history[seq.int(n - spec$holdout + 1L, n), , drop = FALSE]
   fits <- list(); predictions <- list(); scores <- list(); failures <- list()
   for (id in spec$models) {
+    report("fitting", id)
     result <- tryCatch({
       fit <- fit_model(id, train, spec$snapshot$metadata$frequency, spec$holdout,
         spec$seasonal, spec$seed)
@@ -99,6 +101,7 @@ evaluate_experiment <- function(spec, storage_dir = experiment_dir()) {
     if (!is.null(result$error)) failures[[id]] <- result$error else {
       fits[[id]] <- result$fit; predictions[[id]] <- result$predictions; scores[[id]] <- result$score
     }
+    report("finished", id, failed = !is.null(result$error))
   }
   if (!length(fits)) stop("All models failed: ", paste(unlist(failures), collapse = "; "), call. = FALSE)
   scores <- do.call(rbind, scores); rownames(scores) <- NULL
@@ -109,11 +112,12 @@ evaluate_experiment <- function(spec, storage_dir = experiment_dir()) {
     spec = spec, training = train, holdout = test, fits = fits,
     predictions = do.call(rbind, predictions), scores = scores, failures = failures,
     session_info = utils::sessionInfo(), final_forecasts = list())
+  report("saving")
   save_experiment(run, storage_dir)
   run
 }
 
-refit_experiment <- function(run, model_id, storage_dir = experiment_dir(), horizon = run$spec$horizon) {
+refit_experiment <- function(run, model_id, storage_dir = experiment_dir(), horizon = run$spec$horizon, progress = NULL) {
   validate_model_id(model_id)
   if (!model_id %in% names(run$fits)) stop("Select a successfully evaluated model.", call. = FALSE)
   if (length(horizon) != 1L || !is.numeric(horizon) || is.na(horizon) ||
@@ -122,16 +126,20 @@ refit_experiment <- function(run, model_id, storage_dir = experiment_dir(), hori
   }
   prepared <- if (identical(run$spec$validation, "expanding")) prepare_slice_training(run$spec$history, run$spec$imputation) else
     list(data = run$spec$history, log = NULL)
+  report <- new_fit_progress(1L, progress, unit = "model fits")
+  report("fitting", model_id)
   fit <- fit_model(model_id, prepared$data, run$spec$snapshot$metadata$frequency,
     as.integer(horizon), run$spec$seasonal, run$spec$seed)
   final <- list(fit = fit, predictions = predict_model(fit), training = prepared$data, imputation = prepared$log,
     created_at = format(Sys.time(), tz = "UTC", usetz = TRUE))
+  report("finished", model_id)
   if (is.null(run$spec$point_statistic)) {
     final$predictions$point <- final$predictions$mean
     final$predictions$point_statistic <- "mean"
   }
   # Final artifacts are append-only. Preserve prior choices and evaluation fits.
   final$id <- paste0("forecast-", gsub("[^A-Za-z0-9]", "", basename(tempfile())))
+  report("saving")
   save_final_forecast(run$id, final, storage_dir)
   run$final_forecasts[[final$id]] <- final
   run

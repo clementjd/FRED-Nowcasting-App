@@ -35,16 +35,34 @@ workbench_job_state <- function(fetch, evaluate, refit, model = NULL) {
   if (!length(active)) return(NULL)
   action <- active[[1L]]
   label <- switch(action, fetch = "Fetching your data…",
-    evaluate = "Evaluating the forecasting methods…",
+    evaluate = "Nowl is crunching the numbers on the requested models.",
     refit = if (identical(model, "chronos")) "Requesting your forecast…" else "Preparing your forecast…")
   list(action = action, label = label,
     illustration = if (action == "fetch") "running" else "crunching")
+}
+
+job_progress_ui <- function(progress) {
+  if (is.null(progress)) return(NULL)
+  unit <- if (progress$total == 1L) sub("s$", "", progress$unit) else progress$unit
+  counts <- paste0(progress$completed, " of ", progress$total, " ", unit,
+    " finished. ", progress$total - progress$completed, " remaining.",
+    if (progress$failed > 0L) paste0(" ", progress$failed, " failed.") else "")
+  detail <- switch(progress$stage,
+    starting = "Waiting for the worker…",
+    fitting = paste0("Fitting ", model_label(progress$model),
+      if (progress$origins > 1L) paste0(" (origin ", progress$origin, " of ", progress$origins, ")") else "", "."),
+    scoring = "Calculating scores…", saving = "Saving results…", NULL)
+  shiny::tagList(shiny::p(class = "job-progress-count", counts),
+    shiny::tags$progress(class = "job-progress", value = progress$completed,
+      max = progress$total, `aria-label` = counts),
+    if (!is.null(detail)) shiny::p(class = "job-progress-detail", detail))
 }
 
 job_status_ui <- function(state = NULL, error = NULL) {
   if (!is.null(state)) return(shiny::div(class = "job-state", role = "status",
     `aria-live` = "polite", `aria-atomic` = "true", nowl_image(state$illustration),
     shiny::div(shiny::strong(state$label),
+      job_progress_ui(state$progress),
       shiny::p("You can keep exploring existing results while this runs."))))
   if (is.null(error)) return(NULL)
   explanation <- switch(error$action,

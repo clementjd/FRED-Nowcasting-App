@@ -131,6 +131,8 @@ nav.navbar .navbar-nav.nav-underline .nav-link { font-size: 14px; line-height: 2
 .job-state > div { flex: 1; min-width: 0; }
 .job-state p { margin: 5px 0 0; }
 .job-state strong { color: var(--blue-dark); }
+.job-progress { display: block; width: 100%; height: 8px; margin-top: 8px; accent-color: var(--blue-dark); }
+.job-progress-detail { font-size: 0.85rem; }
 .job-error { flex-wrap: wrap; background: #f8eae5; border-color: #d9a99f; }
 .job-error h3 { font-size: 18px; margin: 0; }
 .job-error .job-error-detail { overflow-wrap: anywhere; color: var(--red); }

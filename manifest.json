@@ -3826,7 +3826,7 @@
   },
   "files": {
     "app.R": {
-      "checksum": "8c4c20c857569f5d6d6c3eaa5013c307"
+      "checksum": "85d6e8c947eae49778634b83a77ef11b"
     },
     "DESCRIPTION": {
       "checksum": "5622cb0f238102fdd625eea2f3a15818"
@@ -3838,7 +3838,7 @@
       "checksum": "ed24f2a0e3b195b1ee3ed104055d3f27"
     },
     "R/bootstrap.R": {
-      "checksum": "e813e930822b066bc9c366c7ddad0652"
+      "checksum": "55014e5259c56381133e6e205be76509"
     },
     "R/catalog.R": {
       "checksum": "17b2f897f1d1dbd964f8b68d000e52c0"
@@ -3856,7 +3856,7 @@
       "checksum": "a97f3a7d0b34d7919f0017f59d7cd46c"
     },
     "R/evaluation.R": {
-      "checksum": "3b46670101ec035681220fdec854d1ad"
+      "checksum": "384d529799aa11e2856f3d5d58d07180"
     },
     "R/imputation.R": {
       "checksum": "4d102f12ace761d1d24fac5b6fdc2ad0"
@@ -3867,17 +3867,20 @@
     "R/plots.R": {
       "checksum": "8f1e8552939c030781f8a34f7651e96d"
     },
+    "R/progress.R": {
+      "checksum": "5d3933673f8827406ae0fa5490814ccb"
+    },
     "R/rolling.R": {
-      "checksum": "16109fea5ae46c30400de516b39973b7"
+      "checksum": "ba4c8e24975c0d1881c964240ee8b806"
     },
     "R/storage.R": {
       "checksum": "fe63b8a01c4b1c31a981e359f2697778"
     },
     "R/ui.R": {
-      "checksum": "1e86d1e5b7285640cd15dccd468a30c8"
+      "checksum": "b0ca6ea58b505d75f3039e36b41e490f"
     },
     "www/app.css": {
-      "checksum": "a0f46e1deb6b67d76429845672de9af7"
+      "checksum": "7794daec4c9cd9df723ecc0f228a889f"
     },
     "www/branding/nowl-crunching.gif": {
       "checksum": "4170c0c5d0a464ffccdfb9120a0c467a"

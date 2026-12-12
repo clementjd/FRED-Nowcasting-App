@@ -71,8 +71,10 @@ summarize_slice_predictions <- function(predictions, models, planned, failures, 
   out[order(!out$complete, out$MAE, na.last = TRUE), , drop = FALSE]
 }
 
-evaluate_slices <- function(spec, storage_dir) {
+evaluate_slices <- function(spec, storage_dir, progress = NULL) {
   plan <- spec$slice_plan
+  report <- new_fit_progress(length(spec$models) * nrow(plan), progress,
+    unit = "model fits", origins = nrow(plan))
   slices <- list(); representative <- list(); all_predictions <- list(); failures <- list(); slice_scores <- list()
   for (i in seq_len(nrow(plan))) {
     row <- plan[i, ]; sid <- row$slice_id
@@ -81,6 +83,7 @@ evaluate_slices <- function(spec, storage_dir) {
     prepared <- tryCatch(prepare_slice_training(raw_training, spec$imputation), error = function(e) list(error = conditionMessage(e)))
     fitted <- list(); preds <- list(); failed <- list()
     for (id in spec$models) {
+      report("fitting", id, origin = i)
       result <- tryCatch({
         if (!is.null(prepared$error)) stop(prepared$error, call. = FALSE)
         if (!any(is.finite(actual$value))) stop("No observed targets in this holdout.", call. = FALSE)
@@ -97,12 +100,14 @@ evaluate_slices <- function(spec, storage_dir) {
         fitted[[id]] <- result$fit; representative[[id]] <- result$fit
         preds[[id]] <- result$pred; all_predictions[[length(all_predictions) + 1L]] <- result$pred
       }
+      report("finished", id, origin = i, failed = !is.null(result$error))
     }
     combined <- do.call(rbind, preds)
     slices[[sid]] <- list(training = if (is.null(prepared$error)) prepared$data else raw_training,
       holdout = actual, fits = fitted, predictions = combined, failures = failed, imputation = prepared$log)
   }
   if (!length(representative)) stop("All slice fits failed: ", paste(unique(vapply(failures, `[[`, character(1), "error")), collapse = "; "), call. = FALSE)
+  report("scoring")
   predictions <- do.call(rbind, all_predictions); rownames(predictions) <- NULL
   failure_table <- if (length(failures)) do.call(rbind, failures) else
     data.frame(slice_id = character(), origin = as.Date(character()), model = character(), error = character())
@@ -125,6 +130,7 @@ evaluate_slices <- function(spec, storage_dir) {
     failures = if (nrow(failure_table)) as.list(stats::setNames(paste(failure_table$slice_id, failure_table$error),
       paste(failure_table$model, failure_table$slice_id, sep = "/"))) else list(),
     session_info = utils::sessionInfo(), final_forecasts = list())
+  report("saving")
   save_experiment(run, storage_dir)
   run
 }

@@ -93,3 +93,18 @@ test_that("job presentation follows actual task states and supports reduced moti
     expect_true(file.exists(file.path(root, "www", "branding", asset)))
   }
 })
+
+test_that("each submitted job has its own progress file and session cleanup", {
+  directory <- NULL
+  shiny::testServer(workbench_test_app$server, {
+    first <- begin_progress("evaluate", 5L, "models")
+    directory <<- dirname(first)
+    expect_equal(read_job_progress(first)$completed, 0L)
+    second <- begin_progress("refit", 1L, "model fits")
+    expect_false(file.exists(first))
+    expect_false(identical(first, second))
+    expect_equal(active_progress()$action, "refit")
+    expect_equal(read_job_progress(second)$total, 1L)
+  })
+  expect_false(dir.exists(directory))
+})
