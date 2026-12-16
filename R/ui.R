@@ -1,21 +1,23 @@
 # Presentation helpers shared by the workbench and the analysis module.
-nowl_image <- function(state = c("ready", "running", "crunching", "error"), class = "") {
+nowl_image <- function(state = c("ready", "running", "crunching", "error", "flying", "chatting"),
+    class = "", animate = TRUE) {
   state <- match.arg(state)
   path <- paste0("branding/nowl-", state)
   image <- shiny::tags$img(src = paste0(path, ".png"), alt = "",
     class = paste("nowl-image", class), width = 128, height = 144)
-  if (!state %in% c("running", "crunching")) return(image)
+  if (!animate || !state %in% c("running", "crunching")) return(image)
   # Static by default: browsers select the GIF only when motion is preferred.
   shiny::tags$picture(
     shiny::tags$source(media = "(prefers-reduced-motion: no-preference)",
       srcset = paste0(path, ".gif")), image)
 }
 
-page_heading <- function(label, title, text, illustration = FALSE) {
+page_heading <- function(label, title, text, illustration = "ready") {
   shiny::div(class = "page-heading",
     shiny::div(class = "heading-copy", shiny::div(class = "eyebrow", label),
       shiny::h1(title), shiny::p(text)),
-    if (illustration) nowl_image("ready", "heading-owl"))
+    if (!identical(illustration, FALSE)) nowl_image(illustration,
+      paste("heading-owl", paste0("heading-owl-", illustration)), animate = FALSE))
 }
 
 settings_section <- function(number, title, ...) {

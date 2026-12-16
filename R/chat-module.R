@@ -2,7 +2,7 @@ analysis_chat_ui <- function(id) {
   ns <- shiny::NS(id)
   shiny::tagList(
     page_heading("NATURAL LANGUAGE ANALYSIS", "What would you like to understand about this series?",
-      "Ask about the observations, changes over time, or results from a matching saved experiment."),
+      "Ask about the observations, changes over time, or results from a matching saved experiment.", illustration = "chatting"),
     bslib::card(
       shiny::div(class = "card-title-row", shiny::h3("This conversation’s data"),
         shiny::actionButton(ns("start"), "Use current series & window", class = "btn-primary")),
@@ -56,7 +56,7 @@ analysis_chat_server <- function(id, snapshot, history, run, agent_factory = bui
     output$chat_container <- shiny::renderUI({
       if (!ready()) return(shiny::tagList(
         empty_state("Start with a question about the data.",
-          "Load a series, choose its historical window, then use it to start a conversation."),
+          "Load a series, choose its historical window, then use it to start a conversation.", illustration = FALSE),
         shiny::tags$ul(class = "chat-examples",
           shiny::tags$li("What is the latest value, and how much data is missing?"),
           shiny::tags$li("What were the largest year-over-year changes?"),

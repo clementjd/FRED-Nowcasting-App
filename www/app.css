@@ -82,6 +82,9 @@ nav.navbar .navbar-nav.nav-underline .nav-link { font-size: 14px; line-height: 2
   letter-spacing: -.9px; margin: 0 0 12px; max-width: 880px; text-wrap: balance; }
 .page-heading p { color: var(--muted); font-size: 14px; max-width: 760px; line-height: 1.75; margin: 0; }
 .heading-owl { width: 112px; height: 135px; }
+.heading-owl-crunching { width: 145px; }
+.heading-owl-flying { width: 190px; }
+.heading-owl-chatting { width: 128px; }
 .data-banner { display: flex; justify-content: space-between; align-items: center; gap: 16px;
   background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 17px 21px; margin-bottom: 17px; }
 .data-banner strong { font-size: 16px; font-weight: 600; }
@@ -172,10 +175,13 @@ pre { font-size: 12px; background: #f4ecdf; padding: 12px; margin-top: 15px; ove
   .navbar { padding: 7px 16px; } .navbar .navbar-brand { margin-right: 16px; }
   .brand { font-size: 20px; } nav.navbar .navbar-nav.nav-underline .nav-link { padding: 16px 9px !important; font-size: 13px; }
   .heading-owl { width: 85px; height: 110px; }
+  .heading-owl-crunching { width: 115px; }
+  .heading-owl-flying { width: 150px; }
+  .heading-owl-chatting { width: 104px; }
 }
 @media (max-width: 900px) {
   .metrics-grid { gap: 10px; } .metric { padding: 14px; }
-  .data-banner { flex-wrap: wrap; } .heading-owl { display: none; }
+  .data-banner { flex-wrap: wrap; }
   .app-footer { padding: 18px; flex-wrap: wrap; }
 }
 @media (max-width: 600px) {
@@ -183,7 +189,16 @@ pre { font-size: 12px; background: #f4ecdf; padding: 12px; margin-top: 15px; ove
   nav.navbar .navbar-nav.nav-underline .nav-link { padding: 12px !important; }
   .metrics-grid { grid-template-columns: 1fr; }
   .metric { min-height: auto; } .metric-value { margin: 5px 0; }
-  .page-heading { margin-bottom: 20px; } .page-heading h1 { font-size: 29px; }
+  .page-heading { display: grid; grid-template-columns: minmax(0, 1fr) auto;
+    gap: 10px 12px; margin-bottom: 20px; }
+  .heading-copy { display: contents; }
+  .page-heading .eyebrow { grid-column: 1; grid-row: 1; margin-bottom: 0; }
+  .page-heading h1, .page-heading p { grid-column: 1 / -1; }
+  .page-heading h1 { font-size: 29px; margin-bottom: 0; }
+  .heading-owl { grid-column: 2; grid-row: 1; width: 64px; height: 74px; }
+  .heading-owl-crunching { width: 85px; }
+  .heading-owl-flying { width: 110px; }
+  .heading-owl-chatting { width: 74px; }
   .empty-state { align-items: flex-start; gap: 15px; padding: 20px 16px; }
   .empty-state .nowl-image { width: 52px; height: 70px; }
   .empty-state h3 { font-size: 21px; }

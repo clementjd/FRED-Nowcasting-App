@@ -94,7 +94,7 @@ ui <- bslib::page_navbar(
 
   bslib::nav_panel("Series & setup", value = "setup",
     page_heading("SERIES & SETUP", "Explore the data and set up your evaluation.",
-      "Load a series, choose a historical window, and decide how to evaluate the forecasting methods.", illustration = TRUE),
+      "Load a series, choose a historical window, and decide how to evaluate the forecasting methods."),
     shiny::uiOutput("data_banner"), shiny::uiOutput("series_metrics"),
     chart_card("Explore the historical window", "Shading marks periods used for evaluation. Each forecast uses only observations before its origin.",
       plotly::plotlyOutput("history_plot", height = "350px")),
@@ -110,7 +110,7 @@ ui <- bslib::page_navbar(
 
   bslib::nav_panel("Compare models", value = "compare",
     page_heading("HOLDOUT EVALUATION", "Compare methods against the benchmarks.",
-      "Compare holdout errors and prediction intervals to assess whether a method improves on the simple benchmarks."),
+      "Compare holdout errors and prediction intervals to assess whether a method improves on the simple benchmarks.", illustration = "crunching"),
     shiny::uiOutput("comparison_state"), shiny::uiOutput("evaluation_metrics"),
     chart_card("Inspect a validation slice", "Charcoal shows observations. Colored lines show forecasts issued at the selected origin.",
       shiny::tagList(shiny::selectInput("inspect_slice", "Forecast origin", choices = NULL),
@@ -129,7 +129,7 @@ ui <- bslib::page_navbar(
 
   bslib::nav_panel("Forecast", value = "forecast",
     page_heading("REFIT & FORECAST", "Generate a forecast from your selected model.",
-      "Choose an evaluated method and a forecast horizon to generate predictions with the available uncertainty intervals."),
+      "Choose an evaluated method and a forecast horizon to generate predictions with the available uncertainty intervals.", illustration = "flying"),
     shiny::uiOutput("forecast_state"),
     bslib::card(shiny::div(class = "forecast-controls",
       shiny::selectInput("forecast_model", "Forecasting method", choices = NULL),
@@ -478,7 +478,7 @@ server <- function(input, output, session) {
   })
 
   output$comparison_state <- shiny::renderUI({
-    if (is.null(run())) return(empty_state("Evaluate models to see a comparison.", "Load a series, choose your window and methods, then select Evaluate models."))
+    if (is.null(run())) return(empty_state("Evaluate models to see a comparison.", "Load a series, choose your window and methods, then select Evaluate models.", illustration = FALSE))
     x <- run()
     changed <- tryCatch(!identical(evaluation_signature(current_spec()), evaluation_signature(x$spec)), error = function(e) TRUE)
     shiny::div(class = "run-context", shiny::strong(paste(x$spec$snapshot$metadata$id, "·", x$id)),
@@ -605,7 +605,7 @@ server <- function(input, output, session) {
   })
 
   output$forecast_state <- shiny::renderUI({
-    if (is.null(run())) return(empty_state("Evaluate the models before forecasting.", "Evaluate models and inspect their holdout performance before choosing a method to forecast."))
+    if (is.null(run())) return(empty_state("Evaluate the models before forecasting.", "Evaluate models and inspect their holdout performance before choosing a method to forecast.", illustration = FALSE))
     x <- run()
     shiny::div(class = "run-context", shiny::strong(paste(x$spec$snapshot$metadata$id, "·", x$spec$snapshot$metadata$title)),
       shiny::p(paste(if (identical(input$forecast_model, "chronos")) "Chronos context uses" else "Refit uses",
@@ -623,7 +623,7 @@ server <- function(input, output, session) {
   })
   output$forecast_preview_state <- shiny::renderUI({
     if (!is.null(run()) && is.null(final())) empty_state("Choose a method and forecast horizon.",
-      "Choose a method and future horizon, then select Generate final forecast.")
+      "Choose a method and future horizon, then select Generate final forecast.", illustration = FALSE)
   })
   output$forecast_metrics <- shiny::renderUI({
     shiny::req(run(), final()); f <- final()
@@ -668,7 +668,7 @@ server <- function(input, output, session) {
   shiny::observeEvent(input$refresh_saved, revision(revision() + 1L))
   output$saved_empty <- shiny::renderUI({
     if (!nrow(saved())) empty_state("No experiments have been saved yet.",
-      "Run an evaluation to save your first experiment here.")
+      "Run an evaluation to save your first experiment here.", illustration = FALSE)
   })
   output$saved_table <- DT::renderDT(DT::datatable(saved(), rownames = FALSE,
     options = list(pageLength = 8, dom = "tip", scrollX = TRUE)))

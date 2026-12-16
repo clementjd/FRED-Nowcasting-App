@@ -30,7 +30,20 @@ test_that("the redesigned layout preserves controls and functional navigation", 
   expect_equal(lengths(regmatches(html, gregexpr('class="settings-section"', html, fixed = TRUE))), 3L)
   expect_false(grepl("welcome-panel", html, fixed = TRUE))
   expect_false(grepl("Get started", html, fixed = TRUE))
-  expect_equal(lengths(regmatches(html, gregexpr('src="branding/nowl-ready.png"', html, fixed = TRUE))), 1L)
+})
+
+test_that("every page has one decorative Nowl heading pose without idle animation", {
+  headings <- htmltools::tagQuery(workbench_test_app$ui)$find(".page-heading")$selectedTags()
+  expect_length(headings, 5L)
+  poses <- c("ready", "crunching", "flying", "chatting", "ready")
+  for (i in seq_along(headings)) {
+    images <- htmltools::tagQuery(headings[[i]])$find("img")$selectedTags()
+    expect_length(images, 1L)
+    expect_identical(images[[1L]]$attribs$src, paste0("branding/nowl-", poses[i], ".png"))
+    expect_identical(images[[1L]]$attribs$alt, "")
+    expect_false(grepl(".gif", as.character(headings[[i]]), fixed = TRUE))
+    expect_true(file.exists(file.path(root, "www", images[[1L]]$attribs$src)))
+  }
 })
 
 test_that("the opening state avoids duplicate artwork and error dismissal preserves data", {
@@ -52,6 +65,10 @@ test_that("the opening state avoids duplicate artwork and error dismissal preser
     expect_identical(snapshot(), before)
     expect_null(run())
     expect_null(final())
+    for (html in list(output$comparison_state$html, output$forecast_state$html,
+        output$saved_empty$html)) {
+      expect_false(grepl("<img", html, fixed = TRUE))
+    }
     expect_null(job_error())
     expect_equal(c(load_task$status(), evaluate_task$status(), refit_task$status()),
       rep("initial", 3L))

@@ -3826,7 +3826,7 @@
   },
   "files": {
     "app.R": {
-      "checksum": "85d6e8c947eae49778634b83a77ef11b"
+      "checksum": "5049710c8470130bb357a899eeb2cf89"
     },
     "DESCRIPTION": {
       "checksum": "5622cb0f238102fdd625eea2f3a15818"
@@ -3847,7 +3847,7 @@
       "checksum": "f6dc7d372fcf7736289c5f409948d080"
     },
     "R/chat-module.R": {
-      "checksum": "2e94c2c8890fe0cee9f94913b4956d6a"
+      "checksum": "10c4e11548c191fd6e7363f94f0cd7e6"
     },
     "R/chronos.R": {
       "checksum": "fe47b57a1095ceec5aeec3fa76fa68a7"
@@ -3877,10 +3877,13 @@
       "checksum": "fe63b8a01c4b1c31a981e359f2697778"
     },
     "R/ui.R": {
-      "checksum": "b0ca6ea58b505d75f3039e36b41e490f"
+      "checksum": "e548c06679c010a7bcecc3bd2adb9c69"
     },
     "www/app.css": {
-      "checksum": "7794daec4c9cd9df723ecc0f228a889f"
+      "checksum": "a80beedcf3f0a7600193d85fcf580207"
+    },
+    "www/branding/nowl-chatting.png": {
+      "checksum": "22cd255f60e9d94d56abbd105638695f"
     },
     "www/branding/nowl-crunching.gif": {
       "checksum": "4170c0c5d0a464ffccdfb9120a0c467a"
@@ -3890,6 +3893,9 @@
     },
     "www/branding/nowl-error.png": {
       "checksum": "487a34984a0a1c856a0207e07d9a8f57"
+    },
+    "www/branding/nowl-flying.png": {
+      "checksum": "ec43fc338cd443ca7ebc4ffeb6305f6c"
     },
     "www/branding/nowl-ready.png": {
       "checksum": "fe58333d80e5e382a398aa33b06424d5"
